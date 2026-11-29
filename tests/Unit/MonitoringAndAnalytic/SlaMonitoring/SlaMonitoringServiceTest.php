@@ -264,7 +264,7 @@ it('calculates the compliance rate to one decimal place and returns zero without
 it('returns a zero compliance rate when no completed outcomes exist', function (): void {
     $summary = app(SlaMonitoringService::class)->getComplianceSummary();
 
-    expect($summary['compliance_rate'])->toBe(0.0);
+    expect($summary['compliance_rate'])->toBeNull();
 });
 
 it('aggregates compliance outcomes per officer and priority', function (): void {

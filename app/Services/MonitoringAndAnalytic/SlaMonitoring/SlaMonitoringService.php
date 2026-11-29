@@ -189,7 +189,7 @@ class SlaMonitoringService
      *     overdue: int,
      *     met: int,
      *     recorded_breaches: int,
-     *     compliance_rate: float
+     *     compliance_rate: float|null
      * }
      */
     public function getComplianceSummary(array $filters = [], ?CarbonInterface $now = null): array
@@ -229,7 +229,7 @@ class SlaMonitoringService
             'recorded_breaches' => $recordedBreaches,
             'compliance_rate' => $decidedAssignments > 0
                 ? round(($met / $decidedAssignments) * 100, 1)
-                : 0.0,
+                : null,
         ];
     }
 
@@ -341,7 +341,7 @@ class SlaMonitoringService
      *     total: int,
      *     met: int,
      *     breached: int,
-     *     compliance_rate: float,
+     *     compliance_rate: float|null,
      *     average_delay_minutes: float
      * }>
      */
@@ -383,7 +383,18 @@ class SlaMonitoringService
 
         return $evaluations
             ->sort(function (array $first, array $second): int {
-                return ($second['compliance_rate'] <=> $first['compliance_rate'])
+                $firstRate = $first['compliance_rate'];
+                $secondRate = $second['compliance_rate'];
+
+                if ($firstRate === null && $secondRate !== null) {
+                    return 1;
+                }
+
+                if ($secondRate === null && $firstRate !== null) {
+                    return -1;
+                }
+
+                return ($secondRate <=> $firstRate)
                     ?: ($first['officer_id'] <=> $second['officer_id']);
             })
             ->values();
@@ -398,7 +409,7 @@ class SlaMonitoringService
      *     total: int,
      *     met: int,
      *     breached: int,
-     *     compliance_rate: float
+     *     compliance_rate: float|null
      * }>
      */
     public function getPriorityBreakdown(array $filters = []): Collection
@@ -562,12 +573,12 @@ class SlaMonitoringService
     /**
      * Calculate compliance percentage for completed outcomes.
      */
-    private function complianceRate(int $met, int $breached): float
+    private function complianceRate(int $met, int $breached): ?float
     {
         $completedOutcomes = $met + $breached;
 
         return $completedOutcomes > 0
             ? round(($met / $completedOutcomes) * 100, 1)
-            : 0.0;
+            : null;
     }
 }

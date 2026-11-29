@@ -34,7 +34,11 @@
                                 {{ number_format($item['average_delay_minutes'], 1, ',', '.') }} menit
                             </td>
                             <td class="py-3 pl-3 text-right font-semibold text-foreground">
-                                {{ number_format($item['compliance_rate'], 1, ',', '.') }}%
+                                @if ($item['compliance_rate'] === null)
+                                    —
+                                @else
+                                    {{ number_format($item['compliance_rate'], 1, ',', '.') }}%
+                                @endif
                             </td>
                         </tr>
                     @endforeach

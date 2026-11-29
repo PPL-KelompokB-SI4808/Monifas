@@ -25,12 +25,16 @@
                 <tbody class="divide-y divide-border">
                     @foreach ($breakdown as $item)
                         <tr class="hover:bg-secondary/50">
-                            <td class="py-3 pr-3 font-medium text-foreground">{{ $item['priority_level'] }}</td>
+                            <td class="py-3 pr-3 font-medium text-foreground">{{ ucfirst($item['priority_level']) }}</td>
                             <td class="px-3 py-3 text-right text-foreground">{{ number_format($item['total']) }}</td>
                             <td class="px-3 py-3 text-right text-success">{{ number_format($item['met']) }}</td>
                             <td class="px-3 py-3 text-right text-error">{{ number_format($item['breached']) }}</td>
                             <td class="py-3 pl-3 text-right font-semibold text-foreground">
-                                {{ number_format($item['compliance_rate'], 1, ',', '.') }}%
+                                @if ($item['compliance_rate'] === null)
+                                    —
+                                @else
+                                    {{ number_format($item['compliance_rate'], 1, ',', '.') }}%
+                                @endif
                             </td>
                         </tr>
                     @endforeach

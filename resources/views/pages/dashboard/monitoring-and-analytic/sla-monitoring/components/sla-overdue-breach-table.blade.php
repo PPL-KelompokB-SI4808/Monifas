@@ -38,7 +38,7 @@
                             <td class="px-3 py-3 text-foreground">
                                 {{ $log->officer?->user?->name ?? 'Petugas #'.$log->officer_id }}
                             </td>
-                            <td class="px-3 py-3 text-muted-foreground">{{ $log->priority_level }}</td>
+                            <td class="px-3 py-3 text-muted-foreground">{{ ucfirst($log->priority_level) }}</td>
                             <td class="px-3 py-3 whitespace-nowrap text-muted-foreground">
                                 {{ $log->due_at->format('d M Y, H:i') }}
                             </td>
