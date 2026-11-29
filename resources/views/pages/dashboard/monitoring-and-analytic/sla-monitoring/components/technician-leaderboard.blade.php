@@ -31,7 +31,11 @@
                             <td class="px-3 py-3 text-right text-success">{{ number_format($item['met']) }}</td>
                             <td class="px-3 py-3 text-right text-error">{{ number_format($item['breached']) }}</td>
                             <td class="px-3 py-3 text-right text-muted-foreground">
-                                {{ number_format($item['average_delay_minutes'], 1, ',', '.') }} menit
+                                @if ($item['average_delay_minutes'] === null)
+                                    —
+                                @else
+                                    {{ number_format($item['average_delay_minutes'], 1, ',', '.') }} menit
+                                @endif
                             </td>
                             <td class="py-3 pl-3 text-right font-semibold text-foreground">
                                 @if ($item['compliance_rate'] === null)

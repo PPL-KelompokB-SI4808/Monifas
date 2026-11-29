@@ -342,7 +342,7 @@ class SlaMonitoringService
      *     met: int,
      *     breached: int,
      *     compliance_rate: float|null,
-     *     average_delay_minutes: float
+     *     average_delay_minutes: float|null
      * }>
      */
     public function getOfficerEvaluation(array $filters = []): Collection
@@ -358,7 +358,10 @@ class SlaMonitoringService
                 'SUM(CASE WHEN compliance_status = ? THEN 1 ELSE 0 END) as breached_count',
                 [SlaComplianceStatus::Breached->value]
             )
-            ->selectRaw('AVG(delay_minutes) as average_delay_minutes')
+            ->selectRaw(
+                'AVG(CASE WHEN compliance_status = ? THEN delay_minutes END) as average_delay_minutes',
+                [SlaComplianceStatus::Breached->value]
+            )
             ->with('officer.user')
             ->groupBy('officer_id')
             ->get()
@@ -366,6 +369,7 @@ class SlaMonitoringService
                 $met = (int) $slaLog->getAttribute('met_count');
                 $breached = (int) $slaLog->getAttribute('breached_count');
                 $officerId = (int) $slaLog->officer_id;
+                $averageDelayMinutes = $slaLog->getAttribute('average_delay_minutes');
 
                 return [
                     'officer_id' => $officerId,
@@ -374,10 +378,9 @@ class SlaMonitoringService
                     'met' => $met,
                     'breached' => $breached,
                     'compliance_rate' => $this->complianceRate($met, $breached),
-                    'average_delay_minutes' => round(
-                        (float) ($slaLog->getAttribute('average_delay_minutes') ?? 0),
-                        1
-                    ),
+                    'average_delay_minutes' => $averageDelayMinutes === null
+                        ? null
+                        : round((float) $averageDelayMinutes, 1),
                 ];
             });
 

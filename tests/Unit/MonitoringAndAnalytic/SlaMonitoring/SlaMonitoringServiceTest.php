@@ -316,7 +316,7 @@ it('aggregates compliance outcomes per officer and priority', function (): void 
         'met' => 2,
         'breached' => 1,
         'compliance_rate' => 66.7,
-        'average_delay_minutes' => 20.0,
+        'average_delay_minutes' => 60.0,
     ])->and($officerTwoEvaluation)->toMatchArray([
         'total' => 1,
         'met' => 0,
@@ -334,6 +334,22 @@ it('aggregates compliance outcomes per officer and priority', function (): void 
         'breached' => 1,
         'compliance_rate' => 50.0,
     ]);
+});
+
+it('returns a null average delay for officers without breached logs', function (): void {
+    $supervisor = User::factory()->withRole(UserRole::Supervisor)->create();
+    $officer = MaintenanceOfficer::factory()->create();
+    $priority = ReportPriority::factory()->medium()->create();
+    $report = Report::factory()->create(['priority_id' => $priority->id]);
+    $assignment = createSlaMonitoringAssignment($officer, $supervisor, $report, [
+        'status' => AssignmentStatus::Completed,
+    ]);
+    SlaLog::factory()->met()->create(['assignment_id' => $assignment->id]);
+
+    $evaluation = app(SlaMonitoringService::class)->getOfficerEvaluation()->sole();
+
+    expect($evaluation['breached'])->toBe(0)
+        ->and($evaluation['average_delay_minutes'])->toBeNull();
 });
 
 it('filters active assignments and SLA logs by officer, priority, and deadline range', function (): void {
