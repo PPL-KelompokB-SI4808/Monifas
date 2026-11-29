@@ -7,6 +7,7 @@ use App\Enums\NotificationType;
 use App\Enums\SlaComplianceStatus;
 use App\Models\Assignment;
 use App\Models\MaintenanceOfficer;
+use App\Models\ReportPriority;
 use App\Models\SlaLog;
 use App\Services\UsersAndAccess\Users\NotificationService;
 use Carbon\Carbon;
@@ -259,6 +260,57 @@ class SlaMonitoringService
         });
 
         return $assignments;
+    }
+
+    /**
+     * Get active assignment counts grouped by maintenance officer.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Collection<int, array{officer_id: int, officer_name: string, active_tasks: int}>
+     */
+    public function getWorkloadDistribution(array $filters = []): Collection
+    {
+        return $this->applyAssignmentFilters(Assignment::query(), $filters)
+            ->select('officer_id')
+            ->selectRaw('COUNT(*) as active_tasks')
+            ->with('officer.user')
+            ->whereIn('status', self::ACTIVE_ASSIGNMENT_STATUSES)
+            ->groupBy('officer_id')
+            ->orderByDesc('active_tasks')
+            ->orderBy('officer_id')
+            ->get()
+            ->map(function (Assignment $assignment): array {
+                $officerId = (int) $assignment->officer_id;
+
+                return [
+                    'officer_id' => $officerId,
+                    'officer_name' => $assignment->officer?->user?->name ?? 'Petugas #'.$officerId,
+                    'active_tasks' => (int) $assignment->getAttribute('active_tasks'),
+                ];
+            });
+    }
+
+    /**
+     * Retrieve options for the monitoring page filters.
+     *
+     * @return array{
+     *     officers: Collection<int, MaintenanceOfficer>,
+     *     priorities: Collection<int, ReportPriority>
+     * }
+     */
+    public function getFilterOptions(): array
+    {
+        return [
+            'officers' => MaintenanceOfficer::query()
+                ->where('is_active', true)
+                ->with('user:id,name')
+                ->orderBy('employee_code')
+                ->get(['id', 'user_id', 'employee_code']),
+            'priorities' => ReportPriority::query()
+                ->where('is_active', true)
+                ->orderedByUrgency()
+                ->get(['id', 'name', 'level']),
+        ];
     }
 
     /**

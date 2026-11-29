@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\MonitoringAndAnalytic\Dashboard\DashboardController;
 use App\Http\Controllers\MonitoringAndAnalytic\MaintenanceReport\MaintenanceReportController;
+use App\Http\Controllers\MonitoringAndAnalytic\SlaMonitoring\SlaMonitoringController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])
@@ -15,4 +16,7 @@ Route::middleware(['auth'])
             ->name('maintenance-report.index');
         Route::get('maintenance-report/export', [MaintenanceReportController::class, 'export'])
             ->name('maintenance-report.export');
+
+        Route::get('sla-monitoring', [SlaMonitoringController::class, 'index'])
+            ->name('sla-monitoring.index');
     });
