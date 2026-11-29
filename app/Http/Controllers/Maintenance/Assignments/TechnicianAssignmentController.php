@@ -64,6 +64,11 @@ class TechnicianAssignmentController extends Controller
             abort(401);
         }
 
+        $officer = $assignment->officer;
+        if ($officer === null || (int) $officer->user_id !== $user->id) {
+            abort(403);
+        }
+
         $action = (string) $request->validated('action');
 
         try {
@@ -96,6 +101,11 @@ class TechnicianAssignmentController extends Controller
         $user = $request->user();
         if (! $user instanceof User) {
             abort(401);
+        }
+
+        $officer = $assignment->officer;
+        if ($officer === null || (int) $officer->user_id !== $user->id) {
+            abort(403);
         }
 
         $status = AssignmentStatus::from((string) $request->validated('status'));
