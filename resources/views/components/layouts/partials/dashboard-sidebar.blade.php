@@ -118,7 +118,7 @@ $modules = [
                 'is_active' => request()->is('dashboard/maintenance/assignments*'),
             ],
             [
-                'title' => 'Tugas Saya',
+                'title' => 'My Tasks',
                 'slug' => 'my-tasks',
                 'url' => route('maintenance.assignments.my-tasks.index'),
                 'is_active' => request()->routeIs('maintenance.assignments.my-tasks.*'),

@@ -76,7 +76,14 @@
 
             @if ($assignment->rejection_or_cancel_reason)
                 <div class="rounded-lg border border-border bg-secondary/40 p-4">
-                    <p class="text-xs font-medium text-muted-foreground">Alasan penolakan</p>
+                    <p class="text-xs font-medium text-muted-foreground">
+                        {{ match ($assignment->status) {
+                            \App\Enums\AssignmentStatus::RejectedByOfficer => 'Alasan penolakan',
+                            \App\Enums\AssignmentStatus::Reassigned => 'Alasan pengalihan',
+                            \App\Enums\AssignmentStatus::Cancelled => 'Alasan pembatalan',
+                            default => 'Catatan alasan',
+                        } }}
+                    </p>
                     <p class="mt-1 whitespace-pre-line text-xs leading-relaxed text-foreground">{{ $assignment->rejection_or_cancel_reason }}</p>
                 </div>
             @endif
