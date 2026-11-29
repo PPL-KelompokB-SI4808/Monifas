@@ -130,12 +130,12 @@ $modules = [
         'slug' => 'repair',
         'icon' => 'lucide-wrench',
         'submodules' => [
-            [
-                'title' => 'Repairs',
-                'slug' => 'repairs',
-                'url' => url('/dashboard/repair/repairs'),
-                'is_active' => request()->is('dashboard/repair/repairs*'),
-            ],
+          [
+                 'title' => 'Repairs',
+                 'slug' => 'repairs',
+                 'url' => route('repair.repairs.index'),
+                 'is_active' => request()->is('repair/repairs*'),
+             ],
             [
                 'title' => 'Materials',
                 'slug' => 'materials',
