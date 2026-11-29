@@ -332,6 +332,248 @@ class AssignmentService
     }
 
     /**
+     * Get paginated assignments belonging to the authenticated officer.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, Assignment>
+     */
+    public function paginateOfficerTasks(User $user, array $filters = [], int $perPage = 15): LengthAwarePaginator
+    {
+        $officer = MaintenanceOfficer::query()
+            ->where('user_id', $user->id)
+            ->first();
+
+        return Assignment::query()
+            ->with(['report.facility', 'report.building', 'report.priority'])
+            ->whereIn('officer_id', $officer === null ? [] : [$officer->id])
+            ->when(isset($filters['status']) && $filters['status'] !== '', function (Builder $query) use ($filters): void {
+                $query->where('status', $filters['status']);
+            })
+            ->latest('created_at')
+            ->latest('id')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    /**
+     * Accept an assignment belonging to the authenticated officer.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function acceptAssignment(Assignment $assignment, User $user): Assignment
+    {
+        return DB::transaction(function () use ($assignment, $user): Assignment {
+            $lockedAssignment = $this->lockOfficerAssignment(
+                $assignment,
+                $user,
+                AssignmentStatus::Assigned,
+                'Hanya penugasan berstatus ditugaskan yang dapat diterima.'
+            );
+            $report = $lockedAssignment->report;
+
+            if ($report === null) {
+                throw new InvalidArgumentException('Laporan pada penugasan tidak ditemukan.');
+            }
+
+            $lockedAssignment->update([
+                'status' => AssignmentStatus::Accepted,
+                'accepted_at' => now(),
+            ]);
+
+            $this->notificationService->send(
+                user: $lockedAssignment->assigned_by,
+                type: NotificationType::SystemAlert,
+                title: 'Penugasan Diterima',
+                message: "Penugasan laporan #{$report->ticket_number} diterima oleh {$user->name}.",
+                actionUrl: route('maintenance.assignments.show', $lockedAssignment),
+            );
+
+            return $lockedAssignment;
+        });
+    }
+
+    /**
+     * Reject an assignment belonging to the authenticated officer.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function rejectAssignment(Assignment $assignment, string $reason, User $user): Assignment
+    {
+        return DB::transaction(function () use ($assignment, $reason, $user): Assignment {
+            $lockedAssignment = $this->lockOfficerAssignment(
+                $assignment,
+                $user,
+                AssignmentStatus::Assigned,
+                'Hanya penugasan berstatus ditugaskan yang dapat ditolak.'
+            );
+            $report = $lockedAssignment->report;
+
+            if ($report === null) {
+                throw new InvalidArgumentException('Laporan pada penugasan tidak ditemukan.');
+            }
+
+            $trimmedReason = trim($reason);
+            if ($trimmedReason === '') {
+                throw new InvalidArgumentException('Alasan penolakan penugasan wajib diisi.');
+            }
+
+            $lockedAssignment->update([
+                'status' => AssignmentStatus::RejectedByOfficer,
+                'rejection_or_cancel_reason' => $trimmedReason,
+            ]);
+
+            $report->update(['status' => ReportStatus::Verified]);
+
+            $this->notificationService->send(
+                user: $lockedAssignment->assigned_by,
+                type: NotificationType::SystemAlert,
+                title: 'Penugasan Ditolak',
+                message: "Penugasan laporan #{$report->ticket_number} ditolak oleh {$user->name}: {$trimmedReason}",
+                actionUrl: route('maintenance.assignments.show', $lockedAssignment),
+            );
+
+            return $lockedAssignment;
+        });
+    }
+
+    /**
+     * Start an accepted assignment belonging to the authenticated officer.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function startAssignment(Assignment $assignment, User $user): Assignment
+    {
+        return DB::transaction(function () use ($assignment, $user): Assignment {
+            $lockedAssignment = $this->lockOfficerAssignment(
+                $assignment,
+                $user,
+                AssignmentStatus::Accepted,
+                'Hanya penugasan berstatus diterima yang dapat dimulai.'
+            );
+            $report = $lockedAssignment->report;
+
+            if ($report === null) {
+                throw new InvalidArgumentException('Laporan pada penugasan tidak ditemukan.');
+            }
+
+            $lockedAssignment->update([
+                'status' => AssignmentStatus::InProgress,
+                'started_at' => now(),
+            ]);
+
+            $report->update(['status' => ReportStatus::InProgress]);
+
+            if ($report->reporter_id !== null) {
+                $this->notificationService->send(
+                    user: $report->reporter_id,
+                    type: NotificationType::ReportStatusChanged,
+                    title: 'Status Laporan Berubah',
+                    message: "Laporan kerusakan #{$report->ticket_number} mulai dikerjakan oleh {$user->name}.",
+                    actionUrl: route('maintenance.assignments.show', $lockedAssignment),
+                );
+            }
+
+            return $lockedAssignment;
+        });
+    }
+
+    /**
+     * Complete an in-progress assignment belonging to the authenticated officer.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function completeAssignment(Assignment $assignment, User $user): Assignment
+    {
+        return DB::transaction(function () use ($assignment, $user): Assignment {
+            $lockedAssignment = $this->lockOfficerAssignment(
+                $assignment,
+                $user,
+                AssignmentStatus::InProgress,
+                'Hanya penugasan berstatus dalam pengerjaan yang dapat diselesaikan.'
+            );
+
+            if (! $lockedAssignment->repair()->exists()) {
+                throw new InvalidArgumentException('Tugas belum bisa diselesaikan karena data pelaksanaan perbaikan belum diisi.');
+            }
+
+            $report = $lockedAssignment->report;
+
+            if ($report === null) {
+                throw new InvalidArgumentException('Laporan pada penugasan tidak ditemukan.');
+            }
+
+            $lockedAssignment->update([
+                'status' => AssignmentStatus::Completed,
+                'completed_at' => now(),
+            ]);
+
+            $report->update(['status' => ReportStatus::Completed]);
+
+            if ($report->reporter_id !== null) {
+                $this->notificationService->send(
+                    user: $report->reporter_id,
+                    type: NotificationType::ReportStatusChanged,
+                    title: 'Status Laporan Berubah',
+                    message: "Laporan kerusakan #{$report->ticket_number} telah selesai diperbaiki.",
+                    actionUrl: route('maintenance.assignments.show', $lockedAssignment),
+                );
+            }
+
+            return $lockedAssignment;
+        });
+    }
+
+    /**
+     * Update assignment progress using the matching lifecycle operation.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function updateProgress(Assignment $assignment, AssignmentStatus $status, User $user): Assignment
+    {
+        return match ($status) {
+            AssignmentStatus::InProgress => $this->startAssignment($assignment, $user),
+            AssignmentStatus::Completed => $this->completeAssignment($assignment, $user),
+            default => throw new InvalidArgumentException('Status progres penugasan tidak valid.'),
+        };
+    }
+
+    /**
+     * Lock an assignment and ensure it belongs to the user and has the expected status.
+     *
+     * @throws InvalidArgumentException
+     */
+    private function lockOfficerAssignment(
+        Assignment $assignment,
+        User $user,
+        AssignmentStatus $expectedStatus,
+        string $statusError
+    ): Assignment {
+        $lockedAssignment = Assignment::query()
+            ->with(['officer', 'report'])
+            ->lockForUpdate()
+            ->find($assignment->id);
+
+        if ($lockedAssignment === null) {
+            throw new InvalidArgumentException('Penugasan tidak ditemukan.');
+        }
+
+        $officer = $lockedAssignment->officer;
+        if ($officer === null) {
+            throw new InvalidArgumentException('Petugas pada penugasan tidak ditemukan.');
+        }
+
+        if ((int) $officer->user_id !== $user->id) {
+            throw new InvalidArgumentException('Penugasan ini bukan milik Anda.');
+        }
+
+        if ($lockedAssignment->status !== $expectedStatus) {
+            throw new InvalidArgumentException($statusError);
+        }
+
+        return $lockedAssignment;
+    }
+
+    /**
      * Resolve an officer and ensure that the record is active.
      *
      * @throws InvalidArgumentException
