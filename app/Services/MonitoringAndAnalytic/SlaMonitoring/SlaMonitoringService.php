@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -111,7 +112,7 @@ class SlaMonitoringService
                     ->findOrFail($assignment->id);
 
                 $lockedAssignment->load([
-                    'report.priority' => static fn (Builder $query) => $query->withTrashed(),
+                    'report.priority' => static fn (Relation $relation) => $relation->withTrashed(),
                 ]);
 
                 $evaluatedStatus = $this->evaluateAssignment($lockedAssignment, $currentTime);
