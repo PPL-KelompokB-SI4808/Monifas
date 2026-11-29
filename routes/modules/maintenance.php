@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Maintenance\Assignments\AssignmentController;
+use App\Http\Controllers\Maintenance\Assignments\TechnicianAssignmentController;
 use App\Http\Controllers\Maintenance\Officers\OfficerController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,4 +26,18 @@ Route::middleware(['auth', 'role:supervisor'])
             ->name('officers.toggle-availability');
 
         Route::resource('officers', OfficerController::class)->except(['show']);
+    });
+
+Route::middleware(['auth', 'role:technician'])
+    ->prefix('dashboard/maintenance')
+    ->name('maintenance.')
+    ->group(function () {
+        Route::get('my-tasks', [TechnicianAssignmentController::class, 'index'])
+            ->name('assignments.my-tasks.index');
+        Route::get('my-tasks/{assignment}', [TechnicianAssignmentController::class, 'show'])
+            ->name('assignments.my-tasks.show');
+        Route::post('my-tasks/{assignment}/respond', [TechnicianAssignmentController::class, 'respond'])
+            ->name('assignments.my-tasks.respond');
+        Route::patch('my-tasks/{assignment}/progress', [TechnicianAssignmentController::class, 'updateProgress'])
+            ->name('assignments.my-tasks.progress');
     });

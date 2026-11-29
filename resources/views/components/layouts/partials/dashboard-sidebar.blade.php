@@ -118,6 +118,13 @@ $modules = [
                 'is_active' => request()->is('dashboard/maintenance/assignments*'),
             ],
             [
+                'title' => 'Tugas Saya',
+                'slug' => 'my-tasks',
+                'url' => route('maintenance.assignments.my-tasks.index'),
+                'is_active' => request()->routeIs('maintenance.assignments.my-tasks.*'),
+                'visible' => auth()->user()?->hasRole(\App\Enums\UserRole::Technician) ?? false,
+            ],
+            [
                 'title' => 'Schedules',
                 'slug' => 'schedules',
                 'url' => url('/dashboard/maintenance/schedules'),
@@ -277,15 +284,17 @@ $modules = [
                         class="ml-3 mt-0.5 space-y-0.5 border-l border-border pl-3 pb-1"
                     >
                         @foreach ($module['submodules'] as $sub)
-                            <a
-                                href="{{ $sub['url'] }}"
-                                class="flex items-center rounded-md px-2 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
-                                    {{ $sub['is_active']
-                                        ? 'bg-primary/10 text-primary font-semibold'
-                                        : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground' }}"
-                            >
-                                {{ $sub['title'] }}
-                            </a>
+                            @if ($sub['visible'] ?? true)
+                                <a
+                                    href="{{ $sub['url'] }}"
+                                    class="flex items-center rounded-md px-2 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+                                        {{ $sub['is_active']
+                                            ? 'bg-primary/10 text-primary font-semibold'
+                                            : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground' }}"
+                                >
+                                    {{ $sub['title'] }}
+                                </a>
+                            @endif
                         @endforeach
                     </div>
                 </div>
