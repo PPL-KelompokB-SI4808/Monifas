@@ -38,6 +38,8 @@ class UserController extends Controller implements HasMiddleware
      */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', User::class);
+
         $filters = [
             'role_id' => $request->filled('role_id') ? (int) $request->input('role_id') : null,
             'is_active' => $request->filled('is_active') ? $request->boolean('is_active') : null,
@@ -55,6 +57,8 @@ class UserController extends Controller implements HasMiddleware
      */
     public function create(): View
     {
+        $this->authorize('create', User::class);
+
         $roles = $this->roleService->getAllRoles();
 
         return view('pages.dashboard.users-and-access.users.create', compact('roles'));
@@ -65,6 +69,8 @@ class UserController extends Controller implements HasMiddleware
      */
     public function store(StoreUserRequest $request): RedirectResponse
     {
+        $this->authorize('create', User::class);
+
         $this->userService->createUser($request->toDto());
 
         return redirect()
@@ -77,6 +83,8 @@ class UserController extends Controller implements HasMiddleware
      */
     public function show(User $user): View
     {
+        $this->authorize('view', $user);
+
         $user->load(['role', 'userAddresses']);
 
         return view('pages.dashboard.users-and-access.users.show', compact('user'));
@@ -87,6 +95,8 @@ class UserController extends Controller implements HasMiddleware
      */
     public function edit(User $user): View
     {
+        $this->authorize('update', $user);
+
         $roles = $this->roleService->getAllRoles();
 
         return view('pages.dashboard.users-and-access.users.edit', compact('user', 'roles'));
@@ -97,6 +107,8 @@ class UserController extends Controller implements HasMiddleware
      */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
+        $this->authorize('update', $user);
+
         $this->userService->updateUser($user, $request->toDto());
 
         return redirect()
@@ -109,6 +121,8 @@ class UserController extends Controller implements HasMiddleware
      */
     public function destroy(User $user): RedirectResponse
     {
+        $this->authorize('delete', $user);
+
         $this->userService->deleteUser($user);
 
         return redirect()
@@ -121,6 +135,8 @@ class UserController extends Controller implements HasMiddleware
      */
     public function toggleActive(User $user): RedirectResponse
     {
+        $this->authorize('toggleActive', $user);
+
         $this->userService->toggleActive($user);
 
         return back()->with('status', 'Status aktif pengguna berhasil diubah.');
@@ -131,6 +147,8 @@ class UserController extends Controller implements HasMiddleware
      */
     public function resetPassword(ResetPasswordRequest $request, User $user): RedirectResponse
     {
+        $this->authorize('resetPassword', $user);
+
         $this->userService->resetPassword($user, (string) $request->validated('password'));
 
         return back()->with('status', 'Kata sandi pengguna berhasil diatur ulang.');

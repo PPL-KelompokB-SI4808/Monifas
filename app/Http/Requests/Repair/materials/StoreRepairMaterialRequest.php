@@ -2,13 +2,33 @@
 
 namespace App\Http\Requests\Repair\materials;
 
+use App\Enums\Permission;
+use App\Models\Repair;
+use App\Models\RepairMaterial;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRepairMaterialRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+
+        if (! $user || ! $user->hasPermission(Permission::RepairMaterialsManage)) {
+            return false;
+        }
+
+        if ($user->hasPermission(Permission::RepairRepairsViewAll)) {
+            return true;
+        }
+
+        $repairId = $this->input('repair_id');
+        $repair = is_numeric($repairId) ? Repair::find((int) $repairId) : null;
+
+        if (! $repair instanceof Repair) {
+            return true;
+        }
+
+        return $user->can('create', [RepairMaterial::class, $repair]);
     }
 
     public function rules(): array

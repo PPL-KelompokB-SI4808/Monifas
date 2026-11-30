@@ -7,13 +7,15 @@
                 <h1 class="text-xl font-bold text-foreground" style="letter-spacing: -0.03em;">Master Kategori Kerusakan</h1>
                 <p class="mt-0.5 text-xs text-muted-foreground">Klasifikasi jenis kerusakan fisik/teknis dan panduan indikasi tingkat urgensi penanganan (severity).</p>
             </div>
-            <a
-                href="{{ route('location-and-category.damage-categories.create') }}"
-                class="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] h-[38px] px-4 text-sm font-medium bg-primary text-primary-foreground transition-all hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(99,102,241,0.35)] hover:-translate-y-px active:translate-y-0"
-            >
-                <x-lucide-plus class="h-4 w-4" />
-                <span>Tambah Kategori Kerusakan</span>
-            </a>
+            @can(\App\Enums\Permission::LocationDamageCategoriesManage->value)
+                <a
+                    href="{{ route('location-and-category.damage-categories.create') }}"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] h-[38px] px-4 text-sm font-medium bg-primary text-primary-foreground transition-all hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(99,102,241,0.35)] hover:-translate-y-px active:translate-y-0"
+                >
+                    <x-lucide-plus class="h-4 w-4" />
+                    <span>Tambah Kategori Kerusakan</span>
+                </a>
+            @endcan
         </div>
 
         {{-- Flash Messages --}}

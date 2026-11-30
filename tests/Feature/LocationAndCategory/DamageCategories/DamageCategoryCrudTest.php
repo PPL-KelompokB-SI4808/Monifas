@@ -1,14 +1,16 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\DamageCategory;
 use App\Models\User;
+use App\Services\LocationAndCategory\DamageCategories\DamageCategoryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function () {
-    $this->user = User::factory()->create([
+    $this->user = User::factory()->withRole(UserRole::Admin)->create([
         'name' => 'Petugas Fasilitas',
         'email' => 'petugas@monifas.id',
         'is_active' => true,
@@ -255,7 +257,7 @@ test('kategori kerusakan tanpa laporan terkait dihapus via soft delete (FR-LCT-0
         'is_active' => true,
     ]);
 
-    $service = app(\App\Services\LocationAndCategory\DamageCategories\DamageCategoryService::class);
+    $service = app(DamageCategoryService::class);
 
     // Tanpa tabel reports atau tanpa laporan terkait: hasDependencies harus false
     expect($service->hasDependencies($category))->toBeFalse();

@@ -1,11 +1,18 @@
 <?php
 
+use App\Enums\UserRole;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-uses(TestCase::class);
+uses(TestCase::class, RefreshDatabase::class);
 
 it('renders the sla monitoring page with real-time operational data', function (): void {
-    $response = $this->withoutVite()->get('/dashboard/monitoring-and-analytic/sla-monitoring');
+    $supervisor = User::factory()->withRole(UserRole::Supervisor)->create();
+
+    $response = $this->withoutVite()
+        ->actingAs($supervisor)
+        ->get('/dashboard/monitoring-and-analytic/sla-monitoring');
 
     $response->assertStatus(200);
     $response->assertSee('SLA Performance & Real-time Monitoring', false);

@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests\Facility\Rooms;
 
+use App\Enums\Permission;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRoomRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasPermission(Permission::FacilityRoomsManage) ?? false;
     }
 
     public function rules(): array

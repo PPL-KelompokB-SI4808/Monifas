@@ -86,11 +86,6 @@ class Repair extends Model
         return $this->hasMany(RepairMaterial::class);
     }
 
-    public function cost(): HasOne
-    {
-        return $this->hasOne(RepairCost::class);
-    }
-
     public function feedback(): HasOne
     {
         return $this->hasOne(Feedback::class);

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Reporting\Reports;
 
 use App\Enums\ReportStatus;
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reporting\Reports\StoreReportRequest;
 use App\Http\Requests\Reporting\Reports\UpdateReportRequest;
@@ -31,7 +30,9 @@ class ReportController extends Controller
      */
     public function index(Request $request): View
     {
-        $reports = $this->reportService->getPaginatedList($request->all(), 10);
+        $this->authorize('viewAny', Report::class);
+
+        $reports = $this->reportService->getPaginatedList($request->all(), 10, $request->user());
         $statuses = ReportStatus::cases();
         $priorities = ReportPriority::orderedByUrgency()->get();
         $locations = Location::query()->where('is_active', true)->orderBy('name')->get();
@@ -51,6 +52,8 @@ class ReportController extends Controller
      */
     public function create(): View
     {
+        $this->authorize('create', Report::class);
+
         $locations = Location::query()->where('is_active', true)->orderBy('name')->get();
         $buildings = Building::query()->where('is_active', true)->orderBy('name')->get();
         $rooms = Room::query()->where('is_active', true)->orderBy('name')->get();
@@ -73,6 +76,8 @@ class ReportController extends Controller
      */
     public function store(StoreReportRequest $request): RedirectResponse
     {
+        $this->authorize('create', Report::class);
+
         $dto = $request->toDto();
         $user = $request->user();
 
@@ -92,6 +97,8 @@ class ReportController extends Controller
      */
     public function show(Report $report): View
     {
+        $this->authorize('view', $report);
+
         $report->loadMissing([
             'reporter',
             'location',
@@ -114,11 +121,7 @@ class ReportController extends Controller
      */
     public function edit(Report $report, Request $request): View|RedirectResponse
     {
-        $user = $request->user();
-
-        if ($user === null || ($report->reporter_id !== $user->id && ! $user->hasRole(UserRole::Admin))) {
-            abort(403, 'Anda tidak memiliki hak untuk mengedit laporan ini.');
-        }
+        $this->authorize('update', $report);
 
         if ($report->status !== ReportStatus::Pending) {
             return redirect()
@@ -149,6 +152,8 @@ class ReportController extends Controller
      */
     public function update(UpdateReportRequest $request, Report $report): RedirectResponse
     {
+        $this->authorize('update', $report);
+
         $dto = $request->toDto();
         $this->reportService->update($report, $dto);
 
@@ -162,11 +167,7 @@ class ReportController extends Controller
      */
     public function destroy(Report $report, Request $request): RedirectResponse
     {
-        $user = $request->user();
-
-        if ($user === null || ($report->reporter_id !== $user->id && ! $user->hasRole(UserRole::Admin))) {
-            abort(403, 'Anda tidak memiliki hak untuk menghapus laporan ini.');
-        }
+        $this->authorize('delete', $report);
 
         if ($report->status !== ReportStatus::Pending) {
             return redirect()
@@ -186,6 +187,8 @@ class ReportController extends Controller
      */
     public function verify(VerifyReportRequest $request, Report $report): RedirectResponse
     {
+        $this->authorize('verify', $report);
+
         $user = $request->user();
 
         if ($user === null) {

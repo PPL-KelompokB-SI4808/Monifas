@@ -53,7 +53,7 @@
                         {{ auth()->user()->name ?? 'Pengguna' }}
                     </span>
                     <span class="text-[10px] leading-tight text-muted-foreground">
-                        {{ auth()->user()->email ?? '' }}
+                        {{ auth()->user()?->role?->name ?? auth()->user()?->email ?? '' }}
                     </span>
                 </div>
                 <x-lucide-chevron-down

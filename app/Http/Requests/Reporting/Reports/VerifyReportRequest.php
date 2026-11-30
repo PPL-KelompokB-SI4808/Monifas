@@ -2,21 +2,18 @@
 
 namespace App\Http\Requests\Reporting\Reports;
 
-use App\Enums\UserRole;
+use App\Enums\Permission;
 use Illuminate\Foundation\Http\FormRequest;
 
 class VerifyReportRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     * Hanya Supervisor atau Admin yang dapat memverifikasi/menolak laporan.
+     * Hanya Supervisor, Management, atau Admin yang dapat memverifikasi/menolak laporan.
      */
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        return $user !== null
-            && ($user->hasRole(UserRole::Supervisor) || $user->hasRole(UserRole::Admin));
+        return $this->user()?->hasPermission(Permission::ReportingReportsVerify) ?? false;
     }
 
     /**

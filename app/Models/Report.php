@@ -164,6 +164,16 @@ class Report extends Model
     }
 
     /**
+     * Assignments associated with this report.
+     *
+     * @return HasMany<Assignment, $this>
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class, 'report_id');
+    }
+
+    /**
      * Repair records associated with this report.
      *
      * @return HasMany<Repair, $this>

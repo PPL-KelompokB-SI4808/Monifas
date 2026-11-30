@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Maintenance\Assignments;
 
 use App\Enums\AssignmentStatus;
+use App\Enums\Permission;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Maintenance\Assignments\CancelAssignmentRequest;
 use App\Http\Requests\Maintenance\Assignments\ReassignAssignmentRequest;
@@ -28,7 +30,7 @@ class AssignmentController extends Controller implements HasMiddleware
     {
         return [
             'auth',
-            new Middleware('role:supervisor'),
+            new Middleware('role:admin,management,supervisor,technician'),
         ];
     }
 
@@ -39,19 +41,32 @@ class AssignmentController extends Controller implements HasMiddleware
 
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Assignment::class);
+
+        $user = $request->user();
+        $officerIdFilter = $request->query('officer_id');
+
+        if ($user instanceof User && $user->hasRole(UserRole::Technician) && ! $user->hasPermission(Permission::MaintenanceAssignmentsViewAll)) {
+            $officerIdFilter = $user->maintenanceOfficer->id ?? -1;
+        }
+
         $assignments = $this->assignmentService->paginateAssignments([
             'status' => $request->query('status'),
-            'officer_id' => $request->query('officer_id'),
+            'officer_id' => $officerIdFilter,
         ]);
         $officers = $this->officerService->getAllOfficers();
         $statuses = AssignmentStatus::cases();
-        $assignableReports = $this->assignmentService->getAssignableReports();
+        $assignableReports = $user instanceof User && $user->hasPermission(Permission::MaintenanceAssignmentsManage)
+            ? $this->assignmentService->getAssignableReports()
+            : collect();
 
         return view('pages.dashboard.maintenance.assignments.index', compact('assignments', 'officers', 'statuses', 'assignableReports'));
     }
 
     public function create(Report $report): View|RedirectResponse
     {
+        $this->authorize('create', Assignment::class);
+
         if (! $report->status->canBeAssigned()) {
             return redirect()
                 ->route('maintenance.assignments.index')
@@ -65,6 +80,8 @@ class AssignmentController extends Controller implements HasMiddleware
 
     public function store(StoreAssignmentRequest $request): RedirectResponse
     {
+        $this->authorize('create', Assignment::class);
+
         $assignedBy = $request->user();
         if (! $assignedBy instanceof User) {
             abort(401);
@@ -92,6 +109,8 @@ class AssignmentController extends Controller implements HasMiddleware
 
     public function show(Assignment $assignment): View
     {
+        $this->authorize('view', $assignment);
+
         $assignment->load(['report', 'officer.user', 'assignedBy']);
         $officers = $this->assignmentService->recommendOfficersForReport($assignment->report);
 
@@ -100,6 +119,8 @@ class AssignmentController extends Controller implements HasMiddleware
 
     public function reassign(ReassignAssignmentRequest $request, Assignment $assignment): RedirectResponse
     {
+        $this->authorize('reassign', $assignment);
+
         $reassignedBy = $request->user();
         if (! $reassignedBy instanceof User) {
             abort(401);
@@ -125,6 +146,8 @@ class AssignmentController extends Controller implements HasMiddleware
 
     public function cancel(CancelAssignmentRequest $request, Assignment $assignment): RedirectResponse
     {
+        $this->authorize('cancel', $assignment);
+
         $cancelledBy = $request->user();
         if (! $cancelledBy instanceof User) {
             abort(401);

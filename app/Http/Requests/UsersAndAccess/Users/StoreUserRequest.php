@@ -3,6 +3,7 @@
 namespace App\Http\Requests\UsersAndAccess\Users;
 
 use App\DTOs\UsersAndAccess\UserData;
+use App\Enums\Permission;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,7 +16,7 @@ class StoreUserRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasPermission(Permission::UsersAndAccessUsersManage) ?? false;
     }
 
     /**

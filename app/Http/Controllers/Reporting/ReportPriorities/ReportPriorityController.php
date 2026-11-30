@@ -23,6 +23,8 @@ class ReportPriorityController extends Controller
      */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', ReportPriority::class);
+
         $priorities = $this->priorityService->getPaginatedList($request->all(), 10);
         $summaryPriorities = ReportPriority::orderedByUrgency()->get();
         $levels = PriorityLevel::cases();
@@ -35,6 +37,8 @@ class ReportPriorityController extends Controller
      */
     public function create(): View
     {
+        $this->authorize('create', ReportPriority::class);
+
         $levels = PriorityLevel::cases();
         $badgeVariants = [
             'danger' => 'Merah (Danger/Darurat)',
@@ -52,6 +56,8 @@ class ReportPriorityController extends Controller
      */
     public function store(StoreReportPriorityRequest $request): RedirectResponse
     {
+        $this->authorize('create', ReportPriority::class);
+
         $dto = $request->toDto();
         $this->priorityService->store($dto);
 
@@ -65,6 +71,8 @@ class ReportPriorityController extends Controller
      */
     public function show(ReportPriority $reportPriority): View
     {
+        $this->authorize('view', $reportPriority);
+
         return view('pages.dashboard.reporting.report-priorities.show', compact('reportPriority'));
     }
 
@@ -73,6 +81,8 @@ class ReportPriorityController extends Controller
      */
     public function edit(ReportPriority $reportPriority): View
     {
+        $this->authorize('update', $reportPriority);
+
         $levels = PriorityLevel::cases();
         $badgeVariants = [
             'danger' => 'Merah (Danger/Darurat)',
@@ -90,6 +100,8 @@ class ReportPriorityController extends Controller
      */
     public function update(UpdateReportPriorityRequest $request, ReportPriority $reportPriority): RedirectResponse
     {
+        $this->authorize('update', $reportPriority);
+
         $dto = $request->toDto();
         $this->priorityService->update($reportPriority, $dto);
 
@@ -103,6 +115,8 @@ class ReportPriorityController extends Controller
      */
     public function destroy(ReportPriority $reportPriority): RedirectResponse
     {
+        $this->authorize('delete', $reportPriority);
+
         $this->priorityService->delete($reportPriority);
 
         return redirect()
@@ -115,6 +129,8 @@ class ReportPriorityController extends Controller
      */
     public function toggleStatus(ReportPriority $reportPriority): RedirectResponse
     {
+        $this->authorize('toggleStatus', $reportPriority);
+
         $this->priorityService->toggleStatus($reportPriority);
 
         return back()->with('success', 'Status aktif prioritas berhasil diperbarui.');
@@ -126,6 +142,8 @@ class ReportPriorityController extends Controller
      */
     public function syncOrder(): RedirectResponse
     {
+        $this->authorize('syncOrder', ReportPriority::class);
+
         $this->priorityService->syncStandardUrgencyOrder();
 
         return redirect()

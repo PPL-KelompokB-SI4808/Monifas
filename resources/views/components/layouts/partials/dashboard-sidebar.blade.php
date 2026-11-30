@@ -1,5 +1,7 @@
 @php
-$modules = [
+$currentUser = auth()->user();
+
+$allModules = [
     [
         'name' => 'Monitoring',
         'slug' => 'monitoring-and-analytic',
@@ -8,19 +10,22 @@ $modules = [
             [
                 'title' => 'Dashboard',
                 'slug' => 'dashboard',
-                'url' => url('/dashboard/monitoring-and-analytic/dashboard'),
+                'permission' => \App\Enums\Permission::MonitoringDashboardView->value,
+                'url' => route('monitoring-and-analytic.dashboard.index'),
                 'is_active' => request()->is('dashboard') || request()->is('dashboard/monitoring-and-analytic/dashboard*'),
             ],
             [
                 'title' => 'Maintenance Reports',
                 'slug' => 'maintenance-report',
-                'url' => url('/dashboard/monitoring-and-analytic/maintenance-report'),
+                'permission' => \App\Enums\Permission::MonitoringMaintenanceReportView->value,
+                'url' => route('monitoring-and-analytic.maintenance-report.index'),
                 'is_active' => request()->is('dashboard/monitoring-and-analytic/maintenance-report*'),
             ],
             [
                 'title' => 'SLA Monitoring',
                 'slug' => 'sla-monitoring',
-                'url' => url('/dashboard/monitoring-and-analytic/sla-monitoring'),
+                'permission' => \App\Enums\Permission::MonitoringSlaView->value,
+                'url' => route('dashboard.submodule', ['module' => 'monitoring-and-analytic', 'submodule' => 'sla-monitoring']),
                 'is_active' => request()->is('dashboard/monitoring-and-analytic/sla-monitoring*'),
             ],
         ],
@@ -33,18 +38,21 @@ $modules = [
             [
                 'title' => 'Buildings',
                 'slug' => 'buildings',
+                'permission' => \App\Enums\Permission::FacilityBuildingsView->value,
                 'url' => route('facility.buildings.index'),
                 'is_active' => request()->is('dashboard/buildings*'),
             ],
             [
                 'title' => 'Rooms',
                 'slug' => 'rooms',
+                'permission' => \App\Enums\Permission::FacilityRoomsView->value,
                 'url' => route('facility.rooms.index'),
                 'is_active' => request()->is('dashboard/rooms*'),
             ],
             [
                 'title' => 'Facilities',
                 'slug' => 'facilities',
+                'permission' => \App\Enums\Permission::FacilityFacilitiesView->value,
                 'url' => route('facility.facilities.index'),
                 'is_active' => request()->is('dashboard/facilities*'),
             ],
@@ -58,18 +66,21 @@ $modules = [
             [
                 'title' => 'Locations',
                 'slug' => 'locations',
+                'permission' => \App\Enums\Permission::LocationLocationsView->value,
                 'url' => route('location-and-category.locations.index'),
                 'is_active' => request()->is('dashboard/location-and-category/locations*'),
             ],
             [
                 'title' => 'Facility Categories',
                 'slug' => 'facility-categories',
+                'permission' => \App\Enums\Permission::LocationFacilityCategoriesView->value,
                 'url' => route('location-and-category.facility-categories.index'),
                 'is_active' => request()->is('dashboard/location-and-category/facility-categories*'),
             ],
             [
                 'title' => 'Damage Categories',
                 'slug' => 'damage-categories',
+                'permission' => \App\Enums\Permission::LocationDamageCategoriesView->value,
                 'url' => route('location-and-category.damage-categories.index'),
                 'is_active' => request()->is('dashboard/location-and-category/damage-categories*'),
             ],
@@ -83,19 +94,22 @@ $modules = [
             [
                 'title' => 'Damage Reports',
                 'slug' => 'reports',
-                'url' => url('/dashboard/reporting/reports'),
+                'permission' => \App\Enums\Permission::ReportingReportsView->value,
+                'url' => route('reporting.reports.index'),
                 'is_active' => request()->is('dashboard/reporting/reports*'),
             ],
             [
                 'title' => 'Report Evidence',
                 'slug' => 'report-evidence',
-                'url' => url('/dashboard/reporting/report-evidence'),
+                'permission' => \App\Enums\Permission::ReportingReportEvidenceView->value,
+                'url' => route('dashboard.submodule', ['module' => 'reporting', 'submodule' => 'report-evidence']),
                 'is_active' => request()->is('dashboard/reporting/report-evidence*'),
             ],
             [
                 'title' => 'Report Priorities',
                 'slug' => 'report-priorities',
-                'url' => url('/dashboard/reporting/report-priorities'),
+                'permission' => \App\Enums\Permission::ReportingPrioritiesView->value,
+                'url' => route('reporting.report-priorities.index'),
                 'is_active' => request()->is('dashboard/reporting/report-priorities*'),
             ],
         ],
@@ -108,19 +122,22 @@ $modules = [
             [
                 'title' => 'Officers',
                 'slug' => 'officers',
-                'url' => url('/dashboard/maintenance/officers'),
+                'permission' => \App\Enums\Permission::MaintenanceOfficersView->value,
+                'url' => route('maintenance.officers.index'),
                 'is_active' => request()->is('dashboard/maintenance/officers*'),
             ],
             [
                 'title' => 'Assignments',
                 'slug' => 'assignments',
-                'url' => url('/dashboard/maintenance/assignments'),
+                'permission' => \App\Enums\Permission::MaintenanceAssignmentsView->value,
+                'url' => route('maintenance.assignments.index'),
                 'is_active' => request()->is('dashboard/maintenance/assignments*'),
             ],
             [
                 'title' => 'Schedules',
                 'slug' => 'schedules',
-                'url' => url('/dashboard/maintenance/schedules'),
+                'permission' => \App\Enums\Permission::MaintenanceSchedulesView->value,
+                'url' => route('dashboard.submodule', ['module' => 'maintenance', 'submodule' => 'schedules']),
                 'is_active' => request()->is('dashboard/maintenance/schedules*'),
             ],
         ],
@@ -130,22 +147,25 @@ $modules = [
         'slug' => 'repair',
         'icon' => 'lucide-wrench',
         'submodules' => [
-          [
-                 'title' => 'Repairs',
-                 'slug' => 'repairs',
-                 'url' => route('repair.repairs.index'),
-                 'is_active' => request()->is('repair/repairs*'),
-             ],
+            [
+                'title' => 'Repairs',
+                'slug' => 'repairs',
+                'permission' => \App\Enums\Permission::RepairRepairsView->value,
+                'url' => route('repair.repairs.index'),
+                'is_active' => request()->is('dashboard/repair/repairs*'),
+            ],
             [
                 'title' => 'Materials',
                 'slug' => 'materials',
-                'url' => url('/dashboard/repair/materials'),
+                'permission' => \App\Enums\Permission::RepairMaterialsView->value,
+                'url' => route('dashboard.submodule', ['module' => 'repair', 'submodule' => 'materials']),
                 'is_active' => request()->is('dashboard/repair/materials*'),
             ],
             [
                 'title' => 'Costs',
                 'slug' => 'costs',
-                'url' => url('/dashboard/repair/costs'),
+                'permission' => \App\Enums\Permission::RepairCostsView->value,
+                'url' => route('dashboard.submodule', ['module' => 'repair', 'submodule' => 'costs']),
                 'is_active' => request()->is('dashboard/repair/costs*'),
             ],
         ],
@@ -158,19 +178,22 @@ $modules = [
             [
                 'title' => 'Announcements',
                 'slug' => 'announcements',
-                'url' => url('/dashboard/supporting/announcements'),
+                'permission' => \App\Enums\Permission::SupportingAnnouncementsView->value,
+                'url' => route('supporting.announcements.index'),
                 'is_active' => request()->is('dashboard/supporting/announcements*'),
             ],
             [
                 'title' => 'Feedback',
                 'slug' => 'feedback',
-                'url' => url('/dashboard/supporting/feedback'),
+                'permission' => \App\Enums\Permission::SupportingFeedbackView->value,
+                'url' => route('supporting.feedback.index'),
                 'is_active' => request()->is('dashboard/supporting/feedback*'),
             ],
             [
                 'title' => 'Campaigns',
                 'slug' => 'campaigns',
-                'url' => url('/dashboard/supporting/campaigns'),
+                'permission' => \App\Enums\Permission::SupportingCampaignsView->value,
+                'url' => route('supporting.campaigns.index'),
                 'is_active' => request()->is('dashboard/supporting/campaigns*'),
             ],
         ],
@@ -183,30 +206,57 @@ $modules = [
             [
                 'title' => 'Users',
                 'slug' => 'users',
-                'url' => url('/dashboard/users-and-access/users'),
-                'is_active' => request()->is('dashboard/users-and-access/users*'),
+                'permission' => \App\Enums\Permission::UsersAndAccessUsersManage->value,
+                'url' => route('users-and-access.users.index'),
+                'is_active' => request()->is('dashboard/users-and-access/users') || request()->is('dashboard/users-and-access/users/*') && ! request()->is('dashboard/users-and-access/users/notifications*'),
             ],
             [
                 'title' => 'Roles',
                 'slug' => 'roles',
-                'url' => url('/dashboard/users-and-access/roles'),
+                'permission' => \App\Enums\Permission::UsersAndAccessRolesManage->value,
+                'url' => route('users-and-access.roles.index'),
                 'is_active' => request()->is('dashboard/users-and-access/roles*'),
             ],
             [
                 'title' => 'User Addresses',
                 'slug' => 'user-addresses',
+                'permission' => \App\Enums\Permission::UsersAndAccessAddressesManage->value,
                 'url' => route('users-and-access.user-addresses.index'),
                 'is_active' => request()->is('dashboard/users-and-access/user-addresses*'),
             ],
             [
                 'title' => 'Notifications',
                 'slug' => 'notifications',
+                'permission' => null,
                 'url' => route('users-and-access.notifications.index'),
-                'is_active' => request()->is('dashboard/users-and-access/notifications*'),
+                'is_active' => request()->is('dashboard/users-and-access/notifications*') || request()->is('dashboard/users-and-access/users/notifications*'),
             ],
         ],
     ],
 ];
+
+$modules = collect($allModules)
+    ->map(function (array $module) use ($currentUser): array {
+        $module['submodules'] = array_values(array_filter(
+            $module['submodules'],
+            static function (array $submodule) use ($currentUser): bool {
+                if (! $currentUser || ! $currentUser->is_active) {
+                    return false;
+                }
+
+                if ($submodule['permission'] === null) {
+                    return true;
+                }
+
+                return $currentUser->can($submodule['permission']);
+            }
+        ));
+
+        return $module;
+    })
+    ->filter(static fn (array $module): bool => ! empty($module['submodules']))
+    ->values()
+    ->all();
 @endphp
 
 <aside
@@ -244,8 +294,7 @@ $modules = [
         <div class="space-y-0.5">
             @foreach ($modules as $module)
                 @php
-                    $isModuleActive = ($module['slug'] === 'monitoring-and-analytic' && request()->is('dashboard'))
-                        || request()->is('dashboard/' . $module['slug'] . '*');
+                    $isModuleActive = collect($module['submodules'])->contains('is_active', true);
                 @endphp
                 <div x-data="{ open: {{ $isModuleActive ? 'true' : 'false' }} }">
                     {{-- Module trigger --}}

@@ -4,7 +4,7 @@ use App\Http\Controllers\Repair\materials\RepairMaterialController;
 use App\Http\Controllers\Repair\repairs\RepairController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth'])
+Route::middleware(['auth', 'role:admin,management,supervisor,technician'])
     ->prefix('dashboard/repair/repairs')
     ->name('repair.repairs.')
     ->group(function () {
@@ -30,7 +30,7 @@ Route::middleware(['auth'])
             ->name('destroy');
     });
 
-Route::middleware(['auth'])
+Route::middleware(['auth', 'role:admin,management,supervisor,technician'])
     ->prefix('dashboard/repair/materials')
     ->name('repair.materials.')
     ->group(function () {

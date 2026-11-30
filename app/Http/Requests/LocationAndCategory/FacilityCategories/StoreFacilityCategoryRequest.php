@@ -3,6 +3,7 @@
 namespace App\Http\Requests\LocationAndCategory\FacilityCategories;
 
 use App\DTOs\LocationAndCategory\FacilityCategoryData;
+use App\Enums\Permission;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreFacilityCategoryRequest extends FormRequest
@@ -12,7 +13,7 @@ class StoreFacilityCategoryRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return $this->user()?->hasPermission(Permission::LocationFacilityCategoriesManage) ?? false;
     }
 
     /**

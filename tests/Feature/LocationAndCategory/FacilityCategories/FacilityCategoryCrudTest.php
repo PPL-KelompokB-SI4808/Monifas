@@ -1,14 +1,16 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\FacilityCategory;
 use App\Models\User;
+use App\Services\LocationAndCategory\FacilityCategories\FacilityCategoryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
 beforeEach(function () {
-    $this->user = User::factory()->create([
+    $this->user = User::factory()->withRole(UserRole::Admin)->create([
         'name' => 'Petugas Fasilitas',
         'email' => 'petugas@monifas.id',
         'is_active' => true,
@@ -240,7 +242,7 @@ test('menghapus kategori fasilitas yang terhubung dengan data menonaktifkan via 
 
     // Simulasi cek hasDependencies: langsung panggil service
     // Karena Facility belum ada factories di test ini, kita test via service layer
-    $service = app(\App\Services\LocationAndCategory\FacilityCategories\FacilityCategoryService::class);
+    $service = app(FacilityCategoryService::class);
     expect($service->hasDependencies($category))->toBeFalse();
 
     // Tanpa fasilitas: soft delete biasa

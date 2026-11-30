@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Maintenance\Officers;
 
 use App\Enums\OfficerAvailability;
+use App\Enums\Permission;
 use App\Models\MaintenanceOfficer;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,7 +16,7 @@ class StoreOfficerRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasPermission(Permission::MaintenanceOfficersManage) ?? false;
     }
 
     /**

@@ -2,13 +2,21 @@
 
 namespace App\Http\Requests\Repair\Repairs;
 
+use App\Models\Repair;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRepairRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+        $repair = $this->route('repair');
+
+        if (! $repair instanceof Repair) {
+            $repair = is_numeric($repair) ? Repair::find($repair) : null;
+        }
+
+        return $user !== null && $repair instanceof Repair && $user->can('update', $repair);
     }
 
     public function rules(): array
