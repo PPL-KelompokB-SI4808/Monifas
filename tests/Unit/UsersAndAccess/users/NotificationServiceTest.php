@@ -127,4 +127,3 @@ test('notification service provides unread count and filtered pagination', funct
     $unreadList = $service->getForUser($user, 'unread');
     expect($unreadList->total())->toBe(3);
 });
-

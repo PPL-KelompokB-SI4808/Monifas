@@ -8,15 +8,17 @@
                     Kelola dan pantau seluruh laporan kerusakan infrastruktur, pelacakan siklus penanganan, dan verifikasi supervisor.
                 </p>
             </div>
-            <div class="flex items-center gap-2">
-                <a
-                    href="{{ route('reporting.reports.create') }}"
-                    class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
-                >
-                    <x-lucide-plus class="h-4 w-4" />
-                    <span>Laporkan Kerusakan</span>
-                </a>
-            </div>
+            @can('create', \App\Models\Report::class)
+                <div class="flex items-center gap-2">
+                    <a
+                        href="{{ route('reporting.reports.create') }}"
+                        class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
+                    >
+                        <x-lucide-plus class="h-4 w-4" />
+                        <span>Laporkan Kerusakan</span>
+                    </a>
+                </div>
+            @endcan
         </div>
 
         <!-- Flash Messages -->

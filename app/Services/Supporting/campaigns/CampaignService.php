@@ -37,14 +37,14 @@ class CampaignService
                 $search = trim((string) $filters['search']);
                 $q->where(function (Builder $inner) use ($search) {
                     $inner->where('title', 'like', "%{$search}%")
-                          ->orWhere('content', 'like', "%{$search}%");
+                        ->orWhere('content', 'like', "%{$search}%");
                 });
             })
             ->when(! empty($filters['active_only']), function (Builder $q) {
                 $today = Carbon::today()->toDateString();
                 $q->where('status', CampaignStatus::Active->value)
-                  ->whereDate('start_date', '<=', $today)
-                  ->whereDate('end_date', '>=', $today);
+                    ->whereDate('start_date', '<=', $today)
+                    ->whereDate('end_date', '>=', $today);
             })
             ->latest('id');
     }
@@ -64,6 +64,7 @@ class CampaignService
     {
         $payload = $data;
         $payload['status'] = $this->resolveStatusOnSave($data);
+
         return MaintenanceCampaign::create($payload);
     }
 
@@ -75,6 +76,7 @@ class CampaignService
         $payload = $data;
         $payload['status'] = $this->resolveStatusOnSave($data, $campaign);
         $campaign->update($payload);
+
         return $campaign->fresh() ?? $campaign;
     }
 
@@ -92,6 +94,7 @@ class CampaignService
     public function cancelCampaign(MaintenanceCampaign $campaign): MaintenanceCampaign
     {
         $campaign->update(['status' => CampaignStatus::Cancelled]);
+
         return $campaign;
     }
 
@@ -104,6 +107,7 @@ class CampaignService
     public function getActiveCampaignsForUser(User $user, int $limit = 5): Collection
     {
         $today = Carbon::today()->toDateString();
+
         return MaintenanceCampaign::query()
             ->where('status', CampaignStatus::Active->value)
             ->whereDate('start_date', '<=', $today)
@@ -119,6 +123,7 @@ class CampaignService
     public function activateDueScheduledCampaigns(): int
     {
         $today = Carbon::today()->toDateString();
+
         return MaintenanceCampaign::query()
             ->where('status', CampaignStatus::Scheduled->value)
             ->whereDate('start_date', '<=', $today)
@@ -132,6 +137,7 @@ class CampaignService
     public function endExpiredCampaigns(): int
     {
         $today = Carbon::today()->toDateString();
+
         return MaintenanceCampaign::query()
             ->where('status', CampaignStatus::Active->value)
             ->whereDate('end_date', '<', $today)
@@ -151,7 +157,7 @@ class CampaignService
         }
 
         $start = $data['start_date'] ?? $existing?->start_date;
-        $end   = $data['end_date']   ?? $existing?->end_date;
+        $end = $data['end_date'] ?? $existing?->end_date;
 
         if ($start && $end) {
             $today = Carbon::today()->toDateString();
@@ -161,6 +167,7 @@ class CampaignService
             if ($today >= $start && $today <= $end) {
                 return CampaignStatus::Active->value;
             }
+
             return CampaignStatus::Ended->value;
         }
 

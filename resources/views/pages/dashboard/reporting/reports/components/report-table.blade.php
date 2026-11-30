@@ -120,14 +120,16 @@
                                     <x-lucide-eye class="h-3.5 w-3.5" />
                                 </a>
 
-                                @if ($report->status === \App\Enums\ReportStatus::Pending && (auth()->id() === $report->reporter_id || auth()->user()?->hasRole(\App\Enums\UserRole::Admin)))
-                                    <a
-                                        href="{{ route('reporting.reports.edit', $report) }}"
-                                        class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-                                        title="Ubah Laporan"
-                                    >
-                                        <x-lucide-pencil class="h-3.5 w-3.5" />
-                                    </a>
+                                @if ($report->status === \App\Enums\ReportStatus::Pending)
+                                    @can('update', $report)
+                                        <a
+                                            href="{{ route('reporting.reports.edit', $report) }}"
+                                            class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+                                            title="Ubah Laporan"
+                                        >
+                                            <x-lucide-pencil class="h-3.5 w-3.5" />
+                                        </a>
+                                    @endcan
                                 @endif
                             </div>
                         </td>

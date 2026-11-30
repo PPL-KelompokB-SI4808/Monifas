@@ -60,25 +60,27 @@
                         <td class="py-3.5 px-4 text-right">
                             <div class="inline-flex items-center justify-end gap-1">
                                 {{-- Toggle Status --}}
-                                <form
-                                    action="{{ route('location-and-category.damage-categories.toggle-status', $category) }}"
-                                    method="POST"
-                                    class="inline"
-                                >
-                                    @csrf
-                                    @method('PATCH')
-                                    <button
-                                        type="submit"
-                                        title="{{ $category->is_active ? 'Nonaktifkan Kategori' : 'Aktifkan Kategori' }}"
-                                        class="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-all hover:bg-secondary hover:text-foreground cursor-pointer"
+                                @can('toggleStatus', $category)
+                                    <form
+                                        action="{{ route('location-and-category.damage-categories.toggle-status', $category) }}"
+                                        method="POST"
+                                        class="inline"
                                     >
-                                        @if($category->is_active)
-                                            <x-lucide-toggle-right class="h-4 w-4 text-success" />
-                                        @else
-                                            <x-lucide-toggle-left class="h-4 w-4 text-muted-foreground" />
-                                        @endif
-                                    </button>
-                                </form>
+                                        @csrf
+                                        @method('PATCH')
+                                        <button
+                                            type="submit"
+                                            title="{{ $category->is_active ? 'Nonaktifkan Kategori' : 'Aktifkan Kategori' }}"
+                                            class="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-all hover:bg-secondary hover:text-foreground cursor-pointer"
+                                        >
+                                            @if($category->is_active)
+                                                <x-lucide-toggle-right class="h-4 w-4 text-success" />
+                                            @else
+                                                <x-lucide-toggle-left class="h-4 w-4 text-muted-foreground" />
+                                            @endif
+                                        </button>
+                                    </form>
+                                @endcan
 
                                 {{-- Detail --}}
                                 <a
@@ -90,31 +92,35 @@
                                 </a>
 
                                 {{-- Edit --}}
-                                <a
-                                    href="{{ route('location-and-category.damage-categories.edit', $category) }}"
-                                    title="Edit Kategori"
-                                    class="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
-                                >
-                                    <x-lucide-pencil class="h-3.5 w-3.5" />
-                                </a>
+                                @can('update', $category)
+                                    <a
+                                        href="{{ route('location-and-category.damage-categories.edit', $category) }}"
+                                        title="Edit Kategori"
+                                        class="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
+                                    >
+                                        <x-lucide-pencil class="h-3.5 w-3.5" />
+                                    </a>
+                                @endcan
 
                                 {{-- Delete --}}
-                                <form
-                                    action="{{ route('location-and-category.damage-categories.destroy', $category) }}"
-                                    method="POST"
-                                    class="inline"
-                                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori kerusakan ini? Kategori yang memiliki keterikatan laporan akan dinonaktifkan secara aman via Soft Delete.');"
-                                >
-                                    @csrf
-                                    @method('DELETE')
-                                    <button
-                                        type="submit"
-                                        title="Hapus Kategori"
-                                        class="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-error/20 text-error transition-all hover:bg-error/10 cursor-pointer"
+                                @can('delete', $category)
+                                    <form
+                                        action="{{ route('location-and-category.damage-categories.destroy', $category) }}"
+                                        method="POST"
+                                        class="inline"
+                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori kerusakan ini? Kategori yang memiliki keterikatan laporan akan dinonaktifkan secara aman via Soft Delete.');"
                                     >
-                                        <x-lucide-trash-2 class="h-3.5 w-3.5" />
-                                    </button>
-                                </form>
+                                        @csrf
+                                        @method('DELETE')
+                                        <button
+                                            type="submit"
+                                            title="Hapus Kategori"
+                                            class="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-error/20 text-error transition-all hover:bg-error/10 cursor-pointer"
+                                        >
+                                            <x-lucide-trash-2 class="h-3.5 w-3.5" />
+                                        </button>
+                                    </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -124,13 +130,15 @@
                             <div class="flex flex-col items-center justify-center gap-2">
                                 <x-lucide-alert-triangle class="h-8 w-8 text-muted-foreground/50" />
                                 <p class="text-xs font-medium">Belum ada data kategori kerusakan ditemukan.</p>
-                                <a
-                                    href="{{ route('location-and-category.damage-categories.create') }}"
-                                    class="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
-                                >
-                                    <x-lucide-plus class="h-3.5 w-3.5" />
-                                    <span>Tambah Kategori Baru</span>
-                                </a>
+                                @can(\App\Enums\Permission::LocationDamageCategoriesManage->value)
+                                    <a
+                                        href="{{ route('location-and-category.damage-categories.create') }}"
+                                        class="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+                                    >
+                                        <x-lucide-plus class="h-3.5 w-3.5" />
+                                        <span>Tambah Kategori Baru</span>
+                                    </a>
+                                @endcan
                             </div>
                         </td>
                     </tr>

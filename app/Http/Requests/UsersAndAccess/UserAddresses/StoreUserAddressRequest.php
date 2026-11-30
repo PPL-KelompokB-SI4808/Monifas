@@ -3,7 +3,7 @@
 namespace App\Http\Requests\UsersAndAccess\UserAddresses;
 
 use App\DTOs\UsersAndAccess\UserAddressData;
-use App\Enums\UserRole;
+use App\Enums\Permission;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,18 +14,7 @@ class StoreUserAddressRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        if (! $user || ! $user->is_active) {
-            return false;
-        }
-
-        // Admin can add address for any user; non-admin can only add for themselves
-        if ($user->hasRole(UserRole::Admin)) {
-            return true;
-        }
-
-        return (int) $this->input('user_id') === (int) $user->id;
+        return $this->user()?->hasPermission(Permission::UsersAndAccessAddressesManage) ?? false;
     }
 
     /**

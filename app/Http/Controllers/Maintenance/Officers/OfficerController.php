@@ -21,7 +21,7 @@ class OfficerController extends Controller implements HasMiddleware
     {
         return [
             'auth',
-            new Middleware('role:supervisor'),
+            new Middleware('role:admin,management,supervisor'),
         ];
     }
 
@@ -34,6 +34,8 @@ class OfficerController extends Controller implements HasMiddleware
      */
     public function index(): View
     {
+        $this->authorize('viewAny', MaintenanceOfficer::class);
+
         $officers = $this->officerService->paginateOfficers();
 
         return view('pages.dashboard.maintenance.officers.index', compact('officers'));
@@ -44,6 +46,8 @@ class OfficerController extends Controller implements HasMiddleware
      */
     public function create(): View
     {
+        $this->authorize('create', MaintenanceOfficer::class);
+
         return view('pages.dashboard.maintenance.officers.create');
     }
 
@@ -52,6 +56,8 @@ class OfficerController extends Controller implements HasMiddleware
      */
     public function store(StoreOfficerRequest $request): RedirectResponse
     {
+        $this->authorize('create', MaintenanceOfficer::class);
+
         $this->officerService->createOfficer($request->validated());
 
         return redirect()
@@ -64,6 +70,8 @@ class OfficerController extends Controller implements HasMiddleware
      */
     public function edit(MaintenanceOfficer $officer): View
     {
+        $this->authorize('update', $officer);
+
         return view('pages.dashboard.maintenance.officers.edit', compact('officer'));
     }
 
@@ -72,6 +80,8 @@ class OfficerController extends Controller implements HasMiddleware
      */
     public function update(UpdateOfficerRequest $request, MaintenanceOfficer $officer): RedirectResponse
     {
+        $this->authorize('update', $officer);
+
         $this->officerService->updateOfficer($officer, $request->validated());
 
         return redirect()
@@ -84,6 +94,8 @@ class OfficerController extends Controller implements HasMiddleware
      */
     public function destroy(MaintenanceOfficer $officer): RedirectResponse
     {
+        $this->authorize('delete', $officer);
+
         if (! $this->officerService->deleteOfficer($officer)) {
             return redirect()
                 ->route('maintenance.officers.index')
@@ -100,6 +112,8 @@ class OfficerController extends Controller implements HasMiddleware
      */
     public function toggleAvailability(MaintenanceOfficer $officer): RedirectResponse
     {
+        $this->authorize('toggleAvailability', $officer);
+
         if (! $this->officerService->toggleAvailability($officer)) {
             return back()->withErrors(['error' => 'Status ketersediaan petugas gagal diubah.']);
         }

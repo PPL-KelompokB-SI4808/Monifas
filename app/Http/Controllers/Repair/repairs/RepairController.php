@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Repair\repairs;
 
+use App\Enums\Permission;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Repair\Repairs\StoreRepairRequest;
 use App\Http\Requests\Repair\Repairs\UpdateRepairRequest;
 use App\Models\Repair;
+use App\Models\User;
 use App\Services\Repair\repairs\RepairService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,15 +22,23 @@ class RepairController extends Controller
 
     public function index(Request $request): View
     {
-        $repairs = $this->repairService->history(
-            $request->only([
-                'facility_id',
-                'officer_id',
-                'location_id',
-                'started_from',
-                'started_until',
-            ])
-        );
+        $this->authorize('viewAny', Repair::class);
+
+        $filters = $request->only([
+            'facility_id',
+            'officer_id',
+            'location_id',
+            'started_from',
+            'started_until',
+        ]);
+
+        $user = $request->user();
+
+        if ($user instanceof User && $user->hasRole(UserRole::Technician) && ! $user->hasPermission(Permission::RepairRepairsViewAll)) {
+            $filters['officer_id'] = $user->maintenanceOfficer->id ?? -1;
+        }
+
+        $repairs = $this->repairService->history($filters);
 
         return view(
             'pages.dashboard.repair.repairs.index',
@@ -37,11 +48,15 @@ class RepairController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Repair::class);
+
         return view('pages.dashboard.repair.repairs.create');
     }
 
     public function store(StoreRepairRequest $request): RedirectResponse
     {
+        $this->authorize('create', Repair::class);
+
         $repair = $this->repairService->create($request->validated());
 
         return redirect()
@@ -51,13 +66,14 @@ class RepairController extends Controller
 
     public function show(Repair $repair): View
     {
+        $this->authorize('view', $repair);
+
         $repair->load([
             'assignment',
             'report',
             'facility',
             'officer',
             'materials',
-            'cost',
             'feedback',
         ]);
 
@@ -69,6 +85,8 @@ class RepairController extends Controller
 
     public function edit(Repair $repair): View
     {
+        $this->authorize('update', $repair);
+
         return view(
             'pages.dashboard.repair.repairs.edit',
             compact('repair')
@@ -79,6 +97,8 @@ class RepairController extends Controller
         UpdateRepairRequest $request,
         Repair $repair
     ): RedirectResponse {
+        $this->authorize('update', $repair);
+
         $this->repairService->update(
             $repair,
             $request->validated()
@@ -91,6 +111,8 @@ class RepairController extends Controller
 
     public function destroy(Repair $repair): RedirectResponse
     {
+        $this->authorize('delete', $repair);
+
         $repair->delete();
 
         return redirect()

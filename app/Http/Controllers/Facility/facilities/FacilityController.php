@@ -23,6 +23,8 @@ class FacilityController extends Controller
 
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Facility::class);
+
         $facilities = $this->facilityService->getFilteredFacilities($request);
         $buildings = Building::all();
 
@@ -31,6 +33,8 @@ class FacilityController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Facility::class);
+
         $locations = Location::all();
         $buildings = Building::all();
         $categories = FacilityCategory::all();
@@ -40,6 +44,8 @@ class FacilityController extends Controller
 
     public function store(StoreFacilityRequest $request)
     {
+        $this->authorize('create', Facility::class);
+
         $this->facilityService->createFacility($request->validated());
 
         return redirect()->route('facility.facilities.index')
@@ -48,6 +54,8 @@ class FacilityController extends Controller
 
     public function edit(Facility $facility)
     {
+        $this->authorize('update', $facility);
+
         $locations = Location::all();
         $buildings = Building::all();
         $categories = FacilityCategory::all();
@@ -57,6 +65,8 @@ class FacilityController extends Controller
 
     public function update(UpdateFacilityRequest $request, Facility $facility)
     {
+        $this->authorize('update', $facility);
+
         $this->facilityService->updateFacility($facility, $request->validated());
 
         return redirect()->route('facility.facilities.index')
@@ -65,6 +75,8 @@ class FacilityController extends Controller
 
     public function destroy(Facility $facility)
     {
+        $this->authorize('delete', $facility);
+
         $this->facilityService->deleteFacility($facility);
 
         return redirect()->route('facility.facilities.index')

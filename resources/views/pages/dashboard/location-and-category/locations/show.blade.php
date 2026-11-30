@@ -17,31 +17,33 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <a
-                    href="{{ route('location-and-category.locations.edit', $location) }}"
-                    class="inline-flex items-center gap-1.5 rounded-[6px] h-[38px] px-4 text-sm font-medium bg-primary text-primary-foreground transition-all hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(99,102,241,0.35)] hover:-translate-y-px active:translate-y-0"
-                >
-                    <x-lucide-pencil class="h-3.5 w-3.5" />
-                    <span>Ubah Lokasi</span>
-                </a>
-                <form
-                    action="{{ route('location-and-category.locations.destroy', $location) }}"
-                    method="POST"
-                    class="inline-block"
-                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus atau menonaktifkan lokasi ini?')"
-                >
-                    @csrf
-                    @method('DELETE')
-                    <button
-                        type="submit"
-                        class="inline-flex items-center gap-1.5 rounded-[6px] border border-error/20 bg-error/10 h-[38px] px-4 text-sm font-medium text-error transition-all hover:bg-error/20 hover:-translate-y-px cursor-pointer"
+            @can(\App\Enums\Permission::LocationLocationsManage->value)
+                <div class="flex items-center gap-2">
+                    <a
+                        href="{{ route('location-and-category.locations.edit', $location) }}"
+                        class="inline-flex items-center gap-1.5 rounded-[6px] h-[38px] px-4 text-sm font-medium bg-primary text-primary-foreground transition-all hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(99,102,241,0.35)] hover:-translate-y-px active:translate-y-0"
                     >
-                        <x-lucide-trash-2 class="h-3.5 w-3.5" />
-                        <span>Hapus</span>
-                    </button>
-                </form>
-            </div>
+                        <x-lucide-pencil class="h-3.5 w-3.5" />
+                        <span>Ubah Lokasi</span>
+                    </a>
+                    <form
+                        action="{{ route('location-and-category.locations.destroy', $location) }}"
+                        method="POST"
+                        class="inline-block"
+                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus atau menonaktifkan lokasi ini?')"
+                    >
+                        @csrf
+                        @method('DELETE')
+                        <button
+                            type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-[6px] border border-error/20 bg-error/10 h-[38px] px-4 text-sm font-medium text-error transition-all hover:bg-error/20 hover:-translate-y-px cursor-pointer"
+                        >
+                            <x-lucide-trash-2 class="h-3.5 w-3.5" />
+                            <span>Hapus</span>
+                        </button>
+                    </form>
+                </div>
+            @endcan
         </div>
 
         {{-- Detail Card --}}

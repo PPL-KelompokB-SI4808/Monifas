@@ -79,32 +79,36 @@
                                     <span class="sr-only sm:not-sr-only">Detail</span>
                                 </a>
 
-                                <a
-                                    href="{{ route('location-and-category.locations.edit', $location) }}"
-                                    class="inline-flex items-center gap-1 rounded-[6px] border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
-                                    title="Ubah Data"
-                                >
-                                    <x-lucide-pencil class="h-3.5 w-3.5" />
-                                    <span class="sr-only sm:not-sr-only">Ubah</span>
-                                </a>
-
-                                <form
-                                    action="{{ route('location-and-category.locations.destroy', $location) }}"
-                                    method="POST"
-                                    class="inline-block"
-                                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus atau menonaktifkan lokasi ini?')"
-                                >
-                                    @csrf
-                                    @method('DELETE')
-                                    <button
-                                        type="submit"
-                                        class="inline-flex items-center gap-1 rounded-[6px] border border-error/20 bg-error/10 px-2 py-1 text-xs font-medium text-error transition-all hover:bg-error/20 cursor-pointer"
-                                        title="Hapus Lokasi"
+                                @can('update', $location)
+                                    <a
+                                        href="{{ route('location-and-category.locations.edit', $location) }}"
+                                        class="inline-flex items-center gap-1 rounded-[6px] border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
+                                        title="Ubah Data"
                                     >
-                                        <x-lucide-trash-2 class="h-3.5 w-3.5" />
-                                        <span class="sr-only sm:not-sr-only">Hapus</span>
-                                    </button>
-                                </form>
+                                        <x-lucide-pencil class="h-3.5 w-3.5" />
+                                        <span class="sr-only sm:not-sr-only">Ubah</span>
+                                    </a>
+                                @endcan
+
+                                @can('delete', $location)
+                                    <form
+                                        action="{{ route('location-and-category.locations.destroy', $location) }}"
+                                        method="POST"
+                                        class="inline-block"
+                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus atau menonaktifkan lokasi ini?')"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+                                        <button
+                                            type="submit"
+                                            class="inline-flex items-center gap-1 rounded-[6px] border border-error/20 bg-error/10 px-2 py-1 text-xs font-medium text-error transition-all hover:bg-error/20 cursor-pointer"
+                                            title="Hapus Lokasi"
+                                        >
+                                            <x-lucide-trash-2 class="h-3.5 w-3.5" />
+                                            <span class="sr-only sm:not-sr-only">Hapus</span>
+                                        </button>
+                                    </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>

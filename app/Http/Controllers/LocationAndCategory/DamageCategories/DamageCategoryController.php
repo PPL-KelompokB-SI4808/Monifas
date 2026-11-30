@@ -22,6 +22,8 @@ class DamageCategoryController extends Controller
      */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', DamageCategory::class);
+
         $categories = $this->damageCategoryService->getPaginatedList($request->all(), 10);
         $severityHints = $this->damageCategoryService->getUniqueSeverityHints();
 
@@ -33,6 +35,8 @@ class DamageCategoryController extends Controller
      */
     public function create(): View
     {
+        $this->authorize('create', DamageCategory::class);
+
         return view('pages.dashboard.location-and-category.damage-categories.create');
     }
 
@@ -41,6 +45,8 @@ class DamageCategoryController extends Controller
      */
     public function store(StoreDamageCategoryRequest $request): RedirectResponse
     {
+        $this->authorize('create', DamageCategory::class);
+
         $dto = $request->toDto();
         $this->damageCategoryService->store($dto);
 
@@ -54,6 +60,8 @@ class DamageCategoryController extends Controller
      */
     public function show(DamageCategory $damageCategory): View
     {
+        $this->authorize('view', $damageCategory);
+
         $category = $this->damageCategoryService->findById($damageCategory->id) ?? $damageCategory;
 
         return view('pages.dashboard.location-and-category.damage-categories.show', compact('category'));
@@ -64,6 +72,8 @@ class DamageCategoryController extends Controller
      */
     public function edit(DamageCategory $damageCategory): View
     {
+        $this->authorize('update', $damageCategory);
+
         $category = $damageCategory;
 
         return view('pages.dashboard.location-and-category.damage-categories.edit', compact('category'));
@@ -74,6 +84,8 @@ class DamageCategoryController extends Controller
      */
     public function update(UpdateDamageCategoryRequest $request, DamageCategory $damageCategory): RedirectResponse
     {
+        $this->authorize('update', $damageCategory);
+
         $dto = $request->toDto();
         $this->damageCategoryService->update($damageCategory, $dto);
 
@@ -87,6 +99,8 @@ class DamageCategoryController extends Controller
      */
     public function destroy(DamageCategory $damageCategory): RedirectResponse
     {
+        $this->authorize('delete', $damageCategory);
+
         $hasDependencies = $this->damageCategoryService->hasDependencies($damageCategory);
         $this->damageCategoryService->delete($damageCategory);
 
@@ -104,6 +118,8 @@ class DamageCategoryController extends Controller
      */
     public function toggleStatus(DamageCategory $damageCategory): RedirectResponse
     {
+        $this->authorize('toggleStatus', $damageCategory);
+
         $this->damageCategoryService->toggleStatus($damageCategory);
 
         return back()->with('success', 'Status kategori kerusakan berhasil diubah.');

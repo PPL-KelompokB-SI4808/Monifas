@@ -4,7 +4,6 @@ namespace App\Http\Requests\Reporting\Reports;
 
 use App\DTOs\Reporting\ReportData;
 use App\Enums\ReportStatus;
-use App\Enums\UserRole;
 use App\Models\Report;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,7 +13,7 @@ class UpdateReportRequest extends FormRequest
      * Determine if the user is authorized to make this request.
      * Hanya diizinkan jika:
      * - Laporan masih berstatus Pending, DAN
-     * - User adalah pemilik laporan (reporter) ATAU Admin.
+     * - User berhak mengubah laporan sesuai ReportPolicy.
      */
     public function authorize(): bool
     {
@@ -35,7 +34,7 @@ class UpdateReportRequest extends FormRequest
             return false;
         }
 
-        return $user->hasRole(UserRole::Admin) || (int) $report->reporter_id === (int) $user->id;
+        return $user->can('update', $report);
     }
 
     /**

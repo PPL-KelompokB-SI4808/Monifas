@@ -6,13 +6,15 @@
                 <h1 class="text-xl font-bold tracking-tight text-foreground">Kampanye Edukasi Pemeliharaan</h1>
                 <p class="text-xs text-muted-foreground mt-0.5">Kelola, jadwalkan, dan pantau kampanye edukasi pemeliharaan fasilitas dan gedung.</p>
             </div>
-            <a
-                href="{{ route('supporting.campaigns.create') }}"
-                class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
-            >
-                <x-lucide-plus class="h-4 w-4" />
-                <span>Buat Kampanye Baru</span>
-            </a>
+            @can('create', \App\Models\MaintenanceCampaign::class)
+                <a
+                    href="{{ route('supporting.campaigns.create') }}"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
+                >
+                    <x-lucide-plus class="h-4 w-4" />
+                    <span>Buat Kampanye Baru</span>
+                </a>
+            @endcan
         </div>
 
         <!-- Flash Messages -->

@@ -5,6 +5,7 @@ namespace App\Services\UsersAndAccess\Roles;
 use App\Enums\UserRole;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\Rbac\RolePermissionMatrix;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
@@ -129,43 +130,7 @@ class RoleService
      */
     public function getAuthorizationScopes(Role|UserRole|string $role): array
     {
-        $slug = match (true) {
-            $role instanceof Role => $role->slug,
-            $role instanceof UserRole => $role->value,
-            default => (string) $role,
-        };
-
-        return match ($slug) {
-            UserRole::Admin->value => [
-                '*',
-            ],
-            UserRole::FacilityUser->value => [
-                'reporting.reports.create',
-                'reporting.reports.view_own',
-                'supporting.feedback',
-                'supporting.announcements',
-            ],
-            UserRole::Technician->value => [
-                'repair.repairs',
-                'repair.materials',
-                'maintenance.schedules',
-                'reporting.reports.view_assigned',
-            ],
-            UserRole::Supervisor->value => [
-                'maintenance.officers',
-                'maintenance.assignments',
-                'maintenance.schedules',
-                'monitoring-and-analytic.sla-monitoring',
-                'reporting.reports.manage',
-            ],
-            UserRole::Management->value => [
-                'monitoring-and-analytic.dashboard',
-                'monitoring-and-analytic.maintenance-report',
-                'monitoring-and-analytic.sla-monitoring',
-                'supporting.campaigns',
-            ],
-            default => [],
-        };
+        return RolePermissionMatrix::scopeStringsFor($role);
     }
 
     /**
@@ -179,6 +144,18 @@ class RoleService
             return true;
         }
 
-        return in_array($scope, $scopes, true);
+        if (in_array($scope, $scopes, true)) {
+            return true;
+        }
+
+        $prefix = $scope.'.';
+
+        foreach ($scopes as $grantedScope) {
+            if (str_starts_with($grantedScope, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

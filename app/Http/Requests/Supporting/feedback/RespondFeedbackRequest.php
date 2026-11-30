@@ -2,8 +2,7 @@
 
 namespace App\Http\Requests\Supporting\Feedback;
 
-use App\Enums\UserRole;
-use App\Models\Feedback;
+use App\Enums\Permission;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -11,18 +10,11 @@ class RespondFeedbackRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     * Khusus Supervisor atau Admin.
+     * Khusus Supervisor, Management, atau Admin.
      */
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        if ($user === null) {
-            return false;
-        }
-
-        // Cek otorisasi: Khusus Supervisor atau Admin
-        return $user->hasRole(UserRole::Admin) || $user->hasRole(UserRole::Supervisor);
+        return $this->user()?->hasPermission(Permission::SupportingFeedbackRespond) ?? false;
     }
 
     /**

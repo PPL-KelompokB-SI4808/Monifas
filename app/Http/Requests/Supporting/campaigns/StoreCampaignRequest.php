@@ -2,18 +2,17 @@
 
 namespace App\Http\Requests\Supporting\Campaigns;
 
-use App\Enums\UserRole;
+use App\Enums\Permission;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCampaignRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     * Only admins can create campaigns.
      */
     public function authorize(): bool
     {
-        return $this->user()?->hasRole(UserRole::Admin) ?? false;
+        return $this->user()?->hasPermission(Permission::SupportingCampaignsManage) ?? false;
     }
 
     /**

@@ -3,8 +3,8 @@
 namespace App\Http\Requests\Reporting\ReportPriorities;
 
 use App\DTOs\Reporting\ReportPriorityData;
+use App\Enums\Permission;
 use App\Enums\PriorityLevel;
-use App\Enums\UserRole;
 use App\Models\ReportPriority;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,9 +16,7 @@ class UpdateReportPriorityRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        return $user !== null && ($user->hasRole(UserRole::Admin) || $user->is_active);
+        return $this->user()?->hasPermission(Permission::ReportingPrioritiesManage) ?? false;
     }
 
     /**
