@@ -4,6 +4,7 @@ namespace App\Http\Requests\Supporting\Announcements;
 
 use App\DTOs\Supporting\AnnouncementData;
 use App\Enums\AnnouncementStatus;
+use App\Enums\Permission;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -17,7 +18,7 @@ class StoreAnnouncementRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasPermission(Permission::SupportingAnnouncementsManage) ?? false;
     }
 
     /**

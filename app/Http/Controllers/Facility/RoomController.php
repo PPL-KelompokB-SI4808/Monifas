@@ -14,6 +14,8 @@ class RoomController extends Controller
 {
     public function index(): View
     {
+        $this->authorize('viewAny', Room::class);
+
         $rooms = Room::with('building')->latest()->paginate(10);
 
         return view('pages.dashboard.facility.rooms.index', compact('rooms'));
@@ -21,6 +23,8 @@ class RoomController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Room::class);
+
         $buildings = Building::all();
 
         return view('pages.dashboard.facility.rooms.create', compact('buildings'));
@@ -28,6 +32,8 @@ class RoomController extends Controller
 
     public function store(StoreRoomRequest $request): RedirectResponse
     {
+        $this->authorize('create', Room::class);
+
         Room::create($request->validated());
 
         return redirect()->route('facility.rooms.index')
@@ -36,11 +42,15 @@ class RoomController extends Controller
 
     public function show(Room $room): View
     {
+        $this->authorize('view', $room);
+
         return view('pages.dashboard.facility.rooms.show', compact('room'));
     }
 
     public function edit(Room $room): View
     {
+        $this->authorize('update', $room);
+
         $buildings = Building::all();
 
         return view('pages.dashboard.facility.rooms.edit', compact('room', 'buildings'));
@@ -48,6 +58,8 @@ class RoomController extends Controller
 
     public function update(UpdateRoomRequest $request, Room $room): RedirectResponse
     {
+        $this->authorize('update', $room);
+
         $room->update($request->validated());
 
         return redirect()->route('facility.rooms.index')
@@ -56,6 +68,8 @@ class RoomController extends Controller
 
     public function destroy(Room $room): RedirectResponse
     {
+        $this->authorize('delete', $room);
+
         $room->delete();
 
         return redirect()->route('facility.rooms.index')

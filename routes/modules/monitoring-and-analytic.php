@@ -9,10 +9,13 @@ Route::middleware(['auth'])
     ->name('monitoring-and-analytic.')
     ->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])
+            ->middleware('permission:monitoring.dashboard.view')
             ->name('dashboard.index');
 
         Route::get('maintenance-report', [MaintenanceReportController::class, 'index'])
+            ->middleware('permission:monitoring.maintenance-report.view')
             ->name('maintenance-report.index');
         Route::get('maintenance-report/export', [MaintenanceReportController::class, 'export'])
+            ->middleware('permission:monitoring.maintenance-report.export')
             ->name('maintenance-report.export');
     });

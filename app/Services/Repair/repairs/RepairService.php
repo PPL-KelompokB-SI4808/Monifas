@@ -43,7 +43,6 @@ class RepairService
                 'facility',
                 'officer',
                 'materials',
-                'cost',
                 'feedback',
             ])
             ->when(

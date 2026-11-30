@@ -21,6 +21,8 @@ class NotificationController extends Controller
      */
     public function index(Request $request): View|JsonResponse
     {
+        $this->authorize('viewAny', Notification::class);
+
         $user = $request->user();
         if ($user === null) {
             abort(401);
@@ -50,8 +52,7 @@ class NotificationController extends Controller
      */
     public function markAsRead(Request $request, Notification $notification): JsonResponse|RedirectResponse
     {
-        $user = $request->user();
-        abort_if($user === null || $notification->user_id !== $user->id, 403, 'Akses tidak diizinkan.');
+        $this->authorize('update', $notification);
 
         $this->notificationService->markAsRead($notification);
 
@@ -93,8 +94,7 @@ class NotificationController extends Controller
      */
     public function destroy(Request $request, Notification $notification): JsonResponse|RedirectResponse
     {
-        $user = $request->user();
-        abort_if($user === null || $notification->user_id !== $user->id, 403, 'Akses tidak diizinkan.');
+        $this->authorize('delete', $notification);
 
         $this->notificationService->delete($notification);
 
@@ -131,4 +131,3 @@ class NotificationController extends Controller
         return back()->with('status', 'Semua notifikasi berhasil dibersihkan.');
     }
 }
-

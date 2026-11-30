@@ -22,6 +22,8 @@ class LocationController extends Controller
      */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Location::class);
+
         $locations = $this->locationService->getPaginatedList($request->all(), 10);
         $parents = $this->locationService->getParentCandidates(null, false);
         $regions = $this->locationService->getUniqueRegions();
@@ -34,6 +36,8 @@ class LocationController extends Controller
      */
     public function create(): View
     {
+        $this->authorize('create', Location::class);
+
         $parents = $this->locationService->getParentCandidates(null, true);
         $regions = $this->locationService->getUniqueRegions();
 
@@ -45,6 +49,8 @@ class LocationController extends Controller
      */
     public function store(StoreLocationRequest $request): RedirectResponse
     {
+        $this->authorize('create', Location::class);
+
         $dto = $request->toDto();
         $this->locationService->store($dto);
 
@@ -58,6 +64,8 @@ class LocationController extends Controller
      */
     public function show(Location $location): View
     {
+        $this->authorize('view', $location);
+
         $location = $this->locationService->findById($location->id) ?? $location;
 
         return view('pages.dashboard.location-and-category.locations.show', compact('location'));
@@ -68,6 +76,8 @@ class LocationController extends Controller
      */
     public function edit(Location $location): View
     {
+        $this->authorize('update', $location);
+
         $parents = $this->locationService->getParentCandidates($location, true);
         $regions = $this->locationService->getUniqueRegions();
 
@@ -79,6 +89,8 @@ class LocationController extends Controller
      */
     public function update(UpdateLocationRequest $request, Location $location): RedirectResponse
     {
+        $this->authorize('update', $location);
+
         $dto = $request->toDto();
         $this->locationService->update($location, $dto);
 
@@ -92,6 +104,8 @@ class LocationController extends Controller
      */
     public function destroy(Location $location): RedirectResponse
     {
+        $this->authorize('delete', $location);
+
         $hasDependencies = $location->children()->exists() || $location->buildings()->exists() || $location->facilities()->exists();
         $this->locationService->delete($location);
 
@@ -109,6 +123,8 @@ class LocationController extends Controller
      */
     public function toggleStatus(Location $location): RedirectResponse
     {
+        $this->authorize('toggleStatus', $location);
+
         $this->locationService->toggleStatus($location);
 
         return back()->with('success', 'Status keaktifan lokasi berhasil diubah.');

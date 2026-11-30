@@ -73,13 +73,15 @@
             </div>
 
             <!-- Add Announcement Button -->
-            <a
-                href="{{ route('supporting.announcements.create') }}"
-                class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
-            >
-                <x-lucide-plus class="h-3.5 w-3.5" />
-                <span>Buat Pengumuman</span>
-            </a>
+            @can('create', \App\Models\Announcement::class)
+                <a
+                    href="{{ route('supporting.announcements.create') }}"
+                    class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
+                >
+                    <x-lucide-plus class="h-3.5 w-3.5" />
+                    <span>Buat Pengumuman</span>
+                </a>
+            @endcan
         </form>
     </div>
 
@@ -180,43 +182,49 @@
                                     </a>
 
                                     <!-- Edit -->
-                                    <a
-                                        href="{{ route('supporting.announcements.edit', $announcement) }}"
-                                        title="Edit Pengumuman"
-                                        class="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-                                    >
-                                        <x-lucide-pencil class="h-3.5 w-3.5" />
-                                    </a>
+                                    @can('update', $announcement)
+                                        <a
+                                            href="{{ route('supporting.announcements.edit', $announcement) }}"
+                                            title="Edit Pengumuman"
+                                            class="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+                                        >
+                                            <x-lucide-pencil class="h-3.5 w-3.5" />
+                                        </a>
+                                    @endcan
 
                                     <!-- Archive (if not already archived/cancelled) -->
                                     @if ($statusValue !== 'archived' && $statusValue !== 'cancelled')
-                                        <form method="POST" action="{{ route('supporting.announcements.archive', $announcement) }}" class="inline">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button
-                                                type="submit"
-                                                onclick="return confirm('Apakah Anda yakin ingin mengarsipkan pengumuman ini?')"
-                                                title="Arsipkan Pengumuman"
-                                                class="rounded-md p-1.5 text-muted-foreground hover:bg-amber-500/10 hover:text-amber-600 transition-colors"
-                                            >
-                                                <x-lucide-archive class="h-3.5 w-3.5" />
-                                            </button>
-                                        </form>
+                                        @can('archive', $announcement)
+                                            <form method="POST" action="{{ route('supporting.announcements.archive', $announcement) }}" class="inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button
+                                                    type="submit"
+                                                    onclick="return confirm('Apakah Anda yakin ingin mengarsipkan pengumuman ini?')"
+                                                    title="Arsipkan Pengumuman"
+                                                    class="rounded-md p-1.5 text-muted-foreground hover:bg-amber-500/10 hover:text-amber-600 transition-colors"
+                                                >
+                                                    <x-lucide-archive class="h-3.5 w-3.5" />
+                                                </button>
+                                            </form>
+                                        @endcan
                                     @endif
 
                                     <!-- Delete -->
-                                    <form method="POST" action="{{ route('supporting.announcements.destroy', $announcement) }}" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button
-                                            type="submit"
-                                            onclick="return confirm('Apakah Anda yakin ingin menghapus pengumuman ini?')"
-                                            title="Hapus Pengumuman"
-                                            class="rounded-md p-1.5 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 transition-colors"
-                                        >
-                                            <x-lucide-trash-2 class="h-3.5 w-3.5" />
-                                        </button>
-                                    </form>
+                                    @can('delete', $announcement)
+                                        <form method="POST" action="{{ route('supporting.announcements.destroy', $announcement) }}" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button
+                                                type="submit"
+                                                onclick="return confirm('Apakah Anda yakin ingin menghapus pengumuman ini?')"
+                                                title="Hapus Pengumuman"
+                                                class="rounded-md p-1.5 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 transition-colors"
+                                            >
+                                                <x-lucide-trash-2 class="h-3.5 w-3.5" />
+                                            </button>
+                                        </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

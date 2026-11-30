@@ -38,49 +38,51 @@
             </div>
 
             {{-- Action Buttons --}}
-            <div class="flex items-center gap-2">
-                <form action="{{ route('location-and-category.facility-categories.toggle-status', $category) }}" method="POST" class="inline">
-                    @csrf
-                    @method('PATCH')
-                    <button
-                        type="submit"
-                        class="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-background h-[38px] px-3 text-xs font-medium text-foreground transition-all hover:bg-secondary hover:-translate-y-px cursor-pointer"
-                    >
-                        @if($category->is_active)
-                            <x-lucide-toggle-left class="h-3.5 w-3.5 text-muted-foreground" />
-                            <span>Nonaktifkan</span>
-                        @else
-                            <x-lucide-toggle-right class="h-3.5 w-3.5 text-success" />
-                            <span>Aktifkan</span>
-                        @endif
-                    </button>
-                </form>
+            @can(\App\Enums\Permission::LocationFacilityCategoriesManage->value)
+                <div class="flex items-center gap-2">
+                    <form action="{{ route('location-and-category.facility-categories.toggle-status', $category) }}" method="POST" class="inline">
+                        @csrf
+                        @method('PATCH')
+                        <button
+                            type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-background h-[38px] px-3 text-xs font-medium text-foreground transition-all hover:bg-secondary hover:-translate-y-px cursor-pointer"
+                        >
+                            @if($category->is_active)
+                                <x-lucide-toggle-left class="h-3.5 w-3.5 text-muted-foreground" />
+                                <span>Nonaktifkan</span>
+                            @else
+                                <x-lucide-toggle-right class="h-3.5 w-3.5 text-success" />
+                                <span>Aktifkan</span>
+                            @endif
+                        </button>
+                    </form>
 
-                <a
-                    href="{{ route('location-and-category.facility-categories.edit', $category) }}"
-                    class="inline-flex items-center gap-1.5 rounded-[6px] h-[38px] px-3 text-xs font-medium bg-primary text-primary-foreground transition-all hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(99,102,241,0.35)] hover:-translate-y-px"
-                >
-                    <x-lucide-pencil class="h-3.5 w-3.5" />
-                    <span>Edit</span>
-                </a>
-
-                <form
-                    action="{{ route('location-and-category.facility-categories.destroy', $category) }}"
-                    method="POST"
-                    class="inline"
-                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori fasilitas ini? (Proteksi FR-LCT-06: jika kategori memiliki fasilitas terhubung, akan dinonaktifkan secara aman via Soft Delete)');"
-                >
-                    @csrf
-                    @method('DELETE')
-                    <button
-                        type="submit"
-                        class="inline-flex items-center gap-1.5 rounded-[6px] border border-error/20 bg-background h-[38px] px-3 text-xs font-medium text-error transition-all hover:bg-error/10 hover:-translate-y-px cursor-pointer"
+                    <a
+                        href="{{ route('location-and-category.facility-categories.edit', $category) }}"
+                        class="inline-flex items-center gap-1.5 rounded-[6px] h-[38px] px-3 text-xs font-medium bg-primary text-primary-foreground transition-all hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(99,102,241,0.35)] hover:-translate-y-px"
                     >
-                        <x-lucide-trash-2 class="h-3.5 w-3.5" />
-                        <span>Hapus</span>
-                    </button>
-                </form>
-            </div>
+                        <x-lucide-pencil class="h-3.5 w-3.5" />
+                        <span>Edit</span>
+                    </a>
+
+                    <form
+                        action="{{ route('location-and-category.facility-categories.destroy', $category) }}"
+                        method="POST"
+                        class="inline"
+                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori fasilitas ini? (Proteksi FR-LCT-06: jika kategori memiliki fasilitas terhubung, akan dinonaktifkan secara aman via Soft Delete)');"
+                    >
+                        @csrf
+                        @method('DELETE')
+                        <button
+                            type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-[6px] border border-error/20 bg-background h-[38px] px-3 text-xs font-medium text-error transition-all hover:bg-error/10 hover:-translate-y-px cursor-pointer"
+                        >
+                            <x-lucide-trash-2 class="h-3.5 w-3.5" />
+                            <span>Hapus</span>
+                        </button>
+                    </form>
+                </div>
+            @endcan
         </div>
 
         {{-- Detail Information Grid --}}

@@ -17,23 +17,27 @@
             </div>
 
             <div class="flex shrink-0 items-center gap-2">
-                <a href="{{ route('facility.buildings.edit', $building) }}"
-                   class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90">
-                    <x-lucide-pencil class="h-3.5 w-3.5" />
-                    Ubah
-                </a>
-                <form action="{{ route('facility.buildings.destroy', $building) }}"
-                      method="POST"
-                      class="inline-block"
-                      onsubmit="return confirm('Yakin ingin menghapus gedung ini?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit"
-                        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-500/20 cursor-pointer">
-                        <x-lucide-trash-2 class="h-3.5 w-3.5" />
-                        Hapus
-                    </button>
-                </form>
+                @can('update', $building)
+                    <a href="{{ route('facility.buildings.edit', $building) }}"
+                       class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                        <x-lucide-pencil class="h-3.5 w-3.5" />
+                        Ubah
+                    </a>
+                @endcan
+                @can('delete', $building)
+                    <form action="{{ route('facility.buildings.destroy', $building) }}"
+                          method="POST"
+                          class="inline-block"
+                          onsubmit="return confirm('Yakin ingin menghapus gedung ini?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3.5 text-xs font-medium text-red-600 transition-colors hover:bg-red-500/20 cursor-pointer">
+                            <x-lucide-trash-2 class="h-3.5 w-3.5" />
+                            Hapus
+                        </button>
+                    </form>
+                @endcan
             </div>
         </div>
 

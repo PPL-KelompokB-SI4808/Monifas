@@ -24,7 +24,8 @@ class CampaignController extends Controller implements HasMiddleware
     {
         return [
             'auth',
-            new Middleware('role:admin'),
+            new Middleware('role:admin,management,supervisor', only: ['index', 'show']),
+            new Middleware('role:admin,management', except: ['index', 'show']),
         ];
     }
 
@@ -37,6 +38,8 @@ class CampaignController extends Controller implements HasMiddleware
      */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', MaintenanceCampaign::class);
+
         $filters = [
             'status' => $request->input('status'),
             'building_id' => $request->filled('building_id') ? (int) $request->input('building_id') : null,
@@ -56,6 +59,8 @@ class CampaignController extends Controller implements HasMiddleware
      */
     public function create(): View
     {
+        $this->authorize('create', MaintenanceCampaign::class);
+
         $buildings = Building::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
         $categories = FacilityCategory::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
@@ -67,6 +72,8 @@ class CampaignController extends Controller implements HasMiddleware
      */
     public function store(StoreCampaignRequest $request): RedirectResponse
     {
+        $this->authorize('create', MaintenanceCampaign::class);
+
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
 
@@ -82,6 +89,8 @@ class CampaignController extends Controller implements HasMiddleware
      */
     public function show(MaintenanceCampaign $campaign): View
     {
+        $this->authorize('view', $campaign);
+
         $campaign->load(['creator', 'building', 'facilityCategory']);
 
         return view('pages.dashboard.supporting.campaigns.show', compact('campaign'));
@@ -92,6 +101,8 @@ class CampaignController extends Controller implements HasMiddleware
      */
     public function edit(MaintenanceCampaign $campaign): View
     {
+        $this->authorize('update', $campaign);
+
         $buildings = Building::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
         $categories = FacilityCategory::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
@@ -103,6 +114,8 @@ class CampaignController extends Controller implements HasMiddleware
      */
     public function update(UpdateCampaignRequest $request, MaintenanceCampaign $campaign): RedirectResponse
     {
+        $this->authorize('update', $campaign);
+
         $this->campaignService->updateCampaign($campaign, $request->validated());
 
         return redirect()
@@ -115,6 +128,8 @@ class CampaignController extends Controller implements HasMiddleware
      */
     public function destroy(MaintenanceCampaign $campaign): RedirectResponse
     {
+        $this->authorize('delete', $campaign);
+
         $this->campaignService->deleteCampaign($campaign);
 
         return redirect()
@@ -127,6 +142,8 @@ class CampaignController extends Controller implements HasMiddleware
      */
     public function cancel(MaintenanceCampaign $campaign): RedirectResponse
     {
+        $this->authorize('cancel', $campaign);
+
         $this->campaignService->cancelCampaign($campaign);
 
         return redirect()

@@ -9,11 +9,13 @@
                     Manajemen Gedung
                 </h1>
             </div>
-            <a href="{{ route('facility.buildings.create') }}"
-               class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90">
-                <x-lucide-plus class="h-3.5 w-3.5" />
-                Tambah Gedung
-            </a>
+            @can('create', \App\Models\Building::class)
+                <a href="{{ route('facility.buildings.create') }}"
+                   class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+                    <x-lucide-plus class="h-3.5 w-3.5" />
+                    Tambah Gedung
+                </a>
+            @endcan
         </div>
 
         {{-- Flash --}}

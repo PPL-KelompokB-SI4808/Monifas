@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Maintenance\Assignments;
 
-use App\Enums\UserRole;
+use App\Enums\Permission;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -13,10 +13,7 @@ class CancelAssignmentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        return $user !== null
-            && ($user->hasRole(UserRole::Admin) || $user->hasRole(UserRole::Supervisor));
+        return $this->user()?->hasPermission(Permission::MaintenanceAssignmentsManage) ?? false;
     }
 
     /**

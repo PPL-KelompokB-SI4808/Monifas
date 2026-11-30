@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Facility\Rooms;
 
+use App\Enums\UserRole;
 use App\Models\Building;
 use App\Models\Location;
 use App\Models\Room;
@@ -15,7 +16,7 @@ class RoomCrudTest extends TestCase
 
     public function test_admin_can_view_rooms_index()
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->withRole(UserRole::Admin)->create();
 
         $this->actingAs($admin)
             ->get(route('facility.rooms.index'))
@@ -24,7 +25,7 @@ class RoomCrudTest extends TestCase
 
     public function test_admin_can_create_room()
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->withRole(UserRole::Admin)->create();
 
         // Buat data gedung terlebih dahulu untuk relasi foreign key
         $building = Building::create([
@@ -55,7 +56,7 @@ class RoomCrudTest extends TestCase
 
     public function test_admin_can_update_room()
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->withRole(UserRole::Admin)->create();
 
         $building = Building::create([
             'location_id' => Location::firstOrCreate(['code' => 'LOC-01'], ['name' => 'Kampus Utama', 'region' => 'Bandung', 'address' => 'Jl. Telekomunikasi No. 1', 'is_active' => true])->id,
@@ -90,7 +91,7 @@ class RoomCrudTest extends TestCase
 
     public function test_admin_can_delete_room()
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->withRole(UserRole::Admin)->create();
 
         $building = Building::create([
             'location_id' => Location::firstOrCreate(['code' => 'LOC-01'], ['name' => 'Kampus Utama', 'region' => 'Bandung', 'address' => 'Jl. Telekomunikasi No. 1', 'is_active' => true])->id,
@@ -117,4 +118,3 @@ class RoomCrudTest extends TestCase
         $this->assertDatabaseMissing('rooms', ['code' => 'ROOM-DEL']);
     }
 }
-

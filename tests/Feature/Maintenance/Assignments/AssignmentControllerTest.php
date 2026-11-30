@@ -155,11 +155,21 @@ it('returns a validation error when a cancellation reason is empty', function ()
     ]);
 });
 
-it('forbids a user without the supervisor role from accessing assignments', function () {
+it('allows a technician to view assignments index but forbids managing assignments and forbids facility users', function () {
     $technician = User::factory()->withRole(UserRole::Technician)->create();
+    $facilityUser = User::factory()->withRole(UserRole::FacilityUser)->create();
+    $assignment = Assignment::factory()->create();
 
-    $response = $this->actingAs($technician)
-        ->get(route('maintenance.assignments.index'));
+    $this->withoutVite()
+        ->actingAs($technician)
+        ->get(route('maintenance.assignments.index'))
+        ->assertOk();
 
-    $response->assertForbidden();
+    $this->actingAs($technician)
+        ->patch(route('maintenance.assignments.cancel', $assignment), ['reason' => 'Unauthorized'])
+        ->assertForbidden();
+
+    $this->actingAs($facilityUser)
+        ->get(route('maintenance.assignments.index'))
+        ->assertForbidden();
 });

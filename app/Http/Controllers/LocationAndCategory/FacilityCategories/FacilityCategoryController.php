@@ -23,6 +23,8 @@ class FacilityCategoryController extends Controller
      */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', FacilityCategory::class);
+
         $categories = $this->facilityCategoryService->getPaginatedList($request->all(), 10);
         $groupTypes = CategoryGroupType::facilityTypes();
 
@@ -34,6 +36,8 @@ class FacilityCategoryController extends Controller
      */
     public function create(): View
     {
+        $this->authorize('create', FacilityCategory::class);
+
         $defaultCategories = CategoryGroupType::defaultFacilityCategories();
 
         return view('pages.dashboard.location-and-category.facility-categories.create', compact('defaultCategories'));
@@ -44,6 +48,8 @@ class FacilityCategoryController extends Controller
      */
     public function store(StoreFacilityCategoryRequest $request): RedirectResponse
     {
+        $this->authorize('create', FacilityCategory::class);
+
         $dto = $request->toDto();
         $this->facilityCategoryService->store($dto);
 
@@ -57,6 +63,8 @@ class FacilityCategoryController extends Controller
      */
     public function show(FacilityCategory $facilityCategory): View
     {
+        $this->authorize('view', $facilityCategory);
+
         $category = $this->facilityCategoryService->findById($facilityCategory->id) ?? $facilityCategory;
 
         return view('pages.dashboard.location-and-category.facility-categories.show', compact('category'));
@@ -67,6 +75,8 @@ class FacilityCategoryController extends Controller
      */
     public function edit(FacilityCategory $facilityCategory): View
     {
+        $this->authorize('update', $facilityCategory);
+
         $category = $facilityCategory;
         $defaultCategories = CategoryGroupType::defaultFacilityCategories();
 
@@ -78,6 +88,8 @@ class FacilityCategoryController extends Controller
      */
     public function update(UpdateFacilityCategoryRequest $request, FacilityCategory $facilityCategory): RedirectResponse
     {
+        $this->authorize('update', $facilityCategory);
+
         $dto = $request->toDto();
         $this->facilityCategoryService->update($facilityCategory, $dto);
 
@@ -91,6 +103,8 @@ class FacilityCategoryController extends Controller
      */
     public function destroy(FacilityCategory $facilityCategory): RedirectResponse
     {
+        $this->authorize('delete', $facilityCategory);
+
         $hasDependencies = $this->facilityCategoryService->hasDependencies($facilityCategory);
         $this->facilityCategoryService->delete($facilityCategory);
 
@@ -108,6 +122,8 @@ class FacilityCategoryController extends Controller
      */
     public function toggleStatus(FacilityCategory $facilityCategory): RedirectResponse
     {
+        $this->authorize('toggleStatus', $facilityCategory);
+
         $this->facilityCategoryService->toggleStatus($facilityCategory);
 
         return back()->with('success', 'Status kategori fasilitas berhasil diubah.');

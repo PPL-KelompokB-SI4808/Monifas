@@ -22,7 +22,8 @@ class AnnouncementController extends Controller implements HasMiddleware
     {
         return [
             'auth',
-            new Middleware('role:admin'),
+            new Middleware('role:admin,management,supervisor', only: ['index', 'show']),
+            new Middleware('role:admin,management', except: ['index', 'show']),
         ];
     }
 
@@ -35,6 +36,8 @@ class AnnouncementController extends Controller implements HasMiddleware
      */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Announcement::class);
+
         $filters = [
             'status' => $request->input('status'),
             'category' => $request->input('category'),
@@ -53,6 +56,8 @@ class AnnouncementController extends Controller implements HasMiddleware
      */
     public function create(): View
     {
+        $this->authorize('create', Announcement::class);
+
         return view('pages.dashboard.supporting.announcements.create');
     }
 
@@ -61,6 +66,8 @@ class AnnouncementController extends Controller implements HasMiddleware
      */
     public function store(StoreAnnouncementRequest $request): RedirectResponse
     {
+        $this->authorize('create', Announcement::class);
+
         $this->announcementService->createAnnouncement($request->toDto());
 
         return redirect()
@@ -73,6 +80,8 @@ class AnnouncementController extends Controller implements HasMiddleware
      */
     public function show(Announcement $announcement): View
     {
+        $this->authorize('view', $announcement);
+
         $announcement->load(['author', 'targetBuilding']);
 
         return view('pages.dashboard.supporting.announcements.show', compact('announcement'));
@@ -83,6 +92,8 @@ class AnnouncementController extends Controller implements HasMiddleware
      */
     public function edit(Announcement $announcement): View
     {
+        $this->authorize('update', $announcement);
+
         return view('pages.dashboard.supporting.announcements.edit', compact('announcement'));
     }
 
@@ -91,6 +102,8 @@ class AnnouncementController extends Controller implements HasMiddleware
      */
     public function update(UpdateAnnouncementRequest $request, Announcement $announcement): RedirectResponse
     {
+        $this->authorize('update', $announcement);
+
         $this->announcementService->updateAnnouncement($announcement, $request->toDto());
 
         return redirect()
@@ -103,6 +116,8 @@ class AnnouncementController extends Controller implements HasMiddleware
      */
     public function destroy(Announcement $announcement): RedirectResponse
     {
+        $this->authorize('delete', $announcement);
+
         $this->announcementService->deleteAnnouncement($announcement);
 
         return redirect()
@@ -115,6 +130,8 @@ class AnnouncementController extends Controller implements HasMiddleware
      */
     public function archive(Announcement $announcement): RedirectResponse
     {
+        $this->authorize('archive', $announcement);
+
         $this->announcementService->archiveAnnouncement($announcement);
 
         return redirect()

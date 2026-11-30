@@ -4,6 +4,7 @@ namespace App\Services\Reporting\Reports;
 
 use App\DTOs\Reporting\ReportData;
 use App\Enums\NotificationType;
+use App\Enums\Permission;
 use App\Enums\ReportStatus;
 use App\Enums\UserRole;
 use App\Models\Report;
@@ -222,15 +223,35 @@ class ReportService
     }
 
     /**
-     * Get paginated list of reports with filters.
+     * Get paginated list of reports with filters and optional role-based visibility scoping.
      *
      * @param  array<string, mixed>  $filters
      * @return LengthAwarePaginator<int, Report>
      */
-    public function getPaginatedList(array $filters = [], int $perPage = 10): LengthAwarePaginator
+    public function getPaginatedList(array $filters = [], int $perPage = 10, ?User $viewer = null): LengthAwarePaginator
     {
         return Report::query()
             ->with(['reporter', 'location', 'building', 'room', 'facility', 'damageCategory', 'priority', 'verifiedBy'])
+            ->when($viewer instanceof User && ! $viewer->hasPermission(Permission::ReportingReportsViewAll), function (Builder $query) use ($viewer): void {
+                if ($viewer->hasRole(UserRole::Technician)) {
+                    $officerId = $viewer->maintenanceOfficer?->id;
+
+                    if ($officerId === null) {
+                        $query->whereRaw('1 = 0');
+
+                        return;
+                    }
+
+                    $query->where(function (Builder $q) use ($officerId): void {
+                        $q->whereHas('assignments', fn (Builder $aq) => $aq->where('officer_id', $officerId))
+                            ->orWhereHas('repairs', fn (Builder $rq) => $rq->where('officer_id', $officerId));
+                    });
+
+                    return;
+                }
+
+                $query->where('reporter_id', $viewer->id);
+            })
             ->when($filters['search'] ?? null, function (Builder $query, $search) {
                 $search = trim((string) $search);
                 $query->where(function (Builder $q) use ($search) {

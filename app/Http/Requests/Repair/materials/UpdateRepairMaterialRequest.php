@@ -2,13 +2,21 @@
 
 namespace App\Http\Requests\Repair\materials;
 
+use App\Models\RepairMaterial;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRepairMaterialRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user();
+        $material = $this->route('material');
+
+        if (! $material instanceof RepairMaterial) {
+            $material = is_numeric($material) ? RepairMaterial::find($material) : null;
+        }
+
+        return $user !== null && $material instanceof RepairMaterial && $user->can('update', $material);
     }
 
     public function rules(): array

@@ -3,17 +3,17 @@
 namespace App\Http\Requests\Reporting\Reports;
 
 use App\DTOs\Reporting\ReportData;
+use App\Enums\Permission;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreReportRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     * Semua pengguna yang sudah terautentikasi dapat membuat laporan.
      */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return $this->user()?->hasPermission(Permission::ReportingReportsCreate) ?? false;
     }
 
     /**
