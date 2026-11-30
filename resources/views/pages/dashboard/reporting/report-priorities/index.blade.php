@@ -8,27 +8,29 @@
                     Konfigurasi tingkat urgensi, batas waktu respon (SLA Response), waktu penyelesaian (SLA Resolution), dan penyesuaian urutan laporan.
                 </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <form action="{{ route('reporting.report-priorities.sync-order') }}" method="POST" class="inline-block">
-                    @csrf
-                    <button
-                        type="submit"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-muted-foreground shadow-2xs hover:bg-secondary hover:text-foreground transition-colors cursor-pointer"
-                        title="Urutkan kembali otomatis dari Darurat -> Tinggi -> Sedang -> Rendah"
-                    >
-                        <x-lucide-arrow-down-up class="h-3.5 w-3.5" />
-                        <span>Selaraskan Urutan</span>
-                    </button>
-                </form>
+            @can('create', \App\Models\ReportPriority::class)
+                <div class="flex flex-wrap items-center gap-2">
+                    <form action="{{ route('reporting.report-priorities.sync-order') }}" method="POST" class="inline-block">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-medium text-muted-foreground shadow-2xs hover:bg-secondary hover:text-foreground transition-colors cursor-pointer"
+                            title="Urutkan kembali otomatis dari Darurat -> Tinggi -> Sedang -> Rendah"
+                        >
+                            <x-lucide-arrow-down-up class="h-3.5 w-3.5" />
+                            <span>Selaraskan Urutan</span>
+                        </button>
+                    </form>
 
-                <a
-                    href="{{ route('reporting.report-priorities.create') }}"
-                    class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
-                >
-                    <x-lucide-plus class="h-3.5 w-3.5" />
-                    <span>Tambah Prioritas</span>
-                </a>
-            </div>
+                    <a
+                        href="{{ route('reporting.report-priorities.create') }}"
+                        class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
+                    >
+                        <x-lucide-plus class="h-3.5 w-3.5" />
+                        <span>Tambah Prioritas</span>
+                    </a>
+                </div>
+            @endcan
         </div>
 
         <!-- Flash Messages -->

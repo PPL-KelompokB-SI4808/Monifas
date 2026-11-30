@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\UsersAndAccess\Roles;
 
+use App\Enums\Permission;
 use App\Models\Role;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,7 +15,7 @@ class UpdateRoleRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasPermission(Permission::UsersAndAccessRolesManage) ?? false;
     }
 
     /**

@@ -52,23 +52,27 @@
                                    class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                                     <x-lucide-eye class="h-3.5 w-3.5" />
                                 </a>
-                                <a href="{{ route('facility.buildings.edit', $building) }}"
-                                   title="Ubah"
-                                   class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
-                                    <x-lucide-pencil class="h-3.5 w-3.5" />
-                                </a>
-                                <form action="{{ route('facility.buildings.destroy', $building) }}"
-                                      method="POST"
-                                      class="inline-block"
-                                      onsubmit="return confirm('Yakin ingin menghapus gedung ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            title="Hapus"
-                                            class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-red-500/20 bg-red-500/10 text-red-600 transition-colors hover:bg-red-500/20 cursor-pointer">
-                                        <x-lucide-trash-2 class="h-3.5 w-3.5" />
-                                    </button>
-                                </form>
+                                @can('update', $building)
+                                    <a href="{{ route('facility.buildings.edit', $building) }}"
+                                       title="Ubah"
+                                       class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                                        <x-lucide-pencil class="h-3.5 w-3.5" />
+                                    </a>
+                                @endcan
+                                @can('delete', $building)
+                                    <form action="{{ route('facility.buildings.destroy', $building) }}"
+                                          method="POST"
+                                          class="inline-block"
+                                          onsubmit="return confirm('Yakin ingin menghapus gedung ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                title="Hapus"
+                                                class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-red-500/20 bg-red-500/10 text-red-600 transition-colors hover:bg-red-500/20 cursor-pointer">
+                                            <x-lucide-trash-2 class="h-3.5 w-3.5" />
+                                        </button>
+                                    </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>

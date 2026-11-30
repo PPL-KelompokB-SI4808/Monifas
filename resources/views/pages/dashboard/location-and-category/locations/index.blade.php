@@ -7,13 +7,15 @@
                 <h1 class="text-xl font-bold text-foreground" style="letter-spacing: -0.03em;">Master Lokasi Kawasan</h1>
                 <p class="mt-0.5 text-xs text-muted-foreground">Kelola data master wilayah, hierarki kawasan induk-anak, dan zonasi infrastruktur kampus.</p>
             </div>
-            <a
-                href="{{ route('location-and-category.locations.create') }}"
-                class="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] h-[38px] px-4 text-sm font-medium bg-primary text-primary-foreground transition-all hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(99,102,241,0.35)] hover:-translate-y-px active:translate-y-0"
-            >
-                <x-lucide-plus class="h-4 w-4" />
-                <span>Tambah Lokasi</span>
-            </a>
+            @can(\App\Enums\Permission::LocationLocationsManage->value)
+                <a
+                    href="{{ route('location-and-category.locations.create') }}"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] h-[38px] px-4 text-sm font-medium bg-primary text-primary-foreground transition-all hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(99,102,241,0.35)] hover:-translate-y-px active:translate-y-0"
+                >
+                    <x-lucide-plus class="h-4 w-4" />
+                    <span>Tambah Lokasi</span>
+                </a>
+            @endcan
         </div>
 
         {{-- Flash Messages --}}

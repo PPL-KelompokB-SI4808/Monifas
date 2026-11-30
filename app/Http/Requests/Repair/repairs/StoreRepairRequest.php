@@ -2,12 +2,30 @@
 
 namespace App\Http\Requests\Repair\Repairs;
 
+use App\Enums\Permission;
+use App\Models\Repair;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRepairRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        $user = $this->user();
+
+        if (! $user || ! $user->can('create', Repair::class)) {
+            return false;
+        }
+
+        if ($user->hasPermission(Permission::RepairRepairsViewAll)) {
+            return true;
+        }
+
+        $officerId = $this->input('officer_id');
+
+        if ($officerId !== null && $officerId !== '') {
+            return (int) $officerId === (int) $user->maintenanceOfficer?->id;
+        }
+
         return true;
     }
 

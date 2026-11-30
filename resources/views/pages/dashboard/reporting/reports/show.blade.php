@@ -30,40 +30,46 @@
 
             <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-2">
-                <!-- Verifikasi Modal Trigger (Supervisor & Admin saat status Pending) -->
-                @if ($report->status === \App\Enums\ReportStatus::Pending && (auth()->user()?->hasRole(\App\Enums\UserRole::Supervisor) || auth()->user()?->hasRole(\App\Enums\UserRole::Admin)))
-                    <x-reporting-reports::report-verification-modal
-                        :report="$report"
-                        :priorities="$priorities"
-                    />
+                <!-- Verifikasi Modal Trigger (Supervisor, Management & Admin saat status Pending) -->
+                @if ($report->status === \App\Enums\ReportStatus::Pending)
+                    @can('verify', $report)
+                        <x-reporting-reports::report-verification-modal
+                            :report="$report"
+                            :priorities="$priorities"
+                        />
+                    @endcan
                 @endif
 
-                <!-- Edit Button (Reporter or Admin saat status Pending) -->
-                @if ($report->status === \App\Enums\ReportStatus::Pending && (auth()->id() === $report->reporter_id || auth()->user()?->hasRole(\App\Enums\UserRole::Admin)))
-                    <a
-                        href="{{ route('reporting.reports.edit', $report) }}"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
-                    >
-                        <x-lucide-pencil class="h-3.5 w-3.5" />
-                        <span>Ubah</span>
-                    </a>
-
-                    <form
-                        action="{{ route('reporting.reports.destroy', $report) }}"
-                        method="POST"
-                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan ini?');"
-                        class="inline-block"
-                    >
-                        @csrf
-                        @method('DELETE')
-                        <button
-                            type="submit"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
+                <!-- Edit Button (Reporter or Admin/Management saat status Pending) -->
+                @if ($report->status === \App\Enums\ReportStatus::Pending)
+                    @can('update', $report)
+                        <a
+                            href="{{ route('reporting.reports.edit', $report) }}"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                         >
-                            <x-lucide-trash-2 class="h-3.5 w-3.5" />
-                            <span>Hapus</span>
-                        </button>
-                    </form>
+                            <x-lucide-pencil class="h-3.5 w-3.5" />
+                            <span>Ubah</span>
+                        </a>
+                    @endcan
+
+                    @can('delete', $report)
+                        <form
+                            action="{{ route('reporting.reports.destroy', $report) }}"
+                            method="POST"
+                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus laporan ini?');"
+                            class="inline-block"
+                        >
+                            @csrf
+                            @method('DELETE')
+                            <button
+                                type="submit"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
+                            >
+                                <x-lucide-trash-2 class="h-3.5 w-3.5" />
+                                <span>Hapus</span>
+                            </button>
+                        </form>
+                    @endcan
                 @endif
             </div>
         </div>

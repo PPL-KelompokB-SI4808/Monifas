@@ -22,11 +22,13 @@
                 <p class="mt-0.5 text-xs text-muted-foreground">Daftar pelaksanaan dan riwayat perbaikan fasilitas.</p>
             </div>
 
-            <a href="{{ route('repair.repairs.create') }}"
-               class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-2xs transition-colors hover:bg-primary/90">
-                <x-lucide-plus class="size-3.5" />
-                Tambah Perbaikan
-            </a>
+            @can('create', \App\Models\Repair::class)
+                <a href="{{ route('repair.repairs.create') }}"
+                   class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-2xs transition-colors hover:bg-primary/90">
+                    <x-lucide-plus class="size-3.5" />
+                    Tambah Perbaikan
+                </a>
+            @endcan
         </div>
 
         @include('pages.dashboard.repair.repairs.partials.repair-filter-bar')

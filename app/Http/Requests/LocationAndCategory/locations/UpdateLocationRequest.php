@@ -3,6 +3,7 @@
 namespace App\Http\Requests\LocationAndCategory\Locations;
 
 use App\DTOs\LocationAndCategory\LocationData;
+use App\Enums\Permission;
 use App\Models\Location;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,7 +15,7 @@ class UpdateLocationRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->hasPermission(Permission::LocationLocationsManage) ?? false;
     }
 
     /**

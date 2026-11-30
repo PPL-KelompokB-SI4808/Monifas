@@ -72,28 +72,30 @@
         </x-ui.card>
 
         @if ($canManageAssignment)
-            <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
-                <x-ui.button
-                    type="button"
-                    variant="outline"
-                    class="w-full gap-2 sm:w-auto"
-                    @click="$dispatch('open-modal', 'reassign-assignment')"
-                >
-                    <x-lucide-repeat-2 class="h-4 w-4" />
-                    Alihkan
-                </x-ui.button>
-                <x-danger-button
-                    type="button"
-                    class="w-full gap-2 sm:w-auto"
-                    @click="$dispatch('open-modal', 'cancel-assignment')"
-                >
-                    <x-lucide-x-circle class="h-4 w-4" />
-                    Batalkan
-                </x-danger-button>
-            </div>
+            @can('reassign', $assignment)
+                <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
+                    <x-ui.button
+                        type="button"
+                        variant="outline"
+                        class="w-full gap-2 sm:w-auto"
+                        @click="$dispatch('open-modal', 'reassign-assignment')"
+                    >
+                        <x-lucide-repeat-2 class="h-4 w-4" />
+                        Alihkan
+                    </x-ui.button>
+                    <x-danger-button
+                        type="button"
+                        class="w-full gap-2 sm:w-auto"
+                        @click="$dispatch('open-modal', 'cancel-assignment')"
+                    >
+                        <x-lucide-x-circle class="h-4 w-4" />
+                        Batalkan
+                    </x-danger-button>
+                </div>
 
-            <x-assignments::reassign-modal :assignment="$assignment" :officers="$officers" />
-            <x-assignments::cancel-modal :assignment="$assignment" />
+                <x-assignments::reassign-modal :assignment="$assignment" :officers="$officers" />
+                <x-assignments::cancel-modal :assignment="$assignment" />
+            @endcan
         @endif
     </div>
 </x-layouts.dashboard>

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\LocationAndCategory\FacilityCategories;
 
 use App\DTOs\LocationAndCategory\FacilityCategoryData;
+use App\Enums\Permission;
 use App\Models\FacilityCategory;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,7 +15,7 @@ class UpdateFacilityCategoryRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return $this->user()?->hasPermission(Permission::LocationFacilityCategoriesManage) ?? false;
     }
 
     /**

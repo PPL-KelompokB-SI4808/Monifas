@@ -5,7 +5,7 @@
 @php
     $user = auth()->user();
     $isOwner = (int) $feedback->user_id === (int) $user?->id;
-    $isStaff = $user?->hasRole(\App\Enums\UserRole::Admin) || $user?->hasRole(\App\Enums\UserRole::Supervisor);
+    $isStaff = $user?->can('respond', $feedback) ?? false;
     $rating = (int) $feedback->rating;
 @endphp
 

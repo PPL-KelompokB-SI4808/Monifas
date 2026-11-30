@@ -36,6 +36,8 @@ class UserAddressController extends Controller implements HasMiddleware
      */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', UserAddress::class);
+
         $filters = [
             'user_id' => $request->filled('user_id') ? (int) $request->input('user_id') : null,
             'is_primary' => $request->filled('is_primary') ? $request->boolean('is_primary') : null,
@@ -53,6 +55,8 @@ class UserAddressController extends Controller implements HasMiddleware
      */
     public function create(Request $request): View
     {
+        $this->authorize('create', UserAddress::class);
+
         $users = User::orderBy('name')->get(['id', 'name', 'email']);
         $selectedUserId = $request->filled('user_id') ? (int) $request->input('user_id') : null;
 
@@ -64,6 +68,8 @@ class UserAddressController extends Controller implements HasMiddleware
      */
     public function store(StoreUserAddressRequest $request): RedirectResponse
     {
+        $this->authorize('create', UserAddress::class);
+
         $this->addressService->createAddress($request->toDto());
 
         return redirect()
@@ -76,6 +82,8 @@ class UserAddressController extends Controller implements HasMiddleware
      */
     public function edit(UserAddress $userAddress): View
     {
+        $this->authorize('update', $userAddress);
+
         $users = User::orderBy('name')->get(['id', 'name', 'email']);
 
         return view('pages.dashboard.users-and-access.user-addresses.edit', compact('userAddress', 'users'));
@@ -86,6 +94,8 @@ class UserAddressController extends Controller implements HasMiddleware
      */
     public function update(UpdateUserAddressRequest $request, UserAddress $userAddress): RedirectResponse
     {
+        $this->authorize('update', $userAddress);
+
         $this->addressService->updateAddress($userAddress, $request->toDto());
 
         return redirect()
@@ -98,6 +108,8 @@ class UserAddressController extends Controller implements HasMiddleware
      */
     public function destroy(UserAddress $userAddress): RedirectResponse
     {
+        $this->authorize('delete', $userAddress);
+
         $this->addressService->deleteAddress($userAddress);
 
         return redirect()

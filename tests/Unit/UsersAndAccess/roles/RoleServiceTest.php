@@ -81,7 +81,7 @@ test('RoleService authorization scopes return expected scopes and evaluate hasSc
 
     // Technician scopes
     $techScopes = $service->getAuthorizationScopes(UserRole::Technician);
-    expect($techScopes)->toContain('repair.repairs');
+    expect($techScopes)->toContain('repair.repairs.view');
     expect($service->hasScope(UserRole::Technician, 'repair.repairs'))->toBeTrue();
     expect($service->hasScope(UserRole::Technician, 'finance.audit'))->toBeFalse();
 
@@ -95,5 +95,5 @@ test('RoleService authorization scopes return expected scopes and evaluate hasSc
     expect($service->hasScope(UserRole::Supervisor, 'maintenance.assignments'))->toBeTrue();
 
     // Management scopes
-    expect($service->hasScope(UserRole::Management, 'monitoring-and-analytic.dashboard'))->toBeTrue();
+    expect($service->hasScope(UserRole::Management, 'monitoring.dashboard'))->toBeTrue();
 });

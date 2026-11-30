@@ -51,7 +51,9 @@
             </form>
         </x-ui.card>
 
-        <x-assignments::assignable-report-list :reports="$assignableReports" />
+        @can('create', \App\Models\Assignment::class)
+            <x-assignments::assignable-report-list :reports="$assignableReports" />
+        @endcan
 
         <x-assignments::assignment-table :assignments="$assignments" />
     </div>

@@ -3,7 +3,7 @@
 namespace App\Http\Requests\UsersAndAccess\UserAddresses;
 
 use App\DTOs\UsersAndAccess\UserAddressData;
-use App\Enums\UserRole;
+use App\Enums\Permission;
 use App\Models\UserAddress;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,20 +15,7 @@ class UpdateUserAddressRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        if (! $user || ! $user->is_active) {
-            return false;
-        }
-
-        if ($user->hasRole(UserRole::Admin)) {
-            return true;
-        }
-
-        /** @var UserAddress|null $userAddress */
-        $userAddress = $this->route('user_address');
-
-        return $userAddress !== null && (int) $userAddress->user_id === (int) $user->id;
+        return $this->user()?->hasPermission(Permission::UsersAndAccessAddressesManage) ?? false;
     }
 
     /**

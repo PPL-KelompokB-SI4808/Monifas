@@ -81,26 +81,30 @@
             <x-lucide-eye class="h-3 w-3" />
             <span>Detail</span>
         </a>
-        <a
-            href="{{ route('supporting.campaigns.edit', $campaign) }}"
-            class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors"
-            title="Edit"
-        >
-            <x-lucide-pencil class="h-3 w-3" />
-            <span>Edit</span>
-        </a>
-        <form method="POST" action="{{ route('supporting.campaigns.destroy', $campaign) }}" class="inline">
-            @csrf
-            @method('DELETE')
-            <button
-                type="submit"
-                onclick="return confirm('Apakah Anda yakin ingin menghapus kampanye ini?')"
-                class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                title="Hapus"
+        @can('update', $campaign)
+            <a
+                href="{{ route('supporting.campaigns.edit', $campaign) }}"
+                class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors"
+                title="Edit"
             >
-                <x-lucide-trash-2 class="h-3 w-3" />
-                <span>Hapus</span>
-            </button>
-        </form>
+                <x-lucide-pencil class="h-3 w-3" />
+                <span>Edit</span>
+            </a>
+        @endcan
+        @can('delete', $campaign)
+            <form method="POST" action="{{ route('supporting.campaigns.destroy', $campaign) }}" class="inline">
+                @csrf
+                @method('DELETE')
+                <button
+                    type="submit"
+                    onclick="return confirm('Apakah Anda yakin ingin menghapus kampanye ini?')"
+                    class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                    title="Hapus"
+                >
+                    <x-lucide-trash-2 class="h-3 w-3" />
+                    <span>Hapus</span>
+                </button>
+            </form>
+        @endcan
     </div>
 </div>

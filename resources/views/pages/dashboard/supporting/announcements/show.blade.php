@@ -34,41 +34,47 @@
 
             <!-- Action Buttons -->
             <div class="flex items-center gap-2">
-                <a
-                    href="{{ route('supporting.announcements.edit', $announcement) }}"
-                    class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
-                >
-                    <x-lucide-pencil class="h-3.5 w-3.5" />
-                    <span>Edit</span>
-                </a>
+                @can('update', $announcement)
+                    <a
+                        href="{{ route('supporting.announcements.edit', $announcement) }}"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
+                    >
+                        <x-lucide-pencil class="h-3.5 w-3.5" />
+                        <span>Edit</span>
+                    </a>
+                @endcan
 
                 @if ($statusValue !== 'archived' && $statusValue !== 'cancelled')
-                    <form method="POST" action="{{ route('supporting.announcements.archive', $announcement) }}" class="inline">
-                        @csrf
-                        @method('PATCH')
-                        <button
-                            type="submit"
-                            onclick="return confirm('Apakah Anda yakin ingin mengarsipkan pengumuman ini?')"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition-colors"
-                        >
-                            <x-lucide-archive class="h-3.5 w-3.5" />
-                            <span>Arsipkan</span>
-                        </button>
-                    </form>
+                    @can('archive', $announcement)
+                        <form method="POST" action="{{ route('supporting.announcements.archive', $announcement) }}" class="inline">
+                            @csrf
+                            @method('PATCH')
+                            <button
+                                type="submit"
+                                onclick="return confirm('Apakah Anda yakin ingin mengarsipkan pengumuman ini?')"
+                                class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition-colors"
+                            >
+                                <x-lucide-archive class="h-3.5 w-3.5" />
+                                <span>Arsipkan</span>
+                            </button>
+                        </form>
+                    @endcan
                 @endif
 
-                <form method="POST" action="{{ route('supporting.announcements.destroy', $announcement) }}" class="inline">
-                    @csrf
-                    @method('DELETE')
-                    <button
-                        type="submit"
-                        onclick="return confirm('Apakah Anda yakin ingin menghapus pengumuman ini?')"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
-                    >
-                        <x-lucide-trash-2 class="h-3.5 w-3.5" />
-                        <span>Hapus</span>
-                    </button>
-                </form>
+                @can('delete', $announcement)
+                    <form method="POST" action="{{ route('supporting.announcements.destroy', $announcement) }}" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <button
+                            type="submit"
+                            onclick="return confirm('Apakah Anda yakin ingin menghapus pengumuman ini?')"
+                            class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
+                        >
+                            <x-lucide-trash-2 class="h-3.5 w-3.5" />
+                            <span>Hapus</span>
+                        </button>
+                    </form>
+                @endcan
             </div>
         </div>
 

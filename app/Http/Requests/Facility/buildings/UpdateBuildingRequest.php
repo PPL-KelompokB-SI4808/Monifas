@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Facility\Buildings;
 
-use App\Enums\UserRole;
+use App\Enums\Permission;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateBuildingRequest extends FormRequest
@@ -12,7 +12,7 @@ class UpdateBuildingRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->hasRole(UserRole::Admin) ?? false;
+        return $this->user()?->hasPermission(Permission::FacilityBuildingsManage) ?? false;
     }
 
     public function rules(): array

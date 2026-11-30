@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Supporting\Feedback;
 
 use App\DTOs\Supporting\FeedbackData;
-use App\Enums\UserRole;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Supporting\Feedback\RespondFeedbackRequest;
 use App\Http\Requests\Supporting\Feedback\StoreFeedbackRequest;
@@ -31,8 +31,10 @@ class FeedbackController extends Controller
      */
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', Feedback::class);
+
         $user = $request->user();
-        $isStaff = $user?->hasRole(UserRole::Admin) || $user?->hasRole(UserRole::Supervisor);
+        $isStaff = $user?->hasPermission(Permission::SupportingFeedbackRespond) ?? false;
 
         $filters = [
             'rating' => $request->input('rating'),
@@ -59,6 +61,8 @@ class FeedbackController extends Controller
      */
     public function create(Request $request): View|RedirectResponse
     {
+        $this->authorize('create', Feedback::class);
+
         $reportId = $request->input('report_id');
         $report = $reportId ? Report::with(['facility', 'damageCategory', 'repairs'])->find($reportId) : null;
 
@@ -75,6 +79,8 @@ class FeedbackController extends Controller
      */
     public function store(StoreFeedbackRequest $request): RedirectResponse
     {
+        $this->authorize('create', Feedback::class);
+
         try {
             $data = FeedbackData::fromRequest($request);
             $feedback = $this->feedbackService->createFeedback($data);
@@ -91,6 +97,8 @@ class FeedbackController extends Controller
      */
     public function show(Feedback $feedback): View
     {
+        $this->authorize('view', $feedback);
+
         $feedback->load([
             'user',
             'responder',
@@ -107,12 +115,7 @@ class FeedbackController extends Controller
      */
     public function edit(Feedback $feedback, Request $request): View|RedirectResponse
     {
-        $user = $request->user();
-
-        // Cek kepemilikan dan apakah terkunci
-        if ((int) $feedback->user_id !== (int) $user?->id) {
-            abort(403, 'Anda tidak berhak mengubah ulasan ini.');
-        }
+        $this->authorize('update', $feedback);
 
         if ($feedback->isLocked()) {
             return redirect()->route('supporting.feedback.show', $feedback)
@@ -129,6 +132,8 @@ class FeedbackController extends Controller
      */
     public function update(UpdateFeedbackRequest $request, Feedback $feedback): RedirectResponse
     {
+        $this->authorize('update', $feedback);
+
         try {
             $this->feedbackService->updateFeedback(
                 $feedback,
@@ -148,15 +153,7 @@ class FeedbackController extends Controller
      */
     public function destroy(Feedback $feedback, Request $request): RedirectResponse
     {
-        $user = $request->user();
-
-        // Hanya pembuat ulasan atau admin yang dapat menghapus
-        $isOwner = (int) $feedback->user_id === (int) $user?->id;
-        $isAdmin = $user?->hasRole(UserRole::Admin);
-
-        if (! $isOwner && ! $isAdmin) {
-            abort(403, 'Anda tidak berhak menghapus ulasan ini.');
-        }
+        $this->authorize('delete', $feedback);
 
         try {
             $this->feedbackService->deleteFeedback($feedback);
@@ -169,10 +166,12 @@ class FeedbackController extends Controller
     }
 
     /**
-     * Respond to the feedback (Admin/Supervisor).
+     * Respond to the feedback (Admin/Management/Supervisor).
      */
     public function respond(RespondFeedbackRequest $request, Feedback $feedback): RedirectResponse
     {
+        $this->authorize('respond', $feedback);
+
         $user = $request->user();
 
         if (! $user) {

@@ -125,4 +125,3 @@ test('user can clear all their notifications', function () {
 
     expect($user->notifications()->count())->toBe(0);
 });
-

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\LocationAndCategory\DamageCategories;
 
 use App\DTOs\LocationAndCategory\DamageCategoryData;
+use App\Enums\Permission;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreDamageCategoryRequest extends FormRequest
@@ -12,7 +13,7 @@ class StoreDamageCategoryRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return $this->user()?->hasPermission(Permission::LocationDamageCategoriesManage) ?? false;
     }
 
     /**
