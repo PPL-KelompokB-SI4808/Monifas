@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Maintenance\Assignments\AssignmentController;
 use App\Http\Controllers\Maintenance\Officers\OfficerController;
+use App\Http\Controllers\Maintenance\Schedules\ScheduleController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])
@@ -21,13 +22,11 @@ Route::middleware(['auth'])
             Route::patch('officers/{officer}/toggle-availability', [OfficerController::class, 'toggleAvailability'])
                 ->name('officers.toggle-availability');
 
-            Route::resource('officers', OfficerController::class)->except(['show']);
-        });
+        Route::resource('officers', OfficerController::class)->except(['show']);
 
-        Route::middleware('role:admin,management,supervisor,technician')->group(function () {
-            Route::get('assignments', [AssignmentController::class, 'index'])
-                ->name('assignments.index');
-            Route::get('assignments/{assignment}', [AssignmentController::class, 'show'])
-                ->name('assignments.show');
-        });
+        Route::patch('schedules/{schedule}/toggle-active', [ScheduleController::class, 'toggleActive'])
+            ->name('schedules.toggle-active');
+        Route::post('schedules/{schedule}/assign', [ScheduleController::class, 'assign'])
+            ->name('schedules.assign');
+        Route::resource('schedules', ScheduleController::class);
     });

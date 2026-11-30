@@ -95,5 +95,15 @@ class Assignment extends Model
         return $this->hasOne(Repair::class, 'assignment_id');
     }
 
+    /**
+     * Maintenance schedule associated with this assignment.
+     *
+     * @return BelongsTo<MaintenanceSchedule, $this>
+     */
+    public function maintenanceSchedule(): BelongsTo
+    {
+        return $this->belongsTo(MaintenanceSchedule::class, 'maintenance_schedule_id');
+    }
+
     // TODO: Add schedule() after the maintenance_schedules table is created in PBI-MNT-04.
 }
