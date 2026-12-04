@@ -10,6 +10,7 @@ use App\Enums\UserRole;
 use App\Models\Report;
 use App\Models\ReportPriority;
 use App\Models\User;
+use App\Services\Reporting\ReportEvidence\ReportEvidenceService;
 use App\Services\UsersAndAccess\Users\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -217,9 +218,18 @@ class ReportService
             throw new InvalidArgumentException('Hanya laporan berstatus menunggu verifikasi (Pending) yang dapat dihapus.');
         }
 
-        return DB::transaction(function () use ($report) {
+        /** @var list<string> $evidencePaths */
+        $evidencePaths = $report->evidences()->pluck('file_path')->all();
+
+        $deleted = DB::transaction(function () use ($report) {
             return (bool) $report->delete();
         });
+
+        if ($deleted) {
+            ReportEvidenceService::deleteStoredFiles($evidencePaths);
+        }
+
+        return $deleted;
     }
 
     /**
