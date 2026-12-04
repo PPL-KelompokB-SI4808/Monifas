@@ -93,7 +93,7 @@ class AppServiceProvider extends ServiceProvider
         $modules = [
             'users-and-access' => ['users', 'roles', 'user-addresses'],
             'facility' => ['buildings', 'rooms', 'facilities'],
-            'location-and-category' => ['locations', 'facility-categories', 'damage-categories'],
+            'location-and-category' => ['locations', 'area-zones', 'facility-categories', 'damage-categories'],
             'reporting' => ['reports', 'report-evidence', 'report-priorities'],
             'maintenance' => ['officers', 'assignments', 'schedules'],
             'repair' => ['repairs', 'materials', 'costs'],
