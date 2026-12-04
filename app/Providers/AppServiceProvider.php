@@ -157,6 +157,11 @@ class AppServiceProvider extends ServiceProvider
             'reporting-reports'
         );
 
+        Blade::anonymousComponentPath(
+            resource_path('views/pages/dashboard/reporting/report-evidence/components'),
+            'reporting-report-evidence'
+        );
+
         foreach ($modules as $module => $submodules) {
             foreach ($submodules as $submodule) {
                 $componentsPath = resource_path("views/pages/dashboard/{$module}/{$submodule}/components");

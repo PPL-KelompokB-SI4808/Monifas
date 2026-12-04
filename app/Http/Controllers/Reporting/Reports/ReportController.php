@@ -109,6 +109,8 @@ class ReportController extends Controller
             'priority',
             'verifiedBy',
             'repairs',
+            'evidences.uploader',
+            'discussions.user.role',
         ]);
 
         $priorities = ReportPriority::query()->where('is_active', true)->orderedByUrgency()->get();

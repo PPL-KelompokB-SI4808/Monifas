@@ -194,6 +194,26 @@ class Report extends Model
     }
 
     /**
+     * Media evidences attached to this report.
+     *
+     * @return HasMany<ReportEvidence, $this>
+     */
+    public function evidences(): HasMany
+    {
+        return $this->hasMany(ReportEvidence::class, 'report_id');
+    }
+
+    /**
+     * Discussion messages associated with this report.
+     *
+     * @return HasMany<ReportDiscussion, $this>
+     */
+    public function discussions(): HasMany
+    {
+        return $this->hasMany(ReportDiscussion::class, 'report_id');
+    }
+
+    /**
      * Scope query to only pending reports.
      *
      * @param  Builder<$this>  $query

@@ -193,6 +193,13 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Unggah & Galeri Bukti Media (PBI-RPT-03) -->
+                <x-reporting-report-evidence::multi-upload-dropzone :report="$report" />
+                <x-reporting-report-evidence::evidence-gallery-preview :report="$report" :evidences="$report->evidences" />
+
+                <!-- Utas Diskusi Tiket (PBI-RPT-03) -->
+                <x-reporting-report-evidence::ticket-discussion-thread :report="$report" :discussions="$report->discussions" />
             </div>
 
             <!-- Right Column: Timeline & User Details -->
