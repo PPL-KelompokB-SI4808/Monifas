@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Home\PublicReportController;
+use App\Http\Controllers\Reporting\ReportEvidence\ReportDiscussionController;
+use App\Http\Controllers\Reporting\ReportEvidence\ReportEvidenceController;
 use App\Http\Controllers\Reporting\ReportPriorities\ReportPriorityController;
 use App\Http\Controllers\Reporting\Reports\ReportController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +33,17 @@ Route::middleware(['auth'])->prefix('dashboard/reporting')->name('reporting.')->
         Route::match(['put', 'patch'], 'reports/{report}', [ReportController::class, 'update'])->name('reports.update');
         Route::delete('reports/{report}', [ReportController::class, 'destroy'])->name('reports.destroy');
     });
+
+    // Report Evidence & Discussions (PBI-RPT-03)
+    Route::get('reports/{report}/evidences', [ReportEvidenceController::class, 'index'])->name('report-evidence.index');
+    Route::post('reports/{report}/evidences', [ReportEvidenceController::class, 'store'])->name('report-evidence.store');
+    Route::get('report-evidences/{report_evidence}/stream', [ReportEvidenceController::class, 'show'])->name('report-evidence.stream');
+    Route::match(['put', 'patch'], 'report-evidences/{report_evidence}', [ReportEvidenceController::class, 'update'])->name('report-evidence.update');
+    Route::delete('report-evidences/{report_evidence}', [ReportEvidenceController::class, 'destroy'])->name('report-evidence.destroy');
+
+    Route::post('reports/{report}/discussions', [ReportDiscussionController::class, 'store'])->name('report-discussions.store');
+    Route::match(['put', 'patch'], 'report-discussions/{report_discussion}', [ReportDiscussionController::class, 'update'])->name('report-discussions.update');
+    Route::delete('report-discussions/{report_discussion}', [ReportDiscussionController::class, 'destroy'])->name('report-discussions.destroy');
 
     // Report Priorities (PBI-RPT-02)
     Route::middleware('role:admin,management,supervisor')->group(function () {

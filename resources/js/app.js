@@ -4,6 +4,7 @@ import monitoringAndAnalyticDashboard from './components/monitoring-and-analytic
 import monitoringAndAnalyticMaintenanceReport from './components/monitoring-and-analytic-maintenance-report';
 import usersNotifications from './components/users-notifications';
 import supportingFeedback from './components/supporting-feedback';
+import reportingReportEvidence from './components/reporting-report-evidence';
 
 window.Alpine = Alpine;
 window.Chart = Chart;
@@ -12,5 +13,6 @@ Alpine.data('monitoringAndAnalyticDashboard', monitoringAndAnalyticDashboard);
 Alpine.data('monitoringAndAnalyticMaintenanceReport', monitoringAndAnalyticMaintenanceReport);
 Alpine.data('usersNotifications', usersNotifications);
 Alpine.data('supportingFeedback', supportingFeedback);
+Alpine.data('reportingReportEvidence', reportingReportEvidence);
 
 Alpine.start();
