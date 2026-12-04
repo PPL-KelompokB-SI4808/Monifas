@@ -10,6 +10,11 @@ Route::middleware(['auth'])
     ->prefix('dashboard/maintenance')
     ->name('maintenance.')
     ->group(function () {
+        Route::get('assignments', [AssignmentController::class, 'index'])
+            ->name('assignments.index');
+        Route::get('assignments/{assignment}', [AssignmentController::class, 'show'])
+            ->name('assignments.show');
+
         Route::middleware('role:admin,management,supervisor')->group(function () {
             Route::get('reports/{report}/assignments/create', [AssignmentController::class, 'create'])
                 ->name('assignments.create');

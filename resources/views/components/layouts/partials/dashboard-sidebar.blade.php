@@ -251,11 +251,17 @@ $modules = collect($allModules)
                     return false;
                 }
 
-                if ($submodule['permission'] === null) {
+                if (array_key_exists('visible', $submodule) && ! $submodule['visible']) {
+                    return false;
+                }
+
+                $permission = $submodule['permission'] ?? null;
+
+                if ($permission === null) {
                     return true;
                 }
 
-                return $currentUser->can($submodule['permission']);
+                return $currentUser->can($permission);
             }
         ));
 
