@@ -22,14 +22,14 @@ Route::middleware(['auth'])
 
             Route::patch('officers/{officer}/toggle-availability', [OfficerController::class, 'toggleAvailability'])
                 ->name('officers.toggle-availability');
+            Route::resource('officers', OfficerController::class)->except(['show']);
 
-        Route::resource('officers', OfficerController::class)->except(['show']);
-
-        Route::patch('schedules/{schedule}/toggle-active', [ScheduleController::class, 'toggleActive'])
-            ->name('schedules.toggle-active');
-        Route::post('schedules/{schedule}/assign', [ScheduleController::class, 'assign'])
-            ->name('schedules.assign');
-        Route::resource('schedules', ScheduleController::class);
+            Route::patch('schedules/{schedule}/toggle-active', [ScheduleController::class, 'toggleActive'])
+                ->name('schedules.toggle-active');
+            Route::post('schedules/{schedule}/assign', [ScheduleController::class, 'assign'])
+                ->name('schedules.assign');
+            Route::resource('schedules', ScheduleController::class);
+        });
     });
 
 Route::middleware(['auth', 'role:technician'])
