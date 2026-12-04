@@ -35,7 +35,8 @@ Route::middleware(['auth'])->prefix('dashboard/reporting')->name('reporting.')->
     });
 
     // Report Evidence & Discussions (PBI-RPT-03)
-    Route::get('reports/{report}/evidences', [ReportEvidenceController::class, 'index'])->name('report-evidence.index');
+    Route::get('report-evidence', [ReportEvidenceController::class, 'index'])->name('report-evidence.index');
+    Route::get('reports/{report}/evidences', [ReportEvidenceController::class, 'byReport'])->name('reports.evidences.index');
     Route::post('reports/{report}/evidences', [ReportEvidenceController::class, 'store'])->name('report-evidence.store');
     Route::get('report-evidences/{report_evidence}/stream', [ReportEvidenceController::class, 'show'])->name('report-evidence.stream');
     Route::match(['put', 'patch'], 'report-evidences/{report_evidence}', [ReportEvidenceController::class, 'update'])->name('report-evidence.update');
