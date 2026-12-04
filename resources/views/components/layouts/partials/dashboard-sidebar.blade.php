@@ -136,11 +136,11 @@ $modules = [
                  'url' => route('repair.repairs.index'),
                  'is_active' => request()->is('repair/repairs*'),
              ],
-            [
-                'title' => 'Materials',
-                'slug' => 'materials',
-                'url' => url('/dashboard/repair/materials'),
-                'is_active' => request()->is('dashboard/repair/materials*'),
+         [
+                   'title' => 'Materials',
+                   'slug' => 'materials',
+                   'url' => route('repair.repairs.index'),
+                   'is_active' => request()->is('dashboard/repair/repairs/*/materials*'),
             ],
             [
                 'title' => 'Costs',
