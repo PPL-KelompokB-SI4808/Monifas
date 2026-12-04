@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Reporting\ReportEvidence;
 
+use App\Enums\EvidenceMediaType;
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reporting\ReportEvidence\StoreReportEvidenceRequest;
@@ -12,6 +13,7 @@ use App\Services\Reporting\ReportEvidence\ReportEvidenceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportEvidenceController extends Controller
@@ -21,9 +23,35 @@ class ReportEvidenceController extends Controller
     ) {}
 
     /**
-     * Display a listing of evidences for a report.
+     * Display a paginated cross-report listing of evidences according to viewer access.
      */
-    public function index(Report $report, Request $request): JsonResponse|RedirectResponse
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+
+        if (
+            $user === null
+            || ! $user->is_active
+            || (! $user->hasPermission(Permission::ReportingReportEvidenceView) && ! $user->hasPermission(Permission::ReportingReportsView))
+        ) {
+            abort(403, 'Anda tidak memiliki izin untuk mengakses daftar bukti laporan.');
+        }
+
+        $evidences = $this->evidenceService->getPaginatedEvidences(
+            filters: $request->only(['search', 'media_type']),
+            perPage: 12,
+            viewer: $user,
+        );
+
+        $mediaTypes = EvidenceMediaType::cases();
+
+        return view('pages.dashboard.reporting.report-evidence.index', compact('evidences', 'mediaTypes'));
+    }
+
+    /**
+     * Display a listing of evidences for a specific report.
+     */
+    public function byReport(Report $report, Request $request): JsonResponse|RedirectResponse
     {
         $user = $request->user();
 

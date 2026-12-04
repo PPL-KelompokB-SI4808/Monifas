@@ -12,6 +12,8 @@ use App\Models\ReportEvidence;
 use App\Models\User;
 use App\Services\UsersAndAccess\Users\NotificationService;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +38,78 @@ class ReportEvidenceService
     public function __construct(
         protected NotificationService $notificationService
     ) {}
+
+    /**
+     * Ambil daftar bukti media lintas laporan secara terpaginasi sesuai hak akses viewer.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, ReportEvidence>
+     */
+    public function getPaginatedEvidences(array $filters = [], int $perPage = 12, ?User $viewer = null): LengthAwarePaginator
+    {
+        return ReportEvidence::query()
+            ->with(['report.reporter', 'uploader'])
+            ->when(true, function (Builder $query) use ($viewer): void {
+                if (! $viewer instanceof User || ! $viewer->is_active) {
+                    $query->whereRaw('1 = 0');
+
+                    return;
+                }
+
+                if (
+                    $viewer->hasPermission(Permission::ReportingReportsViewAll)
+                    || $viewer->hasPermission(Permission::ReportingReportsManageAll)
+                    || $viewer->hasRole(UserRole::Admin)
+                    || $viewer->hasRole(UserRole::Supervisor)
+                ) {
+                    return;
+                }
+
+                if ($viewer->hasRole(UserRole::Technician)) {
+                    $officerId = $viewer->maintenanceOfficer?->id;
+
+                    if ($officerId === null) {
+                        $query->whereRaw('1 = 0');
+
+                        return;
+                    }
+
+                    $query->whereHas('report', function (Builder $rq) use ($officerId): void {
+                        $rq->whereHas('assignments', fn (Builder $aq) => $aq->where('officer_id', $officerId))
+                            ->orWhereHas('repairs', fn (Builder $rpq) => $rpq->where('officer_id', $officerId));
+                    });
+
+                    return;
+                }
+
+                $query->whereHas('report', fn (Builder $rq) => $rq->where('reporter_id', $viewer->id));
+            })
+            ->when($filters['search'] ?? null, function (Builder $query, mixed $search): void {
+                $term = trim((string) $search);
+                if ($term === '') {
+                    return;
+                }
+
+                $query->where(function (Builder $q) use ($term): void {
+                    $q->where('original_name', 'like', "%{$term}%")
+                        ->orWhere('caption', 'like', "%{$term}%")
+                        ->orWhereHas('report', function (Builder $rq) use ($term): void {
+                            $rq->where('ticket_number', 'like', "%{$term}%")
+                                ->orWhere('title', 'like', "%{$term}%");
+                        });
+                });
+            })
+            ->when($filters['media_type'] ?? null, function (Builder $query, mixed $mediaType): void {
+                $enum = EvidenceMediaType::tryFrom((string) $mediaType);
+                if ($enum !== null) {
+                    $query->where('media_type', $enum->value);
+                }
+            })
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
 
     /**
      * Ambil seluruh bukti media milik laporan tertentu.

@@ -102,8 +102,8 @@ $allModules = [
                 'title' => 'Report Evidence',
                 'slug' => 'report-evidence',
                 'permission' => \App\Enums\Permission::ReportingReportEvidenceView->value,
-                'url' => route('dashboard.submodule', ['module' => 'reporting', 'submodule' => 'report-evidence']),
-                'is_active' => request()->is('dashboard/reporting/report-evidence*'),
+                'url' => route('reporting.report-evidence.index'),
+                'is_active' => request()->routeIs('reporting.report-evidence.*') || request()->is('dashboard/reporting/report-evidence*'),
             ],
             [
                 'title' => 'Report Priorities',
