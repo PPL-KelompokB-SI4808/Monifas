@@ -13,18 +13,20 @@ class Facility extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'code',
-        'name',
         'location_id',
         'building_id',
         'room_id',
-        'category_id',
+        'facility_category_id',
+        'code',
+        'name',
+        'specifications',
         'condition',
-        'description',
+        'is_active',
     ];
 
     protected $casts = [
         'condition' => FacilityCondition::class,
+        'is_active' => 'boolean',
     ];
 
     /**
