@@ -154,19 +154,17 @@ $allModules = [
         'slug' => 'repair',
         'icon' => 'lucide-wrench',
         'submodules' => [
-            [
-                'title' => 'Repairs',
-                'slug' => 'repairs',
-                'permission' => \App\Enums\Permission::RepairRepairsView->value,
-                'url' => route('repair.repairs.index'),
-                'is_active' => request()->is('dashboard/repair/repairs*'),
-            ],
-            [
-                'title' => 'Materials',
-                'slug' => 'materials',
-                'permission' => \App\Enums\Permission::RepairMaterialsView->value,
-                'url' => route('dashboard.submodule', ['module' => 'repair', 'submodule' => 'materials']),
-                'is_active' => request()->is('dashboard/repair/materials*'),
+          [
+                 'title' => 'Repairs',
+                 'slug' => 'repairs',
+                 'url' => route('repair.repairs.index'),
+                 'is_active' => request()->is('repair/repairs*'),
+             ],
+         [
+                   'title' => 'Materials',
+                   'slug' => 'materials',
+                   'url' => route('repair.repairs.index'),
+                   'is_active' => request()->is('dashboard/repair/repairs/*/materials*'),
             ],
             [
                 'title' => 'Costs',
