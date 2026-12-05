@@ -64,4 +64,3 @@ class NotificationFactory extends Factory
         ]);
     }
 }
-

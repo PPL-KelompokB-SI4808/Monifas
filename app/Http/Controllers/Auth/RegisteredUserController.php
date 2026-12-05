@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -36,10 +38,20 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $defaultRole = Role::firstOrCreate(
+            ['slug' => UserRole::FacilityUser->value],
+            [
+                'name' => UserRole::FacilityUser->label(),
+                'description' => 'Pengguna umum yang dapat membuat laporan kerusakan fasilitas dan memantau status tindak lanjutnya.',
+            ]
+        );
+
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role_id' => $defaultRole->id,
+            'is_active' => true,
         ]);
 
         event(new Registered($user));

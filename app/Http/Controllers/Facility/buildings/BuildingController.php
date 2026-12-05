@@ -19,6 +19,8 @@ class BuildingController extends Controller
 
     public function index(): View
     {
+        $this->authorize('viewAny', Building::class);
+
         $buildings = $this->buildingService->getPaginatedList(request()->all());
         $locations = Location::all();
 
@@ -27,6 +29,8 @@ class BuildingController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Building::class);
+
         $locations = Location::all();
         $areaZones = AreaZone::all();
 
@@ -35,6 +39,8 @@ class BuildingController extends Controller
 
     public function store(StoreBuildingRequest $request): RedirectResponse
     {
+        $this->authorize('create', Building::class);
+
         $dto = BuildingData::fromRequest($request);
         $this->buildingService->store($dto);
 
@@ -43,11 +49,15 @@ class BuildingController extends Controller
 
     public function show(Building $building): View
     {
+        $this->authorize('view', $building);
+
         return view('pages.dashboard.facility.buildings.show', compact('building'));
     }
 
     public function edit(Building $building): View
     {
+        $this->authorize('update', $building);
+
         $locations = Location::all();
         $areaZones = AreaZone::all();
 
@@ -56,6 +66,8 @@ class BuildingController extends Controller
 
     public function update(UpdateBuildingRequest $request, Building $building): RedirectResponse
     {
+        $this->authorize('update', $building);
+
         $dto = BuildingData::fromRequest($request);
         $this->buildingService->update($building, $dto);
 
@@ -64,6 +76,8 @@ class BuildingController extends Controller
 
     public function destroy(Building $building): RedirectResponse
     {
+        $this->authorize('delete', $building);
+
         $this->buildingService->delete($building);
 
         return redirect()->route('facility.buildings.index')->with('success', 'Gedung berhasil dihapus atau dinonaktifkan.');

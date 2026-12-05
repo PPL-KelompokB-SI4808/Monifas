@@ -5,8 +5,7 @@ use App\Http\Controllers\Repair\materials\RepairMaterialController;
 use App\Http\Controllers\Repair\repairs\RepairController;
 use Illuminate\Support\Facades\Route;
 
-// ROUTE REPAIRS
-Route::middleware(['auth'])
+Route::middleware(['auth', 'role:admin,management,supervisor,technician'])
     ->prefix('dashboard/repair/repairs')
     ->name('repair.repairs.')
     ->group(function () {

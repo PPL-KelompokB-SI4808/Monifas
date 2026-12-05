@@ -22,6 +22,8 @@ class RepairMaterialController extends Controller
      */
     public function index(Repair $repair): View
     {
+        $this->authorize('viewAny', [RepairMaterial::class, $repair]);
+
         $materials = $this->repairMaterialService->getByRepair($repair);
 
         $totalMaterial = $this->repairMaterialService
@@ -39,6 +41,8 @@ class RepairMaterialController extends Controller
      */
     public function create(Repair $repair): View
     {
+        $this->authorize('create', [RepairMaterial::class, $repair]);
+
         return view('pages.dashboard.repair.materials.create', compact(
             'repair'
         ));
@@ -51,7 +55,10 @@ class RepairMaterialController extends Controller
         StoreRepairMaterialRequest $request
     ): RedirectResponse {
         $data = $request->validated();
-        $repairId = $data['repair_id'];
+        $repairId = (int) $data['repair_id'];
+        $repair = Repair::findOrFail($repairId);
+
+        $this->authorize('create', [RepairMaterial::class, $repair]);
 
         $this->repairMaterialService->store($data);
 
@@ -65,6 +72,8 @@ class RepairMaterialController extends Controller
      */
     public function edit(RepairMaterial $material): View
     {
+        $this->authorize('update', $material);
+
         return view('pages.dashboard.repair.materials.edit', compact(
             'material'
         ));
@@ -77,6 +86,8 @@ class RepairMaterialController extends Controller
         UpdateRepairMaterialRequest $request,
         RepairMaterial $material
     ): RedirectResponse {
+        $this->authorize('update', $material);
+
         $this->repairMaterialService->update(
             $material,
             $request->validated()
@@ -92,6 +103,8 @@ class RepairMaterialController extends Controller
      */
     public function destroy(RepairMaterial $material): RedirectResponse
     {
+        $this->authorize('delete', $material);
+
         $repairId = $material->repair_id;
 
         $this->repairMaterialService->delete($material);

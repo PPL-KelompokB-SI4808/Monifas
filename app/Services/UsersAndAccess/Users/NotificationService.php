@@ -129,4 +129,3 @@ class NotificationService
             ->count();
     }
 }
-

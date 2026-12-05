@@ -35,6 +35,8 @@ class RoleController extends Controller implements HasMiddleware
      */
     public function index(): View
     {
+        $this->authorize('viewAny', Role::class);
+
         $roles = $this->roleService->paginateRoles(15);
 
         return view('pages.dashboard.users-and-access.roles.index', compact('roles'));
@@ -45,6 +47,8 @@ class RoleController extends Controller implements HasMiddleware
      */
     public function create(): View
     {
+        $this->authorize('create', Role::class);
+
         return view('pages.dashboard.users-and-access.roles.create');
     }
 
@@ -53,6 +57,8 @@ class RoleController extends Controller implements HasMiddleware
      */
     public function store(StoreRoleRequest $request): RedirectResponse
     {
+        $this->authorize('create', Role::class);
+
         $this->roleService->createRole($request->validated());
 
         return redirect()
@@ -65,6 +71,8 @@ class RoleController extends Controller implements HasMiddleware
      */
     public function show(Role $role): View
     {
+        $this->authorize('view', $role);
+
         $role->load('users');
         $scopes = $this->roleService->getAuthorizationScopes($role);
 
@@ -76,6 +84,8 @@ class RoleController extends Controller implements HasMiddleware
      */
     public function edit(Role $role): View
     {
+        $this->authorize('update', $role);
+
         return view('pages.dashboard.users-and-access.roles.edit', compact('role'));
     }
 
@@ -84,6 +94,8 @@ class RoleController extends Controller implements HasMiddleware
      */
     public function update(UpdateRoleRequest $request, Role $role): RedirectResponse
     {
+        $this->authorize('update', $role);
+
         $this->roleService->updateRole($role, $request->validated());
 
         return redirect()
@@ -96,6 +108,8 @@ class RoleController extends Controller implements HasMiddleware
      */
     public function destroy(Role $role): RedirectResponse
     {
+        $this->authorize('delete', $role);
+
         try {
             $this->roleService->deleteRole($role);
 

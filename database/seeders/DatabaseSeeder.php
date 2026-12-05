@@ -17,6 +17,24 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             UserSeeder::class,
+            UserAddressSeeder::class,
+            ReportPrioritySeeder::class,
+            LocationSeeder::class,
+            AreaZoneSeeder::class,
+            BuildingSeeder::class,
+            RoomSeeder::class,
+            FacilityCategorySeeder::class,
+            DamageCategorySeeder::class,
+            FacilitySeeder::class,
+            MaintenanceOfficerSeeder::class,
+            ReportSeeder::class,
+            AssignmentSeeder::class,
+            RepairSeeder::class,
+            RepairMaterialSeeder::class,
+            FeedbackSeeder::class,
+            AnnouncementSeeder::class,
+            MaintenanceCampaignSeeder::class,
+            NotificationSeeder::class,
         ]);
     }
 }
