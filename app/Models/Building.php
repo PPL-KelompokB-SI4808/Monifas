@@ -51,4 +51,14 @@ class Building extends Model
     {
         return $this->hasMany(Report::class);
     }
+
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class, 'target_building_id');
+    }
+
+    public function maintenanceCampaigns(): HasMany
+    {
+        return $this->hasMany(MaintenanceCampaign::class, 'building_id');
+    }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\LocationAndCategory\FacilityCategories;
 
-use App\Enums\CategoryGroupType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LocationAndCategory\FacilityCategories\StoreFacilityCategoryRequest;
 use App\Http\Requests\LocationAndCategory\FacilityCategories\UpdateFacilityCategoryRequest;
@@ -26,9 +25,8 @@ class FacilityCategoryController extends Controller
         $this->authorize('viewAny', FacilityCategory::class);
 
         $categories = $this->facilityCategoryService->getPaginatedList($request->all(), 10);
-        $groupTypes = CategoryGroupType::facilityTypes();
 
-        return view('pages.dashboard.location-and-category.facility-categories.index', compact('categories', 'groupTypes'));
+        return view('pages.dashboard.location-and-category.facility-categories.index', compact('categories'));
     }
 
     /**
@@ -38,7 +36,7 @@ class FacilityCategoryController extends Controller
     {
         $this->authorize('create', FacilityCategory::class);
 
-        $defaultCategories = CategoryGroupType::defaultFacilityCategories();
+        $defaultCategories = $this->defaultCategoryPresets();
 
         return view('pages.dashboard.location-and-category.facility-categories.create', compact('defaultCategories'));
     }
@@ -78,7 +76,7 @@ class FacilityCategoryController extends Controller
         $this->authorize('update', $facilityCategory);
 
         $category = $facilityCategory;
-        $defaultCategories = CategoryGroupType::defaultFacilityCategories();
+        $defaultCategories = $this->defaultCategoryPresets();
 
         return view('pages.dashboard.location-and-category.facility-categories.edit', compact('category', 'defaultCategories'));
     }
@@ -127,5 +125,20 @@ class FacilityCategoryController extends Controller
         $this->facilityCategoryService->toggleStatus($facilityCategory);
 
         return back()->with('success', 'Status kategori fasilitas berhasil diubah.');
+    }
+
+    /**
+     * Predefined default facility category presets for quick-fill.
+     *
+     * @return array<string, string>
+     */
+    private function defaultCategoryPresets(): array
+    {
+        return [
+            'Instalasi Listrik' => 'Kategori fasilitas kelistrikan, panel daya, pencahayaan, dan perkabelan.',
+            'AC & Ventilasi' => 'Heating, Ventilation, and Air Conditioning (pendingin ruangan, exhaust, dan sirkulasi udara).',
+            'Plumbing & Sanitasi' => 'Instalasi perpipaan, sanitasi, suplai air bersih, drainase, dan kran.',
+            'Struktur Bangunan' => 'Struktur bangunan fisik seperti dinding, lantai, atap, plafon, pintu, dan jendela.',
+        ];
     }
 }

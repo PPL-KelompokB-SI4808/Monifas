@@ -82,4 +82,24 @@ class MaintenanceOfficer extends Model
     {
         return $this->hasMany(Assignment::class, 'officer_id');
     }
+
+    /**
+     * Get the repairs executed by this officer.
+     *
+     * @return HasMany<Repair, $this>
+     */
+    public function repairs(): HasMany
+    {
+        return $this->hasMany(Repair::class, 'officer_id');
+    }
+
+    /**
+     * Get the SLA logs audited for this officer.
+     *
+     * @return HasMany<SlaLog, $this>
+     */
+    public function slaLogs(): HasMany
+    {
+        return $this->hasMany(SlaLog::class, 'officer_id');
+    }
 }

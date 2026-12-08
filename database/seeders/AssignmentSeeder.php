@@ -28,47 +28,47 @@ class AssignmentSeeder extends Seeder
 
         $assignments = [
             [
-                'ticket_number' => 'MON-2026-0003',
+                'ticket_number' => 'MON-2026-0003', // Emergency (1h response, 4h resolution; verified -6h)
                 'officer_code' => 'TECH-001',
                 'status' => AssignmentStatus::Assigned->value,
-                'sla_response_due_at' => $now->copy()->subHours(4),
-                'sla_resolution_due_at' => $now->copy()->addHours(2),
+                'sla_response_due_at' => $now->copy()->subHours(5),
+                'sla_resolution_due_at' => $now->copy()->subHours(2),
                 'accepted_at' => null,
                 'started_at' => null,
                 'completed_at' => null,
                 'instruction_notes' => 'Segera periksa suhu terminal MCB dan kekencangan baut busbar panel MDP.',
             ],
             [
-                'ticket_number' => 'MON-2026-0004',
+                'ticket_number' => 'MON-2026-0004', // High (4h response, 24h resolution; verified -48h)
                 'officer_code' => 'TECH-002',
                 'status' => AssignmentStatus::InProgress->value,
                 'sla_response_due_at' => $now->copy()->subDays(1)->subHours(20),
-                'sla_resolution_due_at' => $now->copy()->addHours(12),
+                'sla_resolution_due_at' => $now->copy()->subDays(1),
                 'accepted_at' => $now->copy()->subDays(2)->addMinutes(30),
                 'started_at' => $now->copy()->subDays(1)->subHours(18),
                 'completed_at' => null,
                 'instruction_notes' => 'Ganti modul SFP transceiver yang bermasalah dan uji konektivitas seluruh workstation.',
             ],
             [
-                'ticket_number' => 'MON-2026-0005',
+                'ticket_number' => 'MON-2026-0005', // High (4h response, 24h resolution; verified -5d, completed -4d12h -> on time)
                 'officer_code' => 'TECH-003',
                 'status' => AssignmentStatus::Completed->value,
                 'sla_response_due_at' => $now->copy()->subDays(4)->subHours(20),
                 'sla_resolution_due_at' => $now->copy()->subDays(4),
                 'accepted_at' => $now->copy()->subDays(5)->addMinutes(45),
-                'started_at' => $now->copy()->subDays(4)->subHours(12),
-                'completed_at' => $now->copy()->subDays(3),
+                'started_at' => $now->copy()->subDays(4)->subHours(18),
+                'completed_at' => $now->copy()->subDays(4)->subHours(4),
                 'instruction_notes' => 'Matikan pompa sementara, ganti gasket flange dan seal tape, lalu uji tekanan.',
             ],
             [
-                'ticket_number' => 'MON-2026-0006',
-                'officer_code' => 'TECH-001',
+                'ticket_number' => 'MON-2026-0006', // Medium (12h response, 48h resolution; verified -7d, completed -5d12h -> on time)
+                'officer_code' => 'TECH-003',
                 'status' => AssignmentStatus::Completed->value,
-                'sla_response_due_at' => $now->copy()->subDays(6),
+                'sla_response_due_at' => $now->copy()->subDays(6)->subHours(12),
                 'sla_resolution_due_at' => $now->copy()->subDays(5),
                 'accepted_at' => $now->copy()->subDays(7)->addHours(2),
-                'started_at' => $now->copy()->subDays(6),
-                'completed_at' => $now->copy()->subDays(4),
+                'started_at' => $now->copy()->subDays(6)->subHours(12),
+                'completed_at' => $now->copy()->subDays(5)->subHours(12),
                 'instruction_notes' => 'Ganti 2 lembar panel gypsum akustik dan perkuat gantungan rangka hollow.',
             ],
         ];

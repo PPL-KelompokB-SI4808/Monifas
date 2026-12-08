@@ -5,6 +5,7 @@ namespace App\Http\Requests\Supporting\Announcements;
 use App\DTOs\Supporting\AnnouncementData;
 use App\Enums\AnnouncementStatus;
 use App\Enums\Permission;
+use App\Enums\UserRole;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -32,8 +33,8 @@ class UpdateAnnouncementRequest extends FormRequest
             'title' => ['required', 'string', 'max:200'],
             'content' => ['required', 'string'],
             'category' => ['required', 'string', 'max:50'],
-            'target_role' => ['nullable', 'string', 'max:50'],
-            'target_building_id' => ['nullable', 'integer'],
+            'target_role' => ['nullable', Rule::enum(UserRole::class)],
+            'target_building_id' => ['nullable', 'integer', 'exists:buildings,id'],
             'publish_at' => ['required', 'date'],
             'expires_at' => [
                 'required',

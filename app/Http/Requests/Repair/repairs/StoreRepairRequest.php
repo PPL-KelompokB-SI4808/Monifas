@@ -2,9 +2,12 @@
 
 namespace App\Http\Requests\Repair\Repairs;
 
+use App\Enums\FacilityCondition;
 use App\Enums\Permission;
+use App\Enums\RepairExecutionStatus;
 use App\Models\Repair;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreRepairRequest extends FormRequest
 {
@@ -79,13 +82,12 @@ class StoreRepairRequest extends FormRequest
 
             'resulting_facility_condition' => [
                 'required',
-                'string',
-                'max:30',
+                Rule::enum(FacilityCondition::class),
             ],
 
             'status' => [
                 'sometimes',
-                'in:draft,in_progress,completed',
+                Rule::enum(RepairExecutionStatus::class),
             ],
         ];
     }

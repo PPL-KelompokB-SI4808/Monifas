@@ -33,6 +33,7 @@ class MaintenanceOfficerSeeder extends Seeder
                 'skills' => ['FC-LISTRIK', 'FC-HVAC'],
                 'zones' => [
                     ['location' => 'LOC-KMP-A', 'zone' => 'ZONE-UTARA'],
+                    ['location' => 'LOC-KMP-A', 'zone' => 'ZONE-SELATAN'],
                     ['location' => 'LOC-KMP-A-GDA', 'zone' => 'ZONE-UTARA'],
                 ],
             ],

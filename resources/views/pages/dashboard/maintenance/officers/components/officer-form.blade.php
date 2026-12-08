@@ -1,5 +1,6 @@
 @props([
     'officer' => null,
+    'users' => collect(),
     'action',
     'method' => 'POST',
 ])
@@ -20,25 +21,30 @@
 
         <div>
             <label for="user_id" class="block text-xs font-medium text-foreground">
-                ID Pengguna <span class="text-primary">*</span>
+                Pengguna <span class="text-primary">*</span>
             </label>
-            <input
-                type="number"
+            <select
                 name="user_id"
                 id="user_id"
-                value="{{ old('user_id', $officer?->user_id) }}"
-                min="1"
                 required
-                inputmode="numeric"
-                placeholder="Masukkan ID pengguna terdaftar"
                 aria-describedby="user_id_help"
                 @class([
-                    'mt-1.5 w-full rounded-lg border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring',
+                    'mt-1.5 w-full rounded-lg border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring',
                     'border-border' => ! $errors->has('user_id'),
                     'border-primary' => $errors->has('user_id'),
                 ])
-            />
-            <p id="user_id_help" class="mt-1.5 text-[11px] text-muted-foreground">Daftar pengguna tidak tersedia pada data halaman ini.</p>
+            >
+                <option value="">-- Pilih Pengguna --</option>
+                @foreach ($users as $userOption)
+                    <option
+                        value="{{ $userOption->id }}"
+                        @selected((string) old('user_id', $officer?->user_id) === (string) $userOption->id)
+                    >
+                        {{ $userOption->name }} ({{ $userOption->email }})
+                    </option>
+                @endforeach
+            </select>
+            <p id="user_id_help" class="mt-1.5 text-[11px] text-muted-foreground">Pilih akun pengguna terdaftar yang akan ditugaskan sebagai teknisi.</p>
             @error('user_id')
                 <p class="mt-1.5 text-xs text-primary">{{ $message }}</p>
             @enderror

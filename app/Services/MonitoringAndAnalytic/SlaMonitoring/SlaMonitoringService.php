@@ -518,7 +518,7 @@ class SlaMonitoringService
     }
 
     /**
-     * Get the snapshot priority name for an assignment.
+     * Get the snapshot priority level enum value for an assignment.
      */
     private function resolvePriorityLevel(Assignment $assignment): string
     {
@@ -526,13 +526,13 @@ class SlaMonitoringService
             return 'preventif';
         }
 
-        $priorityName = $assignment->report?->priority?->name;
+        $priorityLevel = $assignment->report?->priority?->level;
 
-        if ($priorityName === null) {
+        if ($priorityLevel === null) {
             throw new InvalidArgumentException('Prioritas SLA pada laporan tidak ditemukan.');
         }
 
-        return mb_substr($priorityName, 0, 20);
+        return $priorityLevel->value;
     }
 
     /**

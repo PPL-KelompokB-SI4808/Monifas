@@ -25,6 +25,7 @@
         @endif
 
         <x-maintenance-officers::officer-form
+            :users="$users"
             :action="route('maintenance.officers.store')"
             method="POST"
         />

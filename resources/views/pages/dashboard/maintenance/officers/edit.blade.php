@@ -26,6 +26,7 @@
 
         <x-maintenance-officers::officer-form
             :officer="$officer"
+            :users="$users"
             :action="route('maintenance.officers.update', $officer)"
             method="PUT"
         />

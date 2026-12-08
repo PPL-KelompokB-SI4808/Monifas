@@ -40,6 +40,7 @@ class SlaLog extends Model
     protected function casts(): array
     {
         return [
+            'priority_level' => 'string',
             'compliance_status' => SlaComplianceStatus::class,
             'due_at' => 'datetime',
             'resolved_at' => 'datetime',

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Maintenance\Officers\StoreOfficerRequest;
 use App\Http\Requests\Maintenance\Officers\UpdateOfficerRequest;
 use App\Models\MaintenanceOfficer;
+use App\Models\User;
 use App\Services\Maintenance\Officers\OfficerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -48,7 +49,12 @@ class OfficerController extends Controller implements HasMiddleware
     {
         $this->authorize('create', MaintenanceOfficer::class);
 
-        return view('pages.dashboard.maintenance.officers.create');
+        $users = User::query()
+            ->whereDoesntHave('maintenanceOfficer')
+            ->orderBy('name')
+            ->get();
+
+        return view('pages.dashboard.maintenance.officers.create', compact('users'));
     }
 
     /**
@@ -72,7 +78,15 @@ class OfficerController extends Controller implements HasMiddleware
     {
         $this->authorize('update', $officer);
 
-        return view('pages.dashboard.maintenance.officers.edit', compact('officer'));
+        $users = User::query()
+            ->where(function ($query) use ($officer): void {
+                $query->whereDoesntHave('maintenanceOfficer')
+                    ->orWhere('id', $officer->user_id);
+            })
+            ->orderBy('name')
+            ->get();
+
+        return view('pages.dashboard.maintenance.officers.edit', compact('officer', 'users'));
     }
 
     /**

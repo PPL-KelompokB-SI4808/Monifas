@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Supporting\Feedback;
 
 use App\DTOs\Supporting\FeedbackData;
 use App\Enums\Permission;
+use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Supporting\Feedback\RespondFeedbackRequest;
 use App\Http\Requests\Supporting\Feedback\StoreFeedbackRequest;
@@ -71,7 +72,21 @@ class FeedbackController extends Controller
                 ->with('warning', 'Laporan ini sudah memiliki ulasan feedback.');
         }
 
-        return view('pages.dashboard.supporting.feedback.create', compact('report'));
+        $user = $request->user();
+        $eligibleReports = $report
+            ? collect()
+            : Report::query()
+                ->where('status', ReportStatus::Completed)
+                ->whereDoesntHave('feedback')
+                ->when(
+                    $user && ! $user->hasPermission(Permission::SupportingFeedbackRespond),
+                    fn ($query) => $query->where('reporter_id', $user->id)
+                )
+                ->with(['facility'])
+                ->latest('id')
+                ->get();
+
+        return view('pages.dashboard.supporting.feedback.create', compact('report', 'eligibleReports'));
     }
 
     /**

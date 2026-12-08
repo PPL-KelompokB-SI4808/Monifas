@@ -214,6 +214,16 @@ class Report extends Model
     }
 
     /**
+     * SLA audit logs associated with this report.
+     *
+     * @return HasMany<SlaLog, $this>
+     */
+    public function slaLogs(): HasMany
+    {
+        return $this->hasMany(SlaLog::class, 'report_id');
+    }
+
+    /**
      * Scope query to only pending reports.
      *
      * @param  Builder<$this>  $query
