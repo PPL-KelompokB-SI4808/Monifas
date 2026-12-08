@@ -20,6 +20,8 @@ return new class extends Migration
                 ->constrained('area_zones')
                 ->nullOnDelete();
             $table->timestamps();
+
+            $table->unique(['maintenance_officer_id', 'location_id', 'area_zone_id'], 'officer_zones_unique');
         });
     }
 

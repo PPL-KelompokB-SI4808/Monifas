@@ -17,6 +17,7 @@
 
         <!-- Announcement Form Component -->
         <x-supporting-announcements::announcement-form
+            :buildings="$buildings"
             :action="route('supporting.announcements.store')"
             method="POST"
         />

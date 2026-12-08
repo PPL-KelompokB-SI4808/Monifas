@@ -105,5 +105,13 @@ class Assignment extends Model
         return $this->belongsTo(MaintenanceSchedule::class, 'maintenance_schedule_id');
     }
 
-    // TODO: Add schedule() after the maintenance_schedules table is created in PBI-MNT-04.
+    /**
+     * SLA audit log associated with this assignment.
+     *
+     * @return HasOne<SlaLog, $this>
+     */
+    public function slaLog(): HasOne
+    {
+        return $this->hasOne(SlaLog::class, 'assignment_id');
+    }
 }

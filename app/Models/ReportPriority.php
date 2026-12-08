@@ -7,6 +7,7 @@ use Database\Factories\ReportPriorityFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ReportPriority extends Model
@@ -62,5 +63,15 @@ class ReportPriority extends Model
     public function scopeOrderedByUrgency(Builder $query): Builder
     {
         return $query->orderBy('sort_order', 'asc');
+    }
+
+    /**
+     * Get reports assigned this priority.
+     *
+     * @return HasMany<Report, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'priority_id');
     }
 }

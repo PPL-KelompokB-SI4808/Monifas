@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FacilityCondition;
 use App\Enums\RepairExecutionStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property Carbon|null $ended_at
  * @property string $technical_action
  * @property string|null $repair_result
- * @property string $resulting_facility_condition
+ * @property FacilityCondition $resulting_facility_condition
  * @property RepairExecutionStatus $status
  */
 class Repair extends Model
@@ -42,6 +43,7 @@ class Repair extends Model
         return [
             'started_at' => 'datetime',
             'ended_at' => 'datetime',
+            'resulting_facility_condition' => FacilityCondition::class,
             'status' => RepairExecutionStatus::class,
         ];
     }
@@ -89,6 +91,14 @@ class Repair extends Model
     public function feedback(): HasOne
     {
         return $this->hasOne(Feedback::class);
+    }
+
+    /**
+     * @return HasOne<RepairCost, $this>
+     */
+    public function repairCost(): HasOne
+    {
+        return $this->hasOne(RepairCost::class);
     }
 
     public function isCompleteForClosure(): bool

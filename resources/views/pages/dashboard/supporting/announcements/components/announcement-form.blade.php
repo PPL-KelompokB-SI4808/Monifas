@@ -1,5 +1,6 @@
 @props([
     'announcement' => null,
+    'buildings' => collect(),
     'action',
     'method' => 'POST',
 ])
@@ -136,17 +137,23 @@
             <!-- Target Building ID -->
             <div>
                 <label for="target_building_id" class="block text-xs font-medium text-foreground">
-                    Target Gedung Spesifik (ID Gedung)
+                    Target Gedung Spesifik
                 </label>
-                <input
-                    type="number"
+                <select
                     name="target_building_id"
                     id="target_building_id"
-                    value="{{ old('target_building_id', $announcement?->target_building_id) }}"
-                    placeholder="Kosongkan untuk semua gedung"
-                    min="1"
-                    class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
-                />
+                    class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
+                >
+                    <option value="">Semua Gedung</option>
+                    @foreach ($buildings as $building)
+                        <option
+                            value="{{ $building->id }}"
+                            @selected((string) old('target_building_id', $announcement?->target_building_id) === (string) $building->id)
+                        >
+                            {{ $building->name }} ({{ $building->code }})
+                        </option>
+                    @endforeach
+                </select>
                 <p class="mt-1 text-[11px] text-muted-foreground">Kosongkan jika berlaku umum untuk seluruh lokasi gedung.</p>
                 @error('target_building_id')
                     <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>

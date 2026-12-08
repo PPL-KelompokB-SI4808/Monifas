@@ -54,12 +54,9 @@
         {{-- Repair Details --}}
         @php
             $statusVal = $repair->status?->value ?? $repair->status ?? '-';
-            $conditionLabels = [
-                'good' => 'Baik',
-                'damaged' => 'Rusak',
-                'needs_follow_up' => 'Perlu Tindak Lanjut',
-            ];
-            $conditionLabel = $conditionLabels[$repair->resulting_facility_condition] ?? ($repair->resulting_facility_condition ?? '-');
+            $conditionLabel = $repair->resulting_facility_condition instanceof \App\Enums\FacilityCondition
+                ? $repair->resulting_facility_condition->label()
+                : ($repair->resulting_facility_condition ?? '-');
         @endphp
 
         <div class="rounded-xl border border-border bg-background p-6 shadow-2xs">

@@ -18,6 +18,7 @@
         <!-- Announcement Form Component -->
         <x-supporting-announcements::announcement-form
             :announcement="$announcement"
+            :buildings="$buildings"
             :action="route('supporting.announcements.update', $announcement)"
             method="PUT"
         />

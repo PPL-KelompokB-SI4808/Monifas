@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Supporting\Announcements\StoreAnnouncementRequest;
 use App\Http\Requests\Supporting\Announcements\UpdateAnnouncementRequest;
 use App\Models\Announcement;
+use App\Models\Building;
 use App\Services\Supporting\Announcements\AnnouncementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +59,9 @@ class AnnouncementController extends Controller implements HasMiddleware
     {
         $this->authorize('create', Announcement::class);
 
-        return view('pages.dashboard.supporting.announcements.create');
+        $buildings = Building::query()->where('is_active', true)->orderBy('name')->get();
+
+        return view('pages.dashboard.supporting.announcements.create', compact('buildings'));
     }
 
     /**
@@ -94,7 +97,9 @@ class AnnouncementController extends Controller implements HasMiddleware
     {
         $this->authorize('update', $announcement);
 
-        return view('pages.dashboard.supporting.announcements.edit', compact('announcement'));
+        $buildings = Building::query()->where('is_active', true)->orderBy('name')->get();
+
+        return view('pages.dashboard.supporting.announcements.edit', compact('announcement', 'buildings'));
     }
 
     /**

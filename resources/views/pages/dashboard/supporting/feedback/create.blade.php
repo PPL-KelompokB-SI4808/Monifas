@@ -49,17 +49,30 @@
                 @else
                     <div>
                         <label for="report_id" class="block text-xs font-medium text-foreground mb-1">
-                            ID / Tiket Laporan Terkait <span class="text-red-500">*</span>
+                            Laporan Terkait <span class="text-red-500">*</span>
                         </label>
-                        <input
-                            type="number"
-                            name="report_id"
-                            id="report_id"
-                            value="{{ old('report_id') }}"
-                            required
-                            placeholder="Masukkan ID laporan berstatus Completed..."
-                            class="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                        >
+                        @if($eligibleReports->isEmpty())
+                            <div class="rounded-md border border-border bg-secondary/40 px-3 py-2.5 text-xs text-muted-foreground">
+                                Belum ada laporan berstatus <strong>Completed</strong> yang dapat diberikan ulasan saat ini.
+                            </div>
+                        @else
+                            <select
+                                name="report_id"
+                                id="report_id"
+                                required
+                                class="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                            >
+                                <option value="">-- Pilih Laporan Selesai --</option>
+                                @foreach($eligibleReports as $eligibleReport)
+                                    <option value="{{ $eligibleReport->id }}" @selected((string) old('report_id') === (string) $eligibleReport->id)>
+                                        {{ $eligibleReport->ticket_number }} — {{ $eligibleReport->title }} ({{ $eligibleReport->facility?->name ?? '-' }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        @endif
+                        @error('report_id')
+                            <p class="mt-1 text-[11px] text-red-500">{{ $message }}</p>
+                        @enderror
                     </div>
                 @endif
 

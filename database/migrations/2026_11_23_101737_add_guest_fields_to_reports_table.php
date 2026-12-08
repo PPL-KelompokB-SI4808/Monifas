@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -28,6 +29,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (Schema::hasColumn('reports', 'reporter_id')) {
+            DB::table('reports')->whereNull('reporter_id')->delete();
+        }
+
         Schema::table('reports', function (Blueprint $table) {
             $table->dropColumn(['reporter_name', 'reporter_phone']);
             $table->foreignId('reporter_id')->nullable(false)->change();

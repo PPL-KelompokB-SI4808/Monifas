@@ -5,24 +5,12 @@ namespace App\Models;
 use App\Enums\AnnouncementStatus;
 use App\Enums\UserRole;
 use Database\Factories\AnnouncementFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable([
-    'created_by',
-    'title',
-    'content',
-    'category',
-    'target_role',
-    'target_building_id',
-    'publish_at',
-    'expires_at',
-    'status',
-])]
 class Announcement extends Model
 {
     /** @use HasFactory<AnnouncementFactory> */
@@ -88,22 +76,17 @@ class Announcement extends Model
     public function scopeActiveForUser(Builder $query, User $user): Builder
     {
         $now = now();
-        $roleSlug = $user->role?->slug ?? (is_string($user->role) ? $user->role : null);
+        $roleSlug = $user->role?->slug;
         $isAdmin = $user->hasRole(UserRole::Admin) || $roleSlug === 'admin';
 
         return $query->where('status', AnnouncementStatus::Published)
             ->where('publish_at', '<=', $now)
             ->where('expires_at', '>=', $now)
-            ->when(! $isAdmin, function (Builder $q) use ($roleSlug, $user) {
+            ->when(! $isAdmin, function (Builder $q) use ($roleSlug) {
                 $q->where(function (Builder $roleQuery) use ($roleSlug) {
                     $roleQuery->whereNull('target_role');
                     if ($roleSlug) {
                         $roleQuery->orWhere('target_role', $roleSlug);
-                    }
-                })->where(function (Builder $buildingQuery) use ($user) {
-                    $buildingQuery->whereNull('target_building_id');
-                    if (! empty($user->building_id)) {
-                        $buildingQuery->orWhere('target_building_id', $user->building_id);
                     }
                 });
             });

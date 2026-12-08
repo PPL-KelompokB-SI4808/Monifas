@@ -38,7 +38,7 @@ class FacilitySeeder extends Seeder
                 'room_code' => 'RM-REK-101',
                 'category_code' => 'FC-LISTRIK',
                 'specifications' => 'Panel distribusi 3 phase 100A dengan proteksi MCB & ELCB.',
-                'condition' => FacilityCondition::Good->value,
+                'condition' => FacilityCondition::MajorDamage->value,
                 'is_active' => true,
             ],
             [
@@ -68,7 +68,7 @@ class FacilitySeeder extends Seeder
                 'room_code' => null,
                 'category_code' => 'FC-PLUMBING',
                 'specifications' => 'Pompa sentrifugal 1.5 HP otomatis dengan pressure tank.',
-                'condition' => FacilityCondition::MinorDamage->value,
+                'condition' => FacilityCondition::Good->value,
                 'is_active' => true,
             ],
             [

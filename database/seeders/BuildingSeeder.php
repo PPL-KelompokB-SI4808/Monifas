@@ -30,7 +30,7 @@ class BuildingSeeder extends Seeder
             [
                 'code' => 'BLD-KULIAH-A',
                 'name' => 'Gedung Kuliah A',
-                'location_id' => $locations['LOC-KMP-A-GDA'] ?? ($locations['LOC-KMP-A'] ?? null),
+                'location_id' => $locations['LOC-KMP-A'] ?? null,
                 'area_zone_id' => $zones['ZONE-UTARA'] ?? null,
                 'description' => 'Gedung perkuliahan utama dengan ruang kelas dan ruang dosen.',
                 'total_floors' => 5,
@@ -48,7 +48,7 @@ class BuildingSeeder extends Seeder
             [
                 'code' => 'BLD-KULIAH-B',
                 'name' => 'Gedung Kuliah B',
-                'location_id' => $locations['LOC-KMP-B-GDA'] ?? ($locations['LOC-KMP-B'] ?? null),
+                'location_id' => $locations['LOC-KMP-B'] ?? null,
                 'area_zone_id' => $zones['ZONE-TIMUR'] ?? null,
                 'description' => 'Gedung perkuliahan dan seminar cabang Kampus B.',
                 'total_floors' => 3,

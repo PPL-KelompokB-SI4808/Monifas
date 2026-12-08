@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\FacilityCondition;
 use App\Enums\RepairExecutionStatus;
 use App\Enums\UserRole;
 use App\Models\Assignment;
@@ -50,7 +51,7 @@ test('data perbaikan memiliki atribut yang sesuai setelah dibuat', function () {
         'ended_at' => null,
         'technical_action' => 'Pemeriksaan awal',
         'repair_result' => null,
-        'resulting_facility_condition' => 'baik',
+        'resulting_facility_condition' => FacilityCondition::Good->value,
         'status' => 'draft',
     ]);
 
