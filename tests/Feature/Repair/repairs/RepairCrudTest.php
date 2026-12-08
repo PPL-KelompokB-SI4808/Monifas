@@ -1,6 +1,10 @@
 <?php
 
+use App\Enums\RepairExecutionStatus;
 use App\Enums\UserRole;
+use App\Models\Assignment;
+use App\Models\Facility;
+use App\Models\MaintenanceOfficer;
 use App\Models\Repair;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,4 +56,33 @@ test('data perbaikan memiliki atribut yang sesuai setelah dibuat', function () {
 
     expect($repair->technical_action)->toBe('Pemeriksaan awal');
     expect($repair->facility_id)->toBe(1);
+});
+
+test('pengguna yang login dapat melihat halaman detail perbaikan', function () {
+    $assignment = Assignment::factory()->create();
+    $facility = Facility::factory()->create();
+    $officer = MaintenanceOfficer::factory()->create();
+
+    $repair = Repair::create([
+        'assignment_id' => $assignment->id,
+        'report_id' => null,
+        'facility_id' => $facility->id,
+        'officer_id' => $officer->id,
+        'started_at' => now(),
+        'ended_at' => null,
+        'technical_action' => 'Penggantian komponen AC',
+        'repair_result' => 'AC kembali dingin',
+        'resulting_facility_condition' => 'good',
+        'status' => RepairExecutionStatus::Draft,
+    ]);
+
+    $response = $this->withoutVite()
+        ->actingAs($this->user)
+        ->get(route('repair.repairs.show', $repair));
+
+    $response->assertOk();
+    $response->assertSee('Detail Perbaikan #'.$repair->id);
+    $response->assertSee('Penggantian komponen AC');
+    $response->assertSee($facility->name);
+    $response->assertSee($officer->name);
 });

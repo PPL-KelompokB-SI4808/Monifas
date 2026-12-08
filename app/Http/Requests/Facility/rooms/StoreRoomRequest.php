@@ -19,9 +19,25 @@ class StoreRoomRequest extends FormRequest
             'code' => ['required', 'string', 'max:30', 'unique:rooms,code'],
             'name' => ['required', 'string', 'max:150'],
             'floor' => ['required', 'integer', 'min:1'],
+            'function_type' => ['required', 'string', 'max:100'],
             'capacity' => ['nullable', 'integer', 'min:1'],
             'description' => ['nullable', 'string'],
             'is_active' => ['boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'building_id.required' => 'Gedung wajib dipilih.',
+            'building_id.exists' => 'Gedung yang dipilih tidak valid.',
+            'code.required' => 'Kode ruangan wajib diisi.',
+            'code.unique' => 'Kode ruangan sudah digunakan.',
+            'name.required' => 'Nama ruangan wajib diisi.',
+            'floor.required' => 'Nomor lantai wajib diisi.',
+            'floor.min' => 'Nomor lantai minimal 1.',
+            'function_type.required' => 'Jenis fungsi ruangan wajib diisi.',
+            'capacity.min' => 'Kapasitas minimal 1 orang.',
         ];
     }
 }
