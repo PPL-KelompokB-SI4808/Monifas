@@ -70,8 +70,8 @@ class RepairCostController extends Controller
     public function edit(RepairCost $repairCost): View
     {
         return view(
-            'pages.dashboard.repair.costs.edit',
-            compact('repairCost')
+        'pages.dashboard.repair.costs.partials.edit',
+        compact('repairCost')
         );
     }
 
