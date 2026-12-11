@@ -60,7 +60,8 @@ it('renders dashboard kpi cards, chart payload, filter options, and technician p
         ->assertSee('AC Central Lantai 2')
         ->assertSee('Rudi Hartono')
         ->assertSee('TEK-101')
-        ->assertSee('monitoringAndAnalyticDashboard(', false);
+        ->assertSee('monitoringAndAnalyticDashboard(JSON.parse(', false)
+        ->assertDontSee('@js($trends)', false);
 });
 
 it('filters dashboard view data by location and shows empty technician state when no tasks match', function (): void {

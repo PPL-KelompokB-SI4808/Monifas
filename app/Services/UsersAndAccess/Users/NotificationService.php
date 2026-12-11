@@ -85,19 +85,40 @@ class NotificationService
     }
 
     /**
-     * Get paginated notifications for a user, optionally filtered by read/unread.
+     * Get paginated notifications for a user, optionally filtered by read status and type.
      *
      * @return LengthAwarePaginator<int, Notification>
      */
-    public function getForUser(User|int $user, ?string $filter = null, int $perPage = 15): LengthAwarePaginator
-    {
+    public function getForUser(
+        User|int $user,
+        ?string $filter = null,
+        int $perPage = 15,
+        ?string $type = null
+    ): LengthAwarePaginator {
         $userId = $user instanceof User ? $user->id : $user;
+        $typeEnum = filled($type) ? NotificationType::tryFrom((string) $type) : null;
 
         return Notification::query()
             ->where('user_id', $userId)
             ->when($filter === 'unread', fn (Builder $query) => $query->where('is_read', false))
+            ->when($filter === 'read', fn (Builder $query) => $query->where('is_read', true))
+            ->when($typeEnum !== null, fn (Builder $query) => $query->where('type', $typeEnum->value))
             ->latest('id')
             ->paginate($perPage);
+    }
+
+    /**
+     * Get total notification count for a user, optionally filtered by type.
+     */
+    public function getTotalCount(User|int $user, ?string $type = null): int
+    {
+        $userId = $user instanceof User ? $user->id : $user;
+        $typeEnum = filled($type) ? NotificationType::tryFrom((string) $type) : null;
+
+        return Notification::query()
+            ->where('user_id', $userId)
+            ->when($typeEnum !== null, fn (Builder $query) => $query->where('type', $typeEnum->value))
+            ->count();
     }
 
     /**
@@ -117,15 +138,17 @@ class NotificationService
     }
 
     /**
-     * Get the count of unread notifications for a user.
+     * Get the count of unread notifications for a user, optionally filtered by type.
      */
-    public function getUnreadCount(User|int $user): int
+    public function getUnreadCount(User|int $user, ?string $type = null): int
     {
         $userId = $user instanceof User ? $user->id : $user;
+        $typeEnum = filled($type) ? NotificationType::tryFrom((string) $type) : null;
 
         return Notification::query()
             ->where('user_id', $userId)
             ->where('is_read', false)
+            ->when($typeEnum !== null, fn (Builder $query) => $query->where('type', $typeEnum->value))
             ->count();
     }
 }

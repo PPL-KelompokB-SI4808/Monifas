@@ -8,10 +8,11 @@
     ],
 ])
 
-<x-ui.card
-    class="flex flex-col justify-between p-5"
-    x-data="monitoringAndAnalyticDashboard(@js($trends))"
->
+<x-ui.card>
+    <div
+        class="flex flex-col justify-between p-5"
+        x-data="monitoringAndAnalyticDashboard(@js($trends))"
+    >
     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
             <h3 class="text-sm font-bold text-foreground sm:text-base">
@@ -34,7 +35,8 @@
         </div>
     </div>
 
-    <div class="relative mt-5 h-72 w-full">
-        <canvas x-ref="canvas" aria-label="Grafik tren volume laporan periodik"></canvas>
+        <div class="relative mt-5 h-72 w-full">
+            <canvas x-ref="canvas" aria-label="Grafik tren volume laporan periodik"></canvas>
+        </div>
     </div>
 </x-ui.card>

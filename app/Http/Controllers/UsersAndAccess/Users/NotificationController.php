@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\UsersAndAccess\Users;
 
+use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use App\Services\UsersAndAccess\Users\NotificationService;
@@ -28,13 +29,24 @@ class NotificationController extends Controller
             abort(401);
         }
 
-        $filter = $request->query('filter', 'all');
-        $notifications = $this->notificationService->getForUser($user, $filter, 15);
-        $unreadCount = $this->notificationService->getUnreadCount($user);
+        $filter = (string) $request->query('filter', 'all');
+        if (! in_array($filter, ['all', 'unread', 'read'], true)) {
+            $filter = 'all';
+        }
+
+        $type = $request->query('type');
+        $typeFilter = is_string($type) && NotificationType::tryFrom($type) !== null ? $type : null;
+
+        $notifications = $this->notificationService
+            ->getForUser($user, $filter, 15, $typeFilter)
+            ->withQueryString();
+        $totalCount = $this->notificationService->getTotalCount($user, $typeFilter);
+        $unreadCount = $this->notificationService->getUnreadCount($user, $typeFilter);
 
         if ($request->wantsJson()) {
             return response()->json([
                 'notifications' => $notifications->items(),
+                'totalCount' => $totalCount,
                 'unreadCount' => $unreadCount,
                 'hasMore' => $notifications->hasMorePages(),
             ]);
@@ -42,8 +54,11 @@ class NotificationController extends Controller
 
         return view('pages.dashboard.users-and-access.users.notifications', [
             'notifications' => $notifications,
+            'totalCount' => $totalCount,
             'unreadCount' => $unreadCount,
             'currentFilter' => $filter,
+            'currentType' => $typeFilter ?? '',
+            'notificationTypes' => NotificationType::cases(),
         ]);
     }
 
@@ -57,8 +72,12 @@ class NotificationController extends Controller
         $this->notificationService->markAsRead($notification);
 
         if ($request->wantsJson()) {
+            $user = $request->user();
+
             return response()->json([
                 'success' => true,
+                'unreadCount' => $user !== null ? $this->notificationService->getUnreadCount($user) : 0,
+                'totalCount' => $user !== null ? $this->notificationService->getTotalCount($user) : 0,
                 'message' => 'Notifikasi telah ditandai sebagai dibaca.',
             ]);
         }
@@ -71,6 +90,8 @@ class NotificationController extends Controller
      */
     public function markAllAsRead(Request $request): JsonResponse|RedirectResponse
     {
+        $this->authorize('viewAny', Notification::class);
+
         $user = $request->user();
         if ($user === null) {
             abort(401);
@@ -82,6 +103,8 @@ class NotificationController extends Controller
             return response()->json([
                 'success' => true,
                 'count' => $count,
+                'unreadCount' => 0,
+                'totalCount' => $this->notificationService->getTotalCount($user),
                 'message' => 'Semua notifikasi telah ditandai sebagai dibaca.',
             ]);
         }
@@ -99,8 +122,12 @@ class NotificationController extends Controller
         $this->notificationService->delete($notification);
 
         if ($request->wantsJson()) {
+            $user = $request->user();
+
             return response()->json([
                 'success' => true,
+                'unreadCount' => $user !== null ? $this->notificationService->getUnreadCount($user) : 0,
+                'totalCount' => $user !== null ? $this->notificationService->getTotalCount($user) : 0,
                 'message' => 'Notifikasi berhasil dihapus.',
             ]);
         }
@@ -113,6 +140,8 @@ class NotificationController extends Controller
      */
     public function clearAll(Request $request): JsonResponse|RedirectResponse
     {
+        $this->authorize('viewAny', Notification::class);
+
         $user = $request->user();
         if ($user === null) {
             abort(401);
@@ -124,6 +153,8 @@ class NotificationController extends Controller
             return response()->json([
                 'success' => true,
                 'count' => $count,
+                'unreadCount' => 0,
+                'totalCount' => 0,
                 'message' => 'Semua notifikasi berhasil dibersihkan.',
             ]);
         }
