@@ -71,6 +71,13 @@ $allModules = [
                 'is_active' => request()->is('dashboard/location-and-category/locations*'),
             ],
             [
+                'title' => 'Area Zones',
+                'slug' => 'area-zones',
+                'permission' => \App\Enums\Permission::LocationLocationsView->value,
+                'url' => route('location-and-category.area-zones.index'),
+                'is_active' => request()->is('dashboard/location-and-category/area-zones*'),
+            ],
+            [
                 'title' => 'Facility Categories',
                 'slug' => 'facility-categories',
                 'permission' => \App\Enums\Permission::LocationFacilityCategoriesView->value,

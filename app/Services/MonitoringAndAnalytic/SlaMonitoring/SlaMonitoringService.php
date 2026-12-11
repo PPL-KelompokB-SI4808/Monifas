@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
 
 class SlaMonitoringService
@@ -562,6 +563,9 @@ class SlaMonitoringService
             : 'tugas pemeliharaan preventif';
         $message = "Tenggat penyelesaian {$subject} telah terlewati.";
         $recipientIds = array_unique([$officer->user_id, $assignment->assigned_by]);
+        $actionUrl = Route::has('monitoring-and-analytic.sla-monitoring.index')
+            ? route('monitoring-and-analytic.sla-monitoring.index')
+            : null;
 
         foreach ($recipientIds as $recipientId) {
             $this->notificationService->send(
@@ -569,6 +573,7 @@ class SlaMonitoringService
                 type: NotificationType::SlaWarning,
                 title: 'Peringatan SLA',
                 message: $message,
+                actionUrl: $actionUrl,
             );
         }
     }

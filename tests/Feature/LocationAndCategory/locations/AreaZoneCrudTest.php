@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Models\AreaZone;
 use App\Models\Building;
 use App\Models\Location;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -273,4 +274,22 @@ test('admin dapat mengubah status keaktifan zona melalui toggleStatus', function
         ->assertRedirect(route('location-and-category.area-zones.index'));
 
     expect($zone->fresh()->is_active)->toBeFalse();
+});
+
+test('tautan sidebar Area Zones tampil untuk admin dan tidak tampil untuk pengguna fasilitas', function () {
+    $this->withoutVite()
+        ->actingAs($this->admin)
+        ->get(route('location-and-category.area-zones.index'))
+        ->assertOk()
+        ->assertSee('Area Zones')
+        ->assertSee(route('location-and-category.area-zones.index'), false);
+
+    $userRole = Role::factory()->create(['slug' => UserRole::FacilityUser->value, 'name' => UserRole::FacilityUser->label()]);
+    $facilityUser = User::factory()->create(['role_id' => $userRole->id, 'is_active' => true]);
+
+    $this->withoutVite()
+        ->actingAs($facilityUser)
+        ->get(route('reporting.reports.index'))
+        ->assertOk()
+        ->assertDontSee(route('location-and-category.area-zones.index'), false);
 });

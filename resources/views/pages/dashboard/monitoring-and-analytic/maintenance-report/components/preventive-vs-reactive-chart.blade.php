@@ -11,10 +11,11 @@
     $reactive = $preventiveVsReactive['reactive'] ?? ['count' => 0, 'percentage' => 0.0, 'total_cost' => 0.0];
 @endphp
 
-<x-ui.card
-    class="flex flex-col justify-between p-5"
-    x-data="monitoringAndAnalyticMaintenanceReport(@js($preventiveVsReactive))"
->
+<x-ui.card>
+    <div
+        class="flex flex-col justify-between p-5"
+        x-data="monitoringAndAnalyticMaintenanceReport(@js($preventiveVsReactive))"
+    >
     <div class="border-b border-border pb-3">
         <h3 class="text-sm font-bold text-foreground sm:text-base">
             Preventive vs Reaktif / Darurat
@@ -56,5 +57,6 @@
                 Biaya: Rp {{ number_format((float) $reactive['total_cost'], 0, ',', '.') }}
             </p>
         </div>
+    </div>
     </div>
 </x-ui.card>

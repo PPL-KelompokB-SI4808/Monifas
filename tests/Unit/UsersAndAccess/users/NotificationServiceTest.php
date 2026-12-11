@@ -126,4 +126,32 @@ test('notification service provides unread count and filtered pagination', funct
 
     $unreadList = $service->getForUser($user, 'unread');
     expect($unreadList->total())->toBe(3);
+
+    $readList = $service->getForUser($user, 'read');
+    expect($readList->total())->toBe(2);
+
+    expect($service->getTotalCount($user))->toBe(5);
+});
+
+test('notification service filters notifications by type', function () {
+    $user = User::factory()->create();
+    $service = new NotificationService;
+
+    Notification::factory()->unread()->create([
+        'user_id' => $user->id,
+        'type' => NotificationType::SlaWarning,
+    ]);
+    Notification::factory()->read()->create([
+        'user_id' => $user->id,
+        'type' => NotificationType::SlaWarning,
+    ]);
+    Notification::factory()->unread()->create([
+        'user_id' => $user->id,
+        'type' => NotificationType::NewAssignment,
+    ]);
+
+    expect($service->getForUser($user, 'all', 15, NotificationType::SlaWarning->value)->total())->toBe(2)
+        ->and($service->getForUser($user, 'unread', 15, NotificationType::SlaWarning->value)->total())->toBe(1)
+        ->and($service->getTotalCount($user, NotificationType::SlaWarning->value))->toBe(2)
+        ->and($service->getUnreadCount($user, NotificationType::SlaWarning->value))->toBe(1);
 });

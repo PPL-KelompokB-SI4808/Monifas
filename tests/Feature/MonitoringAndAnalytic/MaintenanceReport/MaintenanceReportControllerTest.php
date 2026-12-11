@@ -41,7 +41,9 @@ it('renders maintenance report index for authorized roles', function (UserRole $
             'costAnalysis',
             'preventiveVsReactive',
             'filterOptions',
-        ]);
+        ])
+        ->assertSee('monitoringAndAnalyticMaintenanceReport(JSON.parse(', false)
+        ->assertDontSee('@js($preventiveVsReactive)', false);
 })->with([
     'admin' => [UserRole::Admin],
     'management' => [UserRole::Management],
