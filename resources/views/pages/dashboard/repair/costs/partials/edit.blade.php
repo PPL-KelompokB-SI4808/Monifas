@@ -9,7 +9,7 @@
             </p>
         </div>
 
-        <x-repair-costs.cost-breakdown-form
+        <x-repair-costs::cost-breakdown-form
             :repair="$repairCost->repair"
             :repair-cost="$repairCost"
         />
