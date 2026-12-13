@@ -36,7 +36,7 @@
     </div>
 
         <div class="relative mt-5 h-72 w-full">
-            <canvas x-ref="canvas" aria-label="Grafik tren volume laporan periodik"></canvas>
+            <canvas x-ref="canvas" dusk="operational-trend-canvas" aria-label="Grafik tren volume laporan periodik"></canvas>
         </div>
     </div>
 </x-ui.card>

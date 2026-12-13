@@ -163,11 +163,11 @@
         </div>
 
         <div class="flex items-end gap-2">
-            <x-ui.button type="submit" size="sm" class="flex-1">
+            <x-ui.button type="submit" size="sm" dusk="dashboard-filter-submit" class="flex-1">
                 <x-lucide-search class="h-3.5 w-3.5" />
                 Terapkan Filter
             </x-ui.button>
-            <x-ui.button variant="outline" size="sm" href="{{ route('monitoring-and-analytic.dashboard.index') }}">
+            <x-ui.button variant="outline" size="sm" dusk="dashboard-filter-reset" href="{{ route('monitoring-and-analytic.dashboard.index') }}">
                 Reset
             </x-ui.button>
         </div>
