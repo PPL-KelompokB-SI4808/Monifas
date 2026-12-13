@@ -2,7 +2,7 @@
     'address',
 ])
 
-<div class="relative flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-2xs hover:shadow-xs transition-shadow">
+<div dusk="address-card-{{ $address->id }}" class="relative flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-2xs hover:shadow-xs transition-shadow">
     <div class="space-y-3">
         <!-- Card Header: Label & Badges -->
         <div class="flex items-start justify-between gap-2">
@@ -13,7 +13,7 @@
                         {{ $address->label }}
                     </span>
                     @if ($address->is_primary)
-                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        <span dusk="address-primary-badge-{{ $address->id }}" class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                             <x-lucide-check-circle-2 class="h-3 w-3" />
                             Utama
                         </span>
@@ -33,6 +33,7 @@
             <div class="flex items-center gap-1 shrink-0">
                 <a
                     href="{{ route('users-and-access.user-addresses.edit', $address) }}"
+                    dusk="edit-address-{{ $address->id }}"
                     class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                     title="Edit Alamat"
                 >
@@ -48,6 +49,7 @@
                     @method('DELETE')
                     <button
                         type="submit"
+                        dusk="delete-address-{{ $address->id }}"
                         class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 dark:border-red-900/30 bg-background text-red-500 hover:bg-red-500/10 hover:text-red-600 transition-colors"
                         title="Hapus Alamat"
                     >

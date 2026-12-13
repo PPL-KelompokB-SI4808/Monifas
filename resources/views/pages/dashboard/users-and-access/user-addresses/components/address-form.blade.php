@@ -181,6 +181,7 @@
         </a>
         <button
             type="submit"
+            dusk="address-form-submit"
             class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-2xs"
         >
             <x-lucide-save class="h-4 w-4" />
