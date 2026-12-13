@@ -42,7 +42,7 @@
                 </label>
             </div>
 
-            <x-primary-button class="mt-1 w-full">
+            <x-primary-button dusk="login-submit" class="mt-1 w-full">
                 Masuk
             </x-primary-button>
         </form>

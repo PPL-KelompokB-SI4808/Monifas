@@ -318,6 +318,7 @@ $modules = collect($allModules)
                     {{-- Module trigger --}}
                     <button
                         type="button"
+                        dusk="sidebar-module-{{ $module['slug'] }}"
                         @click="open = !open"
                         class="group flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
                             {{ $isModuleActive
@@ -347,6 +348,7 @@ $modules = collect($allModules)
                             @if ($sub['visible'] ?? true)
                                 <a
                                     href="{{ $sub['url'] }}"
+                                    dusk="sidebar-link-{{ $module['slug'] }}-{{ $sub['slug'] }}"
                                     class="flex items-center rounded-md px-2 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
                                         {{ $sub['is_active']
                                             ? 'bg-primary/10 text-primary font-semibold'

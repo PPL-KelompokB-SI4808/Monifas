@@ -15,6 +15,7 @@
                     <input
                         type="text"
                         name="search"
+                        dusk="users-search-input"
                         value="{{ $filters['search'] ?? '' }}"
                         placeholder="Cari nama atau email pengguna..."
                         class="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -53,6 +54,7 @@
             <div class="flex items-center gap-2">
                 <button
                     type="submit"
+                    dusk="users-filter-submit"
                     class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors cursor-pointer"
                 >
                     <x-lucide-filter class="h-3.5 w-3.5" />
@@ -71,6 +73,7 @@
 
                 <a
                     href="{{ route('users-and-access.users.create') }}"
+                    dusk="users-create-link"
                     class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
                 >
                     <x-lucide-user-plus class="h-3.5 w-3.5" />
@@ -95,7 +98,7 @@
                 </thead>
                 <tbody class="divide-y divide-border">
                     @forelse ($users as $user)
-                        <tr class="hover:bg-muted/30 transition-colors">
+                        <tr dusk="user-row-{{ $user->id }}" class="hover:bg-muted/30 transition-colors">
                             <td class="whitespace-nowrap py-3.5 pl-4 pr-3 sm:pl-6">
                                 <div class="flex items-center gap-3">
                                     <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-bold text-xs border border-primary/20">
@@ -131,6 +134,7 @@
                                     <!-- Edit Link -->
                                     <a
                                         href="{{ route('users-and-access.users.edit', $user) }}"
+                                        dusk="edit-user-{{ $user->id }}"
                                         class="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                                         title="Ubah Data"
                                     >
@@ -143,6 +147,7 @@
                                         @method('PATCH')
                                         <button
                                             type="submit"
+                                            dusk="toggle-active-user-{{ $user->id }}"
                                             class="rounded-md p-1.5 {{ $user->is_active ? 'text-amber-500 hover:bg-amber-500/10' : 'text-emerald-600 hover:bg-emerald-500/10' }} transition-colors cursor-pointer"
                                             title="{{ $user->is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}"
                                         >
@@ -157,6 +162,7 @@
                                     <!-- Reset Password Trigger -->
                                     <button
                                         type="button"
+                                        dusk="reset-password-trigger-{{ $user->id }}"
                                         @click="resetModalOpen = true"
                                         class="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-pointer"
                                         title="Reset Kata Sandi"
@@ -175,6 +181,7 @@
                                         @method('DELETE')
                                         <button
                                             type="submit"
+                                            dusk="delete-user-{{ $user->id }}"
                                             class="rounded-md p-1.5 text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                                             title="Hapus Pengguna"
                                         >
@@ -186,6 +193,7 @@
                                     <div
                                         x-show="resetModalOpen"
                                         x-cloak
+                                        dusk="reset-password-modal-{{ $user->id }}"
                                         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
                                         @click.self="resetModalOpen = false"
                                     >
@@ -203,6 +211,7 @@
                                                     <input
                                                         type="password"
                                                         name="password"
+                                                        dusk="reset-password-input-{{ $user->id }}"
                                                         required
                                                         placeholder="Minimal 8 karakter"
                                                         class="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -213,6 +222,7 @@
                                                     <input
                                                         type="password"
                                                         name="password_confirmation"
+                                                        dusk="reset-password-confirmation-{{ $user->id }}"
                                                         required
                                                         placeholder="Ulangi kata sandi"
                                                         class="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -228,6 +238,7 @@
                                                     </button>
                                                     <button
                                                         type="submit"
+                                                        dusk="reset-password-submit-{{ $user->id }}"
                                                         class="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 cursor-pointer"
                                                     >
                                                         Simpan Password
