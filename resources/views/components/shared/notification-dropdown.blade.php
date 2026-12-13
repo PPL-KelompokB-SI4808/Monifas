@@ -101,6 +101,7 @@
     <!-- Bell Button -->
     <button
         type="button"
+        dusk="notification-bell-button"
         x-ref="bellButton"
         @click="notifOpen = !notifOpen"
         class="relative inline-flex min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -114,6 +115,7 @@
             x-cloak
             x-text="unreadCount > 9 ? '9+' : unreadCount"
             data-testid="notification-bell-badge"
+            dusk="notification-bell-badge"
             class="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-hover px-1 text-[10px] font-bold text-primary-foreground"
         >
             {{ $unreadCount > 9 ? '9+' : $unreadCount }}
@@ -124,6 +126,7 @@
     <div
         x-show="notifOpen"
         x-cloak
+        dusk="notification-dropdown-panel"
         @click.away="notifOpen = false"
         role="region"
         aria-label="Daftar Notifikasi Sistem"
@@ -151,6 +154,7 @@
 
             <button
                 type="button"
+                dusk="notification-dropdown-mark-all"
                 x-show="unreadCount > 0"
                 x-cloak
                 :disabled="isLoading"
@@ -221,6 +225,7 @@
                                     @if ($notification->action_url)
                                         <a
                                             href="{{ $notification->action_url }}"
+                                            dusk="notification-dropdown-detail-{{ $notification->id }}"
                                             @click.prevent="markOne({{ $notification->id }}, @js($notification->action_url), {{ $notification->is_read ? 'true' : 'false' }})"
                                             class="inline-flex min-h-11 sm:min-h-7 items-center rounded-md px-2 font-medium text-primary-hover hover:bg-secondary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
@@ -229,6 +234,7 @@
                                     @endif
                                     <button
                                         type="button"
+                                        dusk="notification-dropdown-mark-{{ $notification->id }}"
                                         x-show="!isRead({{ $notification->id }}, {{ $notification->is_read ? 'true' : 'false' }})"
                                         :disabled="isLoading"
                                         @click="markOne({{ $notification->id }}, null, {{ $notification->is_read ? 'true' : 'false' }})"
@@ -254,6 +260,7 @@
         <div class="border-t border-border p-2 bg-muted/20 text-center">
             <a
                 href="{{ route('users-and-access.notifications.index') }}"
+                dusk="notification-view-all-link"
                 class="inline-flex min-h-11 sm:min-h-9 items-center justify-center gap-1.5 rounded-md text-xs font-medium text-primary-hover hover:bg-secondary hover:underline px-3 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
                 <span>Lihat Semua Notifikasi</span>
