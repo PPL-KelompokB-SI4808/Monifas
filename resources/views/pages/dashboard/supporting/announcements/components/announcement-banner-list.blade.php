@@ -3,7 +3,7 @@
     'showHeader' => true,
 ])
 
-<div {{ $attributes->merge(['class' => 'space-y-3']) }}>
+<div dusk="announcement-banner-list" {{ $attributes->merge(['class' => 'space-y-3']) }}>
     @if ($showHeader && count($announcements) > 0)
         <div class="flex items-center justify-between pb-1">
             <div class="flex items-center gap-2">
@@ -35,7 +35,7 @@
             };
         @endphp
 
-        <div class="rounded-xl border p-4 shadow-2xs transition-all hover:shadow-xs {{ $bannerStyles }}">
+        <div dusk="announcement-banner-{{ $announcement->id }}" class="rounded-xl border p-4 shadow-2xs transition-all hover:shadow-xs {{ $bannerStyles }}">
             <div class="flex items-start gap-3">
                 <div class="mt-0.5 rounded-lg p-2 bg-background/80 shadow-2xs shrink-0">
                     @if ($isEmergency)
