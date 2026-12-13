@@ -3,7 +3,9 @@
 namespace Database\Factories;
 
 use App\Enums\AnnouncementStatus;
+use App\Enums\UserRole;
 use App\Models\Announcement;
+use App\Models\Building;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -69,7 +71,7 @@ class AnnouncementFactory extends Factory
     }
 
     /**
-     * Indicate that the announcement has expired.
+     * Indicate that the announcement has expired and is archived.
      */
     public function expired(): static
     {
@@ -77,6 +79,18 @@ class AnnouncementFactory extends Factory
             'publish_at' => now()->subDays(10),
             'expires_at' => now()->subDay(),
             'status' => AnnouncementStatus::Archived,
+        ]);
+    }
+
+    /**
+     * Indicate that the announcement is still marked published but its window has expired.
+     */
+    public function expiredPublished(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'publish_at' => now()->subDays(10),
+            'expires_at' => now()->subMinute(),
+            'status' => AnnouncementStatus::Published,
         ]);
     }
 
@@ -101,22 +115,32 @@ class AnnouncementFactory extends Factory
     }
 
     /**
-     * Target a specific user role.
+     * Set the author of the announcement.
      */
-    public function forRole(string $role): static
+    public function createdBy(User|int $user): static
     {
         return $this->state(fn (array $attributes) => [
-            'target_role' => $role,
+            'created_by' => $user instanceof User ? $user->id : $user,
+        ]);
+    }
+
+    /**
+     * Target a specific user role.
+     */
+    public function forRole(UserRole|string $role): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'target_role' => $role instanceof UserRole ? $role->value : $role,
         ]);
     }
 
     /**
      * Target a specific building.
      */
-    public function forBuilding(int $buildingId): static
+    public function forBuilding(Building|int $building): static
     {
         return $this->state(fn (array $attributes) => [
-            'target_building_id' => $buildingId,
+            'target_building_id' => $building instanceof Building ? $building->id : $building,
         ]);
     }
 }

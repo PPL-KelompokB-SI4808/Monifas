@@ -37,6 +37,7 @@
                 @can('update', $announcement)
                     <a
                         href="{{ route('supporting.announcements.edit', $announcement) }}"
+                        dusk="announcement-show-edit"
                         class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
                     >
                         <x-lucide-pencil class="h-3.5 w-3.5" />
@@ -51,6 +52,7 @@
                             @method('PATCH')
                             <button
                                 type="submit"
+                                dusk="announcement-show-archive"
                                 onclick="return confirm('Apakah Anda yakin ingin mengarsipkan pengumuman ini?')"
                                 class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition-colors"
                             >
@@ -67,6 +69,7 @@
                         @method('DELETE')
                         <button
                             type="submit"
+                            dusk="announcement-show-delete"
                             onclick="return confirm('Apakah Anda yakin ingin menghapus pengumuman ini?')"
                             class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
                         >
@@ -87,7 +90,7 @@
                         {{ $announcement->category }}
                     </span>
 
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border {{ $statusClasses }}">
+                    <span dusk="announcement-show-status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border {{ $statusClasses }}">
                         <span class="h-1.5 w-1.5 rounded-full bg-current opacity-70"></span>
                         {{ $announcement->status instanceof AnnouncementStatus ? $announcement->status->label() : ucfirst($statusValue) }}
                     </span>
@@ -101,13 +104,13 @@
 
             <!-- Title -->
             <div>
-                <h2 class="text-lg font-bold text-foreground tracking-tight">
+                <h2 dusk="announcement-show-title" class="text-lg font-bold text-foreground tracking-tight">
                     {{ $announcement->title }}
                 </h2>
             </div>
 
             <!-- Content -->
-            <div class="rounded-lg border border-border/60 bg-muted/20 p-4 text-xs text-foreground/90 leading-relaxed whitespace-pre-line">
+            <div dusk="announcement-show-content" class="rounded-lg border border-border/60 bg-muted/20 p-4 text-xs text-foreground/90 leading-relaxed whitespace-pre-line">
                 {{ $announcement->content }}
             </div>
 

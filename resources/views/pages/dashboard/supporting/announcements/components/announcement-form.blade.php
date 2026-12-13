@@ -14,7 +14,7 @@
     $currentStatus = old('status', $announcement?->status instanceof AnnouncementStatus ? $announcement->status->value : ($announcement?->status ?? 'draft'));
 @endphp
 
-<form method="POST" action="{{ $action }}" class="space-y-6">
+<form method="POST" action="{{ $action }}" dusk="announcement-form" class="space-y-6">
     @csrf
     @if (in_array(strtoupper($method), ['PUT', 'PATCH', 'DELETE']))
         @method($method)
@@ -35,6 +35,7 @@
                 type="text"
                 name="title"
                 id="title"
+                dusk="announcement-title"
                 value="{{ old('title', $announcement?->title) }}"
                 required
                 maxlength="200"
@@ -55,6 +56,7 @@
                 <select
                     name="category"
                     id="category"
+                    dusk="announcement-category"
                     required
                     class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                 >
@@ -77,6 +79,7 @@
                 <select
                     name="status"
                     id="status"
+                    dusk="announcement-status"
                     class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                 >
                     @foreach (AnnouncementStatus::cases() as $statusOption)
@@ -100,6 +103,7 @@
             <textarea
                 name="content"
                 id="content"
+                dusk="announcement-content"
                 rows="5"
                 required
                 placeholder="Tuliskan detail informasi atau instruksi lengkap untuk pengguna..."
@@ -119,6 +123,7 @@
                 <select
                     name="target_role"
                     id="target_role"
+                    dusk="announcement-target-role"
                     class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                 >
                     <option value="">Semua Pengguna (Global)</option>
@@ -142,6 +147,7 @@
                 <select
                     name="target_building_id"
                     id="target_building_id"
+                    dusk="announcement-target-building"
                     class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                 >
                     <option value="">Semua Gedung</option>
@@ -172,6 +178,7 @@
                     type="datetime-local"
                     name="publish_at"
                     id="publish_at"
+                    dusk="announcement-publish-at"
                     value="{{ $publishAtValue }}"
                     required
                     class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -191,13 +198,14 @@
                     type="datetime-local"
                     name="expires_at"
                     id="expires_at"
+                    dusk="announcement-expires-at"
                     value="{{ $expiresAtValue }}"
                     required
                     class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                 />
                 <p class="mt-1 text-[11px] text-muted-foreground">Harus berada sesudah waktu tayang.</p>
                 @error('expires_at')
-                    <p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
+                    <p dusk="announcement-error-expires_at" class="mt-1.5 text-xs text-red-500">{{ $message }}</p>
                 @enderror
             </div>
         </div>
@@ -207,12 +215,14 @@
     <div class="flex items-center justify-end gap-3">
         <a
             href="{{ route('supporting.announcements.index') }}"
+            dusk="announcement-cancel"
             class="inline-flex items-center justify-center rounded-lg border border-border bg-background px-4 py-2 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
         >
             Batal
         </a>
         <button
             type="submit"
+            dusk="announcement-submit"
             class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
         >
             <x-lucide-check class="h-3.5 w-3.5" />
