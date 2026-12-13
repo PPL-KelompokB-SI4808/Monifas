@@ -85,11 +85,11 @@
                 </div>
 
                 <div class="flex items-end gap-2">
-                    <x-ui.button type="submit" size="sm" class="flex-1">
+                    <x-ui.button type="submit" size="sm" dusk="mr-filter-submit" class="flex-1">
                         <x-lucide-filter class="h-3.5 w-3.5" />
                         Filter
                     </x-ui.button>
-                    <x-ui.button variant="outline" size="sm" href="{{ route('monitoring-and-analytic.maintenance-report.index') }}">
+                    <x-ui.button variant="outline" size="sm" dusk="mr-filter-reset" href="{{ route('monitoring-and-analytic.maintenance-report.index') }}">
                         Reset
                     </x-ui.button>
                 </div>
@@ -100,19 +100,19 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <x-ui.card :hover="true" class="p-5">
                 <span class="text-xs font-medium text-muted-foreground">Total Perbaikan</span>
-                <p class="mt-2 text-2xl font-bold text-foreground">{{ number_format((int) ($summary['total_repairs'] ?? 0)) }}</p>
+                <p dusk="mr-summary-total-repairs" class="mt-2 text-2xl font-bold text-foreground">{{ number_format((int) ($summary['total_repairs'] ?? 0)) }}</p>
             </x-ui.card>
             <x-ui.card :hover="true" class="p-5">
                 <span class="text-xs font-medium text-muted-foreground">Perbaikan Selesai</span>
-                <p class="mt-2 text-2xl font-bold text-success">{{ number_format((int) ($summary['completed_repairs'] ?? 0)) }}</p>
+                <p dusk="mr-summary-completed-repairs" class="mt-2 text-2xl font-bold text-success">{{ number_format((int) ($summary['completed_repairs'] ?? 0)) }}</p>
             </x-ui.card>
             <x-ui.card :hover="true" class="p-5">
                 <span class="text-xs font-medium text-muted-foreground">Total Biaya Material</span>
-                <p class="mt-2 text-2xl font-bold text-foreground">Rp {{ number_format((float) ($summary['total_cost'] ?? 0), 0, ',', '.') }}</p>
+                <p dusk="mr-summary-total-cost" class="mt-2 text-2xl font-bold text-foreground">Rp {{ number_format((float) ($summary['total_cost'] ?? 0), 0, ',', '.') }}</p>
             </x-ui.card>
             <x-ui.card :hover="true" class="p-5">
                 <span class="text-xs font-medium text-muted-foreground">Rata-rata Durasi</span>
-                <p class="mt-2 text-2xl font-bold text-foreground">{{ number_format((float) ($summary['avg_duration_hours'] ?? 0), 1) }} jam</p>
+                <p dusk="mr-summary-avg-duration" class="mt-2 text-2xl font-bold text-foreground">{{ number_format((float) ($summary['avg_duration_hours'] ?? 0), 1) }} jam</p>
             </x-ui.card>
         </div>
 
@@ -147,14 +147,14 @@
             </div>
 
             @if ($history->isEmpty())
-                <div class="flex flex-col items-center justify-center py-10 text-center">
+                <div dusk="mr-history-empty" class="flex flex-col items-center justify-center py-10 text-center">
                     <x-lucide-clipboard-list class="h-8 w-8 text-muted-foreground" />
                     <p class="mt-2 text-sm font-medium text-foreground">Belum ada riwayat pemeliharaan</p>
                     <p class="mt-1 text-xs text-muted-foreground">Tidak ada catatan perbaikan yang sesuai dengan filter saat ini.</p>
                 </div>
             @else
                 <div class="mt-4 overflow-x-auto">
-                    <table class="w-full text-left text-xs">
+                    <table dusk="mr-history-table" class="w-full text-left text-xs">
                         <thead>
                             <tr class="border-b border-border text-muted-foreground">
                                 <th class="py-2.5 pr-3 font-semibold">ID</th>

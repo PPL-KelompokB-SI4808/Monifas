@@ -56,7 +56,7 @@
             @if (empty($byFacility))
                 <p class="text-xs text-muted-foreground">Belum ada riwayat perbaikan aset.</p>
             @else
-                <div class="space-y-2">
+                <div dusk="mr-frequency-by-facility" class="space-y-2">
                     @foreach (array_slice($byFacility, 0, 5) as $item)
                         <div class="flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-xs">
                             <div class="min-w-0">

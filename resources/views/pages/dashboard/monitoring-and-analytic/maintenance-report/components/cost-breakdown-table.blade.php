@@ -69,7 +69,7 @@
                 </div>
             @else
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
+                    <table dusk="mr-top-materials-table" class="w-full text-left text-xs">
                         <thead>
                             <tr class="border-b border-border text-muted-foreground">
                                 <th class="py-2 pr-3 font-semibold">Nama Material</th>
