@@ -18,6 +18,7 @@
                     <input
                         type="text"
                         name="search"
+                        dusk="announcement-filter-search"
                         value="{{ $filters['search'] ?? '' }}"
                         placeholder="Cari judul atau isi pengumuman..."
                         class="w-full rounded-lg border border-border bg-background pl-8.5 pr-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -28,6 +29,7 @@
                 <div>
                     <select
                         name="status"
+                        dusk="announcement-filter-status"
                         class="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                     >
                         <option value="">Semua Status</option>
@@ -43,6 +45,7 @@
                 <div>
                     <select
                         name="category"
+                        dusk="announcement-filter-category"
                         class="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                     >
                         <option value="">Semua Kategori</option>
@@ -55,6 +58,7 @@
                 <!-- Submit Filter Button -->
                 <button
                     type="submit"
+                    dusk="announcement-filter-submit"
                     class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-secondary-foreground hover:bg-secondary/80 transition-colors"
                 >
                     <x-lucide-filter class="h-3.5 w-3.5" />
@@ -64,6 +68,7 @@
                 @if (!empty($filters['search']) || !empty($filters['status']) || !empty($filters['category']))
                     <a
                         href="{{ route('supporting.announcements.index') }}"
+                        dusk="announcement-filter-reset"
                         class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                     >
                         <x-lucide-rotate-ccw class="h-3.5 w-3.5" />
@@ -76,6 +81,7 @@
             @can('create', \App\Models\Announcement::class)
                 <a
                     href="{{ route('supporting.announcements.create') }}"
+                    dusk="announcement-create-button"
                     class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
                 >
                     <x-lucide-plus class="h-3.5 w-3.5" />
@@ -101,10 +107,10 @@
                 </thead>
                 <tbody class="divide-y divide-border">
                     @forelse ($announcements as $announcement)
-                        <tr class="hover:bg-muted/10 transition-colors">
+                        <tr dusk="announcement-row-{{ $announcement->id }}" class="hover:bg-muted/10 transition-colors">
                             <!-- Title & Author -->
                             <td class="px-4 py-3.5">
-                                <a href="{{ route('supporting.announcements.show', $announcement) }}" class="font-medium text-foreground hover:text-primary transition-colors line-clamp-1">
+                                <a href="{{ route('supporting.announcements.show', $announcement) }}" dusk="announcement-title-link-{{ $announcement->id }}" class="font-medium text-foreground hover:text-primary transition-colors line-clamp-1">
                                     {{ $announcement->title }}
                                 </a>
                                 <div class="mt-0.5 text-[11px] text-muted-foreground flex items-center gap-1.5">
@@ -163,7 +169,7 @@
                                         default => 'bg-secondary text-secondary-foreground border-border',
                                     };
                                 @endphp
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border {{ $statusClasses }}">
+                                <span dusk="announcement-status-badge-{{ $announcement->id }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border {{ $statusClasses }}">
                                     <span class="h-1.5 w-1.5 rounded-full bg-current opacity-70"></span>
                                     {{ $announcement->status instanceof AnnouncementStatus ? $announcement->status->label() : ucfirst($statusValue) }}
                                 </span>
@@ -175,6 +181,7 @@
                                     <!-- View / Detail -->
                                     <a
                                         href="{{ route('supporting.announcements.show', $announcement) }}"
+                                        dusk="announcement-show-{{ $announcement->id }}"
                                         title="Lihat Detail"
                                         class="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                                     >
@@ -185,6 +192,7 @@
                                     @can('update', $announcement)
                                         <a
                                             href="{{ route('supporting.announcements.edit', $announcement) }}"
+                                            dusk="announcement-edit-{{ $announcement->id }}"
                                             title="Edit Pengumuman"
                                             class="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                                         >
@@ -200,6 +208,7 @@
                                                 @method('PATCH')
                                                 <button
                                                     type="submit"
+                                                    dusk="announcement-archive-{{ $announcement->id }}"
                                                     onclick="return confirm('Apakah Anda yakin ingin mengarsipkan pengumuman ini?')"
                                                     title="Arsipkan Pengumuman"
                                                     class="rounded-md p-1.5 text-muted-foreground hover:bg-amber-500/10 hover:text-amber-600 transition-colors"
@@ -217,6 +226,7 @@
                                             @method('DELETE')
                                             <button
                                                 type="submit"
+                                                dusk="announcement-delete-{{ $announcement->id }}"
                                                 onclick="return confirm('Apakah Anda yakin ingin menghapus pengumuman ini?')"
                                                 title="Hapus Pengumuman"
                                                 class="rounded-md p-1.5 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 transition-colors"
