@@ -131,6 +131,8 @@ class RolePermissionMatrix
             ],
 
             UserRole::FacilityUser => [
+                Permission::FacilityBuildingsView,
+
                 Permission::ReportingReportsView,
                 Permission::ReportingReportsCreate,
 
