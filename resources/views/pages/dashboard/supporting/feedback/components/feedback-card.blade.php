@@ -9,7 +9,7 @@
     $rating = (int) $feedback->rating;
 @endphp
 
-<x-ui.card class="p-5 flex flex-col justify-between transition-shadow hover:shadow-md">
+<x-ui.card dusk="feedback-card-{{ $feedback->id }}" class="p-5 flex flex-col justify-between transition-shadow hover:shadow-md">
     <div class="space-y-4">
         <!-- Card Header: Rating, Ticket & Status -->
         <div class="flex items-start justify-between gap-2 border-b border-border/60 pb-3">
@@ -91,6 +91,7 @@
     <div class="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs">
         <a
             href="{{ route('supporting.feedback.show', $feedback) }}"
+            dusk="feedback-card-show-{{ $feedback->id }}"
             class="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1"
         >
             Lihat Detail <x-lucide-chevron-right class="h-3 w-3" />
@@ -100,6 +101,7 @@
             @if($isOwner && ! $feedback->isLocked())
                 <a
                     href="{{ route('supporting.feedback.edit', $feedback) }}"
+                    dusk="feedback-card-edit-{{ $feedback->id }}"
                     class="rounded px-2 py-1 text-2xs font-medium border border-border text-foreground hover:bg-secondary transition-colors"
                 >
                     Edit
@@ -114,6 +116,7 @@
                     @method('DELETE')
                     <button
                         type="submit"
+                        dusk="feedback-card-delete-{{ $feedback->id }}"
                         class="rounded px-2 py-1 text-2xs font-medium border border-red-500/20 text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors"
                     >
                         Hapus
@@ -124,6 +127,7 @@
             @if($isStaff && ! $feedback->admin_response)
                 <button
                     type="button"
+                    dusk="feedback-card-respond-{{ $feedback->id }}"
                     @click="$dispatch('open-feedback-response-modal', { id: {{ $feedback->id }}, ticket: '{{ $feedback->report?->ticket_number }}' })"
                     class="rounded px-2.5 py-1 text-2xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors inline-flex items-center gap-1"
                 >
