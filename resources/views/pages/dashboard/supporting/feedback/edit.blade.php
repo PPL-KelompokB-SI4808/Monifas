@@ -29,7 +29,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('supporting.feedback.update', $feedback) }}" class="space-y-5">
+            <form method="POST" action="{{ route('supporting.feedback.update', $feedback) }}" dusk="feedback-edit-form" class="space-y-5">
                 @csrf
                 @method('PUT')
 
@@ -52,6 +52,7 @@
                     <textarea
                         name="comment"
                         id="comment"
+                        dusk="feedback-comment"
                         rows="4"
                         required
                         placeholder="Berikan pendapat objektif..."
@@ -69,6 +70,7 @@
                     </a>
                     <button
                         type="submit"
+                        dusk="feedback-submit"
                         class="inline-flex items-center gap-1.5 rounded-md px-5 py-2 text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                     >
                         <x-lucide-save class="h-3.5 w-3.5" />
