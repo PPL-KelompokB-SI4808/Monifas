@@ -6,6 +6,7 @@
 
 <div
     x-data="supportingFeedback({{ (int) $value }})"
+    dusk="feedback-star-input"
     class="flex flex-col gap-2"
 >
     <input type="hidden" name="{{ $name }}" :value="rating">
@@ -14,6 +15,7 @@
         <template x-for="i in 5" :key="i">
             <button
                 type="button"
+                :dusk="'feedback-star-' + i"
                 @if(! $readonly)
                     @click="setRating(i)"
                     @mouseenter="setHover(i)"
@@ -38,8 +40,8 @@
             </button>
         </template>
 
-        <span class="ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-border bg-muted/40 text-foreground" x-text="rating + ' / 5'"></span>
+        <span dusk="feedback-star-badge" class="ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-border bg-muted/40 text-foreground" x-text="rating + ' / 5'"></span>
     </div>
 
-    <p class="text-xs text-muted-foreground transition-opacity" x-text="ratingLabel"></p>
+    <p dusk="feedback-star-label" class="text-xs text-muted-foreground transition-opacity" x-text="ratingLabel"></p>
 </div>

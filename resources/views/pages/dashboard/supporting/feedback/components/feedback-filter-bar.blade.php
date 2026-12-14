@@ -13,6 +13,7 @@
                 type="text"
                 name="search"
                 id="search"
+                dusk="feedback-filter-search"
                 value="{{ $filters['search'] ?? '' }}"
                 placeholder="No Tiket, komentar, pelapor..."
                 class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
@@ -25,6 +26,7 @@
             <select
                 name="rating"
                 id="rating"
+                dusk="feedback-filter-rating"
                 class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
                 <option value="">Semua Rating (1-5)</option>
@@ -42,6 +44,7 @@
             <select
                 name="facility_category_id"
                 id="facility_category_id"
+                dusk="feedback-filter-category"
                 class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
                 <option value="">Semua Kategori</option>
@@ -59,6 +62,7 @@
             <select
                 name="officer_id"
                 id="officer_id"
+                dusk="feedback-filter-officer"
                 class="w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             >
                 <option value="">Semua Teknisi</option>
@@ -75,6 +79,7 @@
         @if(!empty(array_filter($filters)))
             <a
                 href="{{ route('supporting.feedback.index') }}"
+                dusk="feedback-filter-reset"
                 class="inline-flex items-center justify-center rounded-md px-3 py-1.5 text-xs font-medium border border-border bg-background text-foreground hover:bg-secondary transition-colors"
             >
                 Reset Filter
@@ -82,6 +87,7 @@
         @endif
         <button
             type="submit"
+            dusk="feedback-filter-submit"
             class="inline-flex items-center justify-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
         >
             <x-lucide-filter class="h-3.5 w-3.5" />

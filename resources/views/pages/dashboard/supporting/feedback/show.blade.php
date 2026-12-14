@@ -21,6 +21,7 @@
                 <div class="flex items-center gap-2">
                     <a
                         href="{{ route('supporting.feedback.edit', $feedback) }}"
+                        dusk="feedback-show-edit"
                         class="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium border border-border bg-background text-foreground hover:bg-secondary transition-colors"
                     >
                         <x-lucide-edit class="h-3 w-3" />
@@ -35,6 +36,7 @@
                         @method('DELETE')
                         <button
                             type="submit"
+                            dusk="feedback-show-delete"
                             class="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium border border-red-500/20 text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors"
                         >
                             <x-lucide-trash-2 class="h-3 w-3" />
@@ -47,14 +49,14 @@
 
         <!-- Flash messages -->
         @if (session('success'))
-            <div class="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <div dusk="feedback-flash-success" class="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                 <x-lucide-check-circle-2 class="h-4 w-4 shrink-0" />
                 <span>{{ session('success') }}</span>
             </div>
         @endif
 
         @if (session('error'))
-            <div class="flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-600 dark:text-red-400">
+            <div dusk="feedback-flash-error" class="flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-600 dark:text-red-400">
                 <x-lucide-alert-circle class="h-4 w-4 shrink-0" />
                 <span>{{ session('error') }}</span>
             </div>
@@ -81,12 +83,12 @@
 
                 <div>
                     @if($feedback->isLocked())
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span dusk="feedback-show-status" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                             <x-lucide-check-circle-2 class="h-3.5 w-3.5" />
                             Terkunci (Sudah Ditanggapi)
                         </span>
                     @else
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                        <span dusk="feedback-show-status" class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
                             <x-lucide-clock class="h-3.5 w-3.5" />
                             Menunggu Tanggapan Resmi
                         </span>
@@ -98,7 +100,7 @@
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 rounded-lg bg-muted/40 p-4 border border-border text-xs">
                 <div>
                     <span class="text-muted-foreground block mb-0.5">Nomor Tiket Laporan:</span>
-                    <a href="{{ route('reporting.reports.show', $feedback->report_id) }}" class="font-semibold text-primary hover:underline text-sm">
+                    <a href="{{ route('reporting.reports.show', $feedback->report_id) }}" dusk="feedback-show-ticket-link" class="font-semibold text-primary hover:underline text-sm">
                         #{{ $feedback->report?->ticket_number ?? $feedback->report_id }}
                     </a>
                 </div>
@@ -125,14 +127,14 @@
             <!-- Reporter's Comment -->
             <div>
                 <h4 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Ulasan / Masukan Pelapor</h4>
-                <div class="rounded-lg border border-border bg-background p-4 text-xs text-foreground leading-relaxed whitespace-pre-line">
+                <div dusk="feedback-show-comment" class="rounded-lg border border-border bg-background p-4 text-xs text-foreground leading-relaxed whitespace-pre-line">
                     {{ $feedback->comment }}
                 </div>
             </div>
 
             <!-- Admin Official Response -->
             @if($feedback->admin_response)
-                <div class="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-3">
+                <div dusk="feedback-show-admin-response" class="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-3">
                     <div class="flex items-center justify-between border-b border-primary/10 pb-2">
                         <div class="flex items-center gap-2 text-primary font-semibold text-xs">
                             <x-lucide-shield-check class="h-4 w-4" />
@@ -162,6 +164,7 @@
                         @csrf
                         <textarea
                             name="admin_response"
+                            dusk="feedback-respond-textarea"
                             rows="3"
                             required
                             placeholder="Tulis tanggapan atau evaluasi penanganan sarana fasilitas..."
@@ -170,6 +173,7 @@
                         <div class="flex justify-end">
                             <button
                                 type="submit"
+                                dusk="feedback-respond-submit"
                                 class="inline-flex items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                             >
                                 <x-lucide-send class="h-3.5 w-3.5" />

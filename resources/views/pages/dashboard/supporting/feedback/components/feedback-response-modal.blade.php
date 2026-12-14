@@ -22,6 +22,7 @@
     }"
     x-show="open"
     x-cloak
+    dusk="feedback-response-modal"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-xs"
 >
     <!-- Modal Dialog -->
@@ -53,6 +54,7 @@
                 <textarea
                     name="admin_response"
                     id="admin_response"
+                    dusk="feedback-modal-response-textarea"
                     rows="4"
                     x-model="adminResponse"
                     required
@@ -74,6 +76,7 @@
                 </button>
                 <button
                     type="submit"
+                    dusk="feedback-modal-response-submit"
                     class="inline-flex items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
                     <x-lucide-send class="h-3.5 w-3.5" />
