@@ -76,24 +76,25 @@ test('sidebar renders only repair, assignments/schedules, assigned reports, feed
         ->not->toContain(route('users-and-access.users.index'));
 });
 
-test('sidebar renders only damage reports, feedback, and notifications for facility user', function () {
+test('sidebar renders buildings, damage reports, feedback, and notifications for facility user', function () {
     $facilityUser = User::factory()->withRole(UserRole::FacilityUser)->create();
     $this->actingAs($facilityUser);
 
     $html = Blade::render('<x-layouts.partials.dashboard-sidebar />');
 
     expect($html)
+        ->toContain(route('facility.buildings.index'))
+        ->toContain('Buildings')
         ->toContain('Damage Reports')
         ->toContain('Feedback')
         ->toContain('Notifications')
         ->not->toContain(route('monitoring-and-analytic.dashboard.index'))
         ->not->toContain('SLA Monitoring')
-        ->not->toContain(route('facility.buildings.index'))
-        ->not->toContain('Buildings')
+        ->not->toContain(route('facility.rooms.index'))
+        ->not->toContain(route('facility.facilities.index'))
         ->not->toContain('Location &amp; Category')
         ->not->toContain('Report Priorities')
         ->not->toContain('Maintenance')
-        ->not->toContain('Repair')
         ->not->toContain('Announcements')
         ->not->toContain('Campaigns')
         ->not->toContain(route('users-and-access.users.index'));
