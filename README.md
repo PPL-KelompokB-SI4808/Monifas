@@ -148,3 +148,4 @@ Proyek ini dikerjakan per modul oleh beberapa anggota tim. Sebelum mulai, baca:
 ## Lisensi
 
 Proyek ini dibangun di atas [Laravel](https://laravel.com) yang berlisensi [MIT](https://opensource.org/licenses/MIT).
+Catatan: latihan alur PR modul Facility.
