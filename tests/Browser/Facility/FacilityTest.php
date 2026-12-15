@@ -43,20 +43,20 @@ class FacilityTest extends DuskTestCase
             // 1. Tambah Fasilitas dengan urutan pilih berjenjang: Lokasi -> Gedung -> Ruangan
             $browser->loginAs($admin)
                 ->visit(route('facility.facilities.create'))
-                ->waitFor('select[name="location_id"]')
-                ->select('location_id', (string) $location->id)
-                ->waitFor("select[name='building_id'] option[value='{$building->id}']")
-                ->select('building_id', (string) $building->id)
-                ->waitFor("select[name='room_id'] option[value='{$room->id}']")
-                ->select('room_id', (string) $room->id)
-                ->type('code', 'FAC-HVAC-0801')
-                ->type('name', 'AC Daikin Inverter 2 PK')
-                ->select('facility_category_id', (string) $category->id)
-                ->select('condition', 'good')
-                ->type('specifications', 'Daya 1500W, instalasi dinding utara')
-                ->press('Simpan Fasilitas')
+                ->waitFor('@facility-form')
+                ->select('@facility-location', (string) $location->id)
+                ->waitFor("select[dusk='facility-building'] option[value='{$building->id}']")
+                ->select('@facility-building', (string) $building->id)
+                ->waitFor("select[dusk='facility-room'] option[value='{$room->id}']")
+                ->select('@facility-room', (string) $room->id)
+                ->type('@facility-code', 'FAC-HVAC-0801')
+                ->type('@facility-name', 'AC Daikin Inverter 2 PK')
+                ->select('@facility-category', (string) $category->id)
+                ->select('@facility-condition', 'good')
+                ->type('@facility-specifications', 'Daya 1500W, instalasi dinding utara')
+                ->click('@facility-submit')
                 ->waitForLocation(route('facility.facilities.index'))
-                ->assertSee('Fasilitas berhasil ditambahkan.')
+                ->assertSeeIn('@facility-flash-success', 'Fasilitas berhasil ditambahkan.')
                 ->assertSee('FAC-HVAC-0801')
                 ->assertSee('AC Daikin Inverter 2 PK')
                 ->assertSee('Elektronik & HVAC')
@@ -78,18 +78,25 @@ class FacilityTest extends DuskTestCase
         $facility = Facility::where('code', 'FAC-HVAC-0801')->firstOrFail();
 
         $this->browse(function (Browser $browser) use ($admin, $facility, $secondCondition) {
+            $browser->loginAs($admin)
+                ->visit(route('facility.facilities.show', $facility))
+                ->waitFor('@facility-page-title')
+                ->assertSeeIn('@facility-page-title', 'AC Daikin Inverter 2 PK')
+                ->assertSeeIn('@facility-show-code', 'FAC-HVAC-0801');
+
             // 2. Ubah Fasilitas & pembaruan status kondisi
             $browser->loginAs($admin)
                 ->visit(route('facility.facilities.index'))
-                ->waitFor('a[title="Ubah"]')
-                ->click('a[title="Ubah"]')
+                ->waitFor("@facility-edit-{$facility->id}")
+                ->click("@facility-edit-{$facility->id}")
                 ->waitForLocation(route('facility.facilities.edit', $facility))
-                ->clear('name')
-                ->type('name', 'AC Daikin Inverter 2 PK (Unit Utama)')
-                ->select('condition', $secondCondition->value)
-                ->press('Simpan Perubahan')
+                ->waitFor('@facility-form')
+                ->clear('@facility-name')
+                ->type('@facility-name', 'AC Daikin Inverter 2 PK (Unit Utama)')
+                ->select('@facility-condition', $secondCondition->value)
+                ->click('@facility-submit')
                 ->waitForLocation(route('facility.facilities.index'))
-                ->assertSee('Fasilitas berhasil diperbarui.')
+                ->assertSeeIn('@facility-flash-success', 'Fasilitas berhasil diperbarui.')
                 ->assertSee('AC Daikin Inverter 2 PK (Unit Utama)');
         });
 
@@ -123,27 +130,29 @@ class FacilityTest extends DuskTestCase
             // 1. Uji field wajib kosong (nonaktifkan validasi HTML5 browser pada form fasilitas)
             $browser->loginAs($admin)
                 ->visit(route('facility.facilities.create'))
-                ->waitFor('select[name="location_id"]')
-                ->script("document.querySelector('form[action*=\"facilities\"]').setAttribute('novalidate', 'novalidate');");
+                ->waitFor('@facility-form')
+                ->script("document.querySelector('[dusk=\"facility-form\"]').setAttribute('novalidate', 'novalidate');");
 
-            $browser->clear('code')
-                ->clear('name')
-                ->press('Simpan Fasilitas')
-                ->waitFor('select[name="location_id"]')
-                ->assertPathIs('/dashboard/facilities/create');
+            $browser->clear('@facility-code')
+                ->clear('@facility-name')
+                ->click('@facility-submit')
+                ->waitFor('@facility-error-location_id')
+                ->assertPresent('@facility-error-building_id')
+                ->assertPresent('@facility-error-code')
+                ->assertPresent('@facility-error-name')
+                ->assertPresent('@facility-error-category');
 
             // 2. Uji kode fasilitas duplikat
-            $browser->script("document.querySelector('form[action*=\"facilities\"]').setAttribute('novalidate', 'novalidate');");
+            $browser->script("document.querySelector('[dusk=\"facility-form\"]').setAttribute('novalidate', 'novalidate');");
 
-            $browser->select('location_id', (string) $location->id)
-                ->waitFor("select[name='building_id'] option[value='{$building->id}']")
-                ->select('building_id', (string) $building->id)
-                ->type('code', 'FAC-DUP-001')
-                ->type('name', 'Proyektor Duplikat Gagal')
-                ->select('facility_category_id', (string) $category->id)
-                ->press('Simpan Fasilitas')
-                ->waitFor('select[name="location_id"]')
-                ->assertPathIs('/dashboard/facilities/create');
+            $browser->select('@facility-location', (string) $location->id)
+                ->waitFor("select[dusk='facility-building'] option[value='{$building->id}']")
+                ->select('@facility-building', (string) $building->id)
+                ->type('@facility-code', 'FAC-DUP-001')
+                ->type('@facility-name', 'Proyektor Duplikat Gagal')
+                ->select('@facility-category', (string) $category->id)
+                ->click('@facility-submit')
+                ->waitFor('@facility-error-code');
         });
 
         $this->assertDatabaseMissing('facilities', [
@@ -182,11 +191,12 @@ class FacilityTest extends DuskTestCase
         $this->browse(function (Browser $browser) use ($admin, $deletedFacility, $activeFacility) {
             $browser->loginAs($admin)
                 ->visit(route('facility.facilities.index', ['search' => $deletedFacility->code]))
-                ->waitFor('button[title="Hapus"]')
-                ->click('button[title="Hapus"]')
+                ->waitFor("@facility-delete-{$deletedFacility->id}")
+                ->click("@facility-delete-{$deletedFacility->id}")
                 ->acceptDialog()
                 ->waitForLocation(route('facility.facilities.index'))
-                ->assertSee('Fasilitas berhasil dihapus.')
+                ->assertSeeIn('@facility-flash-success', 'Fasilitas berhasil dihapus.')
+                ->assertMissing("@facility-row-{$deletedFacility->id}")
                 ->assertDontSee('Kipas Dinding Rusak Berat')
                 ->assertSee($activeFacility->name);
         });
@@ -197,10 +207,10 @@ class FacilityTest extends DuskTestCase
     }
 
     /**
-     * UAT-FAC-03-04 & UAT-FAC-03-05: Filter multi-kriteria (Lokasi, Gedung, Kategori, Kondisi, Status)
+     * UAT-FAC-03-04 & UAT-FAC-03-05: Pencarian, filter multi-kriteria, dan isolasi RBAC
      * serta isolasi RBAC bagi role Pelapor (facility_user).
      */
-    public function test_multi_criteria_filters_and_rbac_isolation_on_facilities(): void
+    public function test_search_multi_criteria_filters_and_rbac_isolation_on_facilities(): void
     {
         $admin = User::factory()->withRole(UserRole::Admin)->create();
         $reporter = User::factory()->withRole(UserRole::FacilityUser)->create();
@@ -216,7 +226,7 @@ class FacilityTest extends DuskTestCase
 
         $secondCondition = FacilityCondition::cases()[1] ?? FacilityCondition::cases()[0];
 
-        Facility::factory()->create([
+        $otherFacility = Facility::factory()->create([
             'location_id' => $loc1->id,
             'building_id' => $building1->id,
             'facility_category_id' => $cat1->id,
@@ -236,18 +246,25 @@ class FacilityTest extends DuskTestCase
             'is_active' => false,
         ]);
 
-        $this->browse(function (Browser $browser) use ($admin, $reporter, $loc2, $building2, $cat2, $secondCondition, $targetFacility) {
+        $this->browse(function (Browser $browser) use ($admin, $reporter, $loc2, $building2, $cat2, $secondCondition, $targetFacility, $otherFacility) {
             // 1. Admin menguji filter multi-kriteria
             $browser->loginAs($admin)
                 ->visit(route('facility.facilities.index'))
-                ->waitFor('select[name="location_id"]')
-                ->select('location_id', (string) $loc2->id)
-                ->select('building_id', (string) $building2->id)
-                ->select('facility_category_id', (string) $cat2->id)
-                ->select('condition', $secondCondition->value)
-                ->select('is_active', '0')
-                ->press('Filter')
-                ->waitFor('select[name="location_id"]')
+                ->waitFor('@facility-filter-search')
+                ->type('@facility-filter-search', 'FAC-NET-02')
+                ->click('@facility-filter-submit')
+                ->waitFor("@facility-row-{$targetFacility->id}")
+                ->assertMissing("@facility-row-{$otherFacility->id}");
+
+            $browser->visit(route('facility.facilities.index'))
+                ->waitFor('@facility-filter-location')
+                ->select('@facility-filter-location', (string) $loc2->id)
+                ->select('@facility-filter-building', (string) $building2->id)
+                ->select('@facility-filter-category', (string) $cat2->id)
+                ->select('@facility-filter-condition', $secondCondition->value)
+                ->select('@facility-filter-status', '0')
+                ->click('@facility-filter-submit')
+                ->waitFor("@facility-row-{$targetFacility->id}")
                 ->assertSee('FAC-NET-02')
                 ->assertSee('Access Point Cisco Lantai 2')
                 ->assertDontSee('Meja Dosen Kayu');
@@ -255,6 +272,7 @@ class FacilityTest extends DuskTestCase
             // 2. Uji isolasi RBAC: Pelapor (facility_user) ditolak saat mengakses modul pengelolaan fasilitas
             $browser->loginAs($reporter)
                 ->visit(route('facility.facilities.index'))
+                ->assertMissing('@facility-create')
                 ->assertDontSee('Tambah Fasilitas')
                 ->assertDontSee('Access Point Cisco Lantai 2');
 
