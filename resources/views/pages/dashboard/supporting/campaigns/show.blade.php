@@ -39,6 +39,7 @@
                 @can('update', $campaign)
                     <a
                         href="{{ route('supporting.campaigns.edit', $campaign) }}"
+                        dusk="campaign-show-edit"
                         class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
                     >
                         <x-lucide-pencil class="h-3.5 w-3.5" />
@@ -53,6 +54,7 @@
                             @method('PATCH')
                             <button
                                 type="submit"
+                                dusk="campaign-show-cancel"
                                 onclick="return confirm('Apakah Anda yakin ingin membatalkan kampanye ini?')"
                                 class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition-colors"
                             >
@@ -69,6 +71,7 @@
                         @method('DELETE')
                         <button
                             type="submit"
+                            dusk="campaign-show-delete"
                             onclick="return confirm('Apakah Anda yakin ingin menghapus kampanye ini?')"
                             class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors"
                         >
@@ -97,7 +100,7 @@
                 <!-- Badges & Meta -->
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border {{ $statusClasses }}">
+                        <span dusk="campaign-show-status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border {{ $statusClasses }}">
                             <span class="h-1.5 w-1.5 rounded-full bg-current opacity-70"></span>
                             {{ $statusEnum?->label() ?? ucfirst($statusValue) }}
                         </span>
@@ -121,7 +124,7 @@
 
                 <!-- Title -->
                 <div>
-                    <h2 class="text-xl font-bold text-foreground tracking-tight">
+                    <h2 dusk="campaign-show-title" class="text-xl font-bold text-foreground tracking-tight">
                         {{ $campaign->title }}
                     </h2>
                 </div>

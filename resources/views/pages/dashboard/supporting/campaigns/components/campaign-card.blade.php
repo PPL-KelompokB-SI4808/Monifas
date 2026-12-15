@@ -18,7 +18,7 @@
     };
 @endphp
 
-<div class="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xs transition-all hover:shadow-md hover:border-primary/30">
+<div dusk="campaign-card-{{ $campaign->id }}" class="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xs transition-all hover:shadow-md hover:border-primary/30">
     {{-- Banner --}}
     <div class="relative h-40 w-full overflow-hidden bg-muted">
         @if ($campaign->banner_path)
@@ -34,7 +34,7 @@
         @endif
 
         {{-- Status Badge Overlay --}}
-        <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-sm {{ $statusClasses }}">
+        <span dusk="campaign-card-status-{{ $campaign->id }}" class="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-sm {{ $statusClasses }}">
             <span class="h-1.5 w-1.5 rounded-full bg-current opacity-70"></span>
             {{ $statusEnum?->label() ?? ucfirst((string) $campaign->status) }}
         </span>
@@ -75,6 +75,7 @@
     <div class="flex items-center justify-end gap-1.5 border-t border-border/60 px-4 py-2.5 bg-muted/20">
         <a
             href="{{ route('supporting.campaigns.show', $campaign) }}"
+            dusk="campaign-show-{{ $campaign->id }}"
             class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors"
             title="Detail"
         >
@@ -84,6 +85,7 @@
         @can('update', $campaign)
             <a
                 href="{{ route('supporting.campaigns.edit', $campaign) }}"
+                dusk="campaign-edit-{{ $campaign->id }}"
                 class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-secondary transition-colors"
                 title="Edit"
             >
@@ -97,6 +99,7 @@
                 @method('DELETE')
                 <button
                     type="submit"
+                    dusk="campaign-delete-{{ $campaign->id }}"
                     onclick="return confirm('Apakah Anda yakin ingin menghapus kampanye ini?')"
                     class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors"
                     title="Hapus"

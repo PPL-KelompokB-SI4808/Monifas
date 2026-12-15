@@ -82,4 +82,44 @@ class MaintenanceCampaignFactory extends Factory
             'status' => CampaignStatus::Cancelled,
         ]);
     }
+
+    /**
+     * Set the creator of the campaign.
+     */
+    public function createdBy(User|int $user): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'created_by' => $user instanceof User ? $user->id : $user,
+        ]);
+    }
+
+    /**
+     * Target a specific building.
+     */
+    public function forBuilding(Building|int $building): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'building_id' => $building instanceof Building ? $building->id : $building,
+        ]);
+    }
+
+    /**
+     * Target a specific facility category.
+     */
+    public function forCategory(FacilityCategory|int $category): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'facility_category_id' => $category instanceof FacilityCategory ? $category->id : $category,
+        ]);
+    }
+
+    /**
+     * Set a banner path for the campaign.
+     */
+    public function withBanner(string $path = 'campaigns/banners/default.jpg'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'banner_path' => $path,
+        ]);
+    }
 }
