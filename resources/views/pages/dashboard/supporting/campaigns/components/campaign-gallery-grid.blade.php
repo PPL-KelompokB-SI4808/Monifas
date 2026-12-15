@@ -52,6 +52,7 @@
                 <select
                     name="building_id"
                     id="building_id"
+                    dusk="campaign-filter-building"
                     class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                 >
                     <option value="">Semua Gedung</option>
@@ -67,6 +68,7 @@
             <div class="flex items-end gap-2">
                 <button
                     type="submit"
+                    dusk="campaign-filter-submit"
                     class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
                 >
                     <x-lucide-search class="h-3.5 w-3.5" />
