@@ -14,7 +14,7 @@
             <label for="location_id" class="{{ $labelClass }}">
                 Lokasi Kawasan <span class="text-red-500">*</span>
             </label>
-            <select name="location_id" id="location_id" required class="mt-1.5 {{ $selectClass }}">
+            <select name="location_id" id="location_id" dusk="building-location" required class="mt-1.5 {{ $selectClass }}">
                 <option value="">Pilih lokasi…</option>
                 @foreach ($locations as $location)
                     <option value="{{ $location->id }}"
@@ -24,7 +24,7 @@
                 @endforeach
             </select>
             @error('location_id')
-                <p class="{{ $errorClass }}">{{ $message }}</p>
+                <p dusk="building-error-location_id" class="{{ $errorClass }}">{{ $message }}</p>
             @enderror
         </div>
 
@@ -34,7 +34,7 @@
                 Zona Area
                 <span class="ml-1 text-muted-foreground font-normal">(opsional)</span>
             </label>
-            <select name="area_zone_id" id="area_zone_id" class="mt-1.5 {{ $selectClass }}">
+            <select name="area_zone_id" id="area_zone_id" dusk="building-area-zone" class="mt-1.5 {{ $selectClass }}">
                 <option value="">Pilih zona…</option>
                 @foreach ($areaZones as $zone)
                     <option value="{{ $zone->id }}"
@@ -44,7 +44,7 @@
                 @endforeach
             </select>
             @error('area_zone_id')
-                <p class="{{ $errorClass }}">{{ $message }}</p>
+                <p dusk="building-error-area_zone_id" class="{{ $errorClass }}">{{ $message }}</p>
             @enderror
         </div>
     </div>
@@ -56,11 +56,12 @@
                 Kode Gedung <span class="text-red-500">*</span>
             </label>
             <input type="text" name="code" id="code"
+                dusk="building-code"
                 value="{{ old('code', $building?->code) }}"
                 required maxlength="30" placeholder="Contoh: BLD-01"
                 class="mt-1.5 {{ $inputClass }} font-mono" />
             @error('code')
-                <p class="{{ $errorClass }}">{{ $message }}</p>
+                <p dusk="building-error-code" class="{{ $errorClass }}">{{ $message }}</p>
             @enderror
         </div>
 
@@ -70,11 +71,12 @@
                 Nama Gedung <span class="text-red-500">*</span>
             </label>
             <input type="text" name="name" id="name"
+                dusk="building-name"
                 value="{{ old('name', $building?->name) }}"
                 required maxlength="150" placeholder="Contoh: Gedung Rektorat"
                 class="mt-1.5 {{ $inputClass }}" />
             @error('name')
-                <p class="{{ $errorClass }}">{{ $message }}</p>
+                <p dusk="building-error-name" class="{{ $errorClass }}">{{ $message }}</p>
             @enderror
         </div>
     </div>
@@ -85,11 +87,12 @@
             Total Lantai <span class="text-red-500">*</span>
         </label>
         <input type="number" name="total_floors" id="total_floors"
+            dusk="building-total-floors"
             value="{{ old('total_floors', $building?->total_floors ?? 1) }}"
             required min="1"
             class="mt-1.5 {{ $inputClass }}" />
         @error('total_floors')
-            <p class="{{ $errorClass }}">{{ $message }}</p>
+            <p dusk="building-error-total_floors" class="{{ $errorClass }}">{{ $message }}</p>
         @enderror
     </div>
 
@@ -100,18 +103,19 @@
             <span class="ml-1 text-muted-foreground font-normal">(opsional)</span>
         </label>
         <textarea name="description" id="description" rows="3"
+            dusk="building-description"
             placeholder="Keterangan peruntukan dan kondisi gedung…"
             class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 transition-colors resize-none"
         >{{ old('description', $building?->description) }}</textarea>
         @error('description')
-            <p class="{{ $errorClass }}">{{ $message }}</p>
+            <p dusk="building-error-description" class="{{ $errorClass }}">{{ $message }}</p>
         @enderror
     </div>
 
     {{-- Status --}}
     <div class="flex items-center gap-2.5 pt-1">
         <input type="hidden" name="is_active" value="0">
-        <input type="checkbox" name="is_active" id="is_active" value="1"
+        <input type="checkbox" name="is_active" id="is_active" dusk="building-is-active" value="1"
             @checked(old('is_active', $building?->is_active ?? true))
             class="h-4 w-4 rounded border-border text-primary focus:ring-ring" />
         <label for="is_active" class="text-xs font-medium text-foreground cursor-pointer select-none">

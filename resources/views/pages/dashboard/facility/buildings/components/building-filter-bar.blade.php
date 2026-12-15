@@ -10,6 +10,7 @@
             <input
                 type="text"
                 name="search"
+                dusk="building-filter-search"
                 value="{{ request('search') }}"
                 placeholder="Cari kode atau nama gedung…"
                 class="h-9 w-full rounded-lg border border-border bg-background py-0 pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 transition-colors"
@@ -19,6 +20,7 @@
         {{-- Location --}}
         <select
             name="location_id"
+            dusk="building-filter-location"
             class="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 transition-colors sm:w-44"
         >
             <option value="">Semua Lokasi</option>
@@ -32,6 +34,7 @@
         {{-- Status --}}
         <select
             name="is_active"
+            dusk="building-filter-status"
             class="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 transition-colors sm:w-36"
         >
             <option value="">Semua Status</option>
@@ -42,6 +45,7 @@
         {{-- Actions --}}
         <div class="flex shrink-0 items-center gap-2">
             <button type="submit"
+                dusk="building-filter-submit"
                 class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 cursor-pointer">
                 <x-lucide-filter class="h-3.5 w-3.5" />
                 <span>Filter</span>
@@ -49,6 +53,7 @@
 
             @if (request()->filled('search') || request()->filled('location_id') || request()->filled('is_active'))
                 <a href="{{ route('facility.buildings.index') }}"
+                   dusk="building-filter-reset"
                    class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
                     <x-lucide-rotate-ccw class="h-3.5 w-3.5" />
                     <span>Reset</span>
