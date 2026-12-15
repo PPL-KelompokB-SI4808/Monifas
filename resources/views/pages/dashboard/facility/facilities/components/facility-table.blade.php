@@ -21,7 +21,7 @@
             </thead>
             <tbody class="divide-y divide-border">
                 @forelse ($facilities as $facility)
-                    <tr class="transition-colors hover:bg-secondary/30">
+                    <tr dusk="facility-row-{{ $facility->id }}" class="transition-colors hover:bg-secondary/30">
                         <td class="whitespace-nowrap px-4 py-3 font-mono font-semibold text-primary">{{ $facility->code }}</td>
                         <td class="px-4 py-3 font-medium text-foreground">{{ $facility->name }}</td>
                         <td class="px-4 py-3 text-muted-foreground">{{ $facility->category?->name ?? '—' }}</td>
@@ -37,11 +37,11 @@
                         </td>
                         <td class="px-4 py-3 text-right">
                             <div class="inline-flex items-center gap-1">
-                                <a href="{{ route('facility.facilities.show', $facility) }}" title="Lihat detail" class="{{ $iconClass }}">
+                                <a href="{{ route('facility.facilities.show', $facility) }}" dusk="facility-show-{{ $facility->id }}" title="Lihat detail" class="{{ $iconClass }}">
                                     <x-lucide-eye class="h-3.5 w-3.5" />
                                 </a>
                                 @can('update', $facility)
-                                    <a href="{{ route('facility.facilities.edit', $facility) }}" title="Ubah" class="{{ $iconClass }}">
+                                    <a href="{{ route('facility.facilities.edit', $facility) }}" dusk="facility-edit-{{ $facility->id }}" title="Ubah" class="{{ $iconClass }}">
                                         <x-lucide-pencil class="h-3.5 w-3.5" />
                                     </a>
                                 @endcan
@@ -49,7 +49,7 @@
                                     <form action="{{ route('facility.facilities.destroy', $facility) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus fasilitas ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" title="Hapus" class="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-error/20 bg-error/10 text-error hover:bg-error/20">
+                                        <button type="submit" dusk="facility-delete-{{ $facility->id }}" title="Hapus" class="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-error/20 bg-error/10 text-error hover:bg-error/20">
                                             <x-lucide-trash-2 class="h-3.5 w-3.5" />
                                         </button>
                                     </form>

@@ -9,7 +9,7 @@
         @endif
         <div>
             <x-ui.eyebrow>Facility</x-ui.eyebrow>
-            <h1 class="mt-1 text-xl font-bold text-foreground">{{ $title }}</h1>
+            <h1 dusk="facility-page-title" class="mt-1 text-xl font-bold text-foreground">{{ $title }}</h1>
         </div>
     </div>
     {{ $slot }}

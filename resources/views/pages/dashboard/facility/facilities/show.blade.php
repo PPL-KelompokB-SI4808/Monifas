@@ -10,7 +10,7 @@
 
         <x-ui.card class="p-6">
             <dl class="grid grid-cols-1 gap-5 text-sm text-foreground sm:grid-cols-2 [&_dt]:text-xs [&_dt]:text-muted-foreground [&_dd]:mt-1">
-                <div><dt>Kode</dt><dd class="font-mono font-semibold">{{ $facility->code }}</dd></div>
+                <div><dt>Kode</dt><dd dusk="facility-show-code" class="font-mono font-semibold">{{ $facility->code }}</dd></div>
                 <div><dt>Kategori</dt><dd>{{ $facility->category?->name ?? '—' }}</dd></div>
                 <div><dt>Lokasi</dt><dd>{{ $facility->location?->name ?? '—' }}</dd></div>
                 <div><dt>Gedung</dt><dd>{{ $facility->building?->name ?? '—' }}</dd></div>
