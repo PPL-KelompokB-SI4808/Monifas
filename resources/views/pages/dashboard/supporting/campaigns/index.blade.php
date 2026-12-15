@@ -9,6 +9,7 @@
             @can('create', \App\Models\MaintenanceCampaign::class)
                 <a
                     href="{{ route('supporting.campaigns.create') }}"
+                    dusk="campaign-create-button"
                     class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground shadow-2xs hover:bg-primary/90 transition-colors"
                 >
                     <x-lucide-plus class="h-4 w-4" />
@@ -19,7 +20,7 @@
 
         <!-- Flash Messages -->
         @if (session('success') || session('status'))
-            <div class="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-600 dark:text-emerald-400 shadow-2xs">
+            <div dusk="campaign-flash-success" class="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-600 dark:text-emerald-400 shadow-2xs">
                 <x-lucide-check-circle-2 class="h-4 w-4 shrink-0" />
                 <span>{{ session('success') ?? session('status') }}</span>
             </div>
