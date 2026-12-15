@@ -17,7 +17,7 @@
 
         {{-- Form Card --}}
         <div class="rounded-xl border border-border bg-background p-6">
-            <form action="{{ route('facility.buildings.update', $building->id) }}" method="POST" class="space-y-6">
+            <form action="{{ route('facility.buildings.update', $building->id) }}" method="POST" dusk="building-form" class="space-y-6">
                 @csrf
                 @method('PUT')
 
@@ -38,6 +38,7 @@
                         Batal
                     </a>
                     <button type="submit"
+                        dusk="building-submit"
                         class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 cursor-pointer">
                         <x-lucide-save class="h-3.5 w-3.5" />
                         Perbarui Gedung

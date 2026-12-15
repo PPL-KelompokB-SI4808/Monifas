@@ -10,7 +10,7 @@
                 </a>
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Facility › Gedung</p>
-                    <h1 class="mt-0.5 text-xl font-bold tracking-tight text-foreground" style="letter-spacing: -0.02em;">
+                    <h1 dusk="building-show-name" class="mt-0.5 text-xl font-bold tracking-tight text-foreground" style="letter-spacing: -0.02em;">
                         {{ $building->name }}
                     </h1>
                 </div>
@@ -51,7 +51,7 @@
             <dl class="mt-5 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                 <div>
                     <dt class="text-xs font-medium text-muted-foreground">Kode Gedung</dt>
-                    <dd class="mt-1 font-mono text-sm font-semibold text-primary">{{ $building->code }}</dd>
+                    <dd dusk="building-show-code" class="mt-1 font-mono text-sm font-semibold text-primary">{{ $building->code }}</dd>
                 </div>
 
                 <div>
