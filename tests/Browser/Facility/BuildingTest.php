@@ -7,6 +7,7 @@ use App\Models\Building;
 use App\Models\Location;
 use App\Models\Report;
 use App\Models\User;
+use Database\Factories\ReportFactory;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -27,15 +28,15 @@ class BuildingTest extends DuskTestCase
             // 1. Tambah Gedung (Happy Path)
             $browser->loginAs($admin)
                 ->visit(route('facility.buildings.create'))
-                ->waitFor('select[name="location_id"]')
-                ->select('location_id', (string) $location->id)
-                ->type('code', 'BLD-TULT01')
-                ->type('name', 'Gedung Telkom University Landmark Tower')
-                ->type('total_floors', '19')
-                ->type('description', 'Gedung perkuliahan dan laboratorium utama')
-                ->press('Simpan Gedung')
+                ->waitFor('@building-form')
+                ->select('@building-location', (string) $location->id)
+                ->type('@building-code', 'BLD-TULT01')
+                ->type('@building-name', 'Gedung Telkom University Landmark Tower')
+                ->type('@building-total-floors', '19')
+                ->type('@building-description', 'Gedung perkuliahan dan laboratorium utama')
+                ->click('@building-submit')
                 ->waitForLocation(route('facility.buildings.index'))
-                ->assertSee('Gedung berhasil ditambahkan.')
+                ->assertSeeIn('@building-flash-success', 'Gedung berhasil ditambahkan.')
                 ->assertSee('BLD-TULT01')
                 ->assertSee('Gedung Telkom University Landmark Tower')
                 ->assertSee('Kampus Bojongsoang');
@@ -52,19 +53,26 @@ class BuildingTest extends DuskTestCase
         $building = Building::where('code', 'BLD-TULT01')->firstOrFail();
 
         $this->browse(function (Browser $browser) use ($admin, $building) {
+            $browser->loginAs($admin)
+                ->visit(route('facility.buildings.show', $building))
+                ->waitFor('@building-show-name')
+                ->assertSeeIn('@building-show-code', 'BLD-TULT01')
+                ->assertSeeIn('@building-show-name', 'Gedung Telkom University Landmark Tower');
+
             // 2. Ubah Gedung (Happy Path)
             $browser->loginAs($admin)
                 ->visit(route('facility.buildings.index'))
-                ->waitFor('a[title="Ubah"]')
-                ->click('a[title="Ubah"]')
+                ->waitFor("@building-edit-{$building->id}")
+                ->click("@building-edit-{$building->id}")
                 ->waitForLocation(route('facility.buildings.edit', $building))
-                ->clear('name')
-                ->type('name', 'Gedung TULT Fakultas Rekayasa Industri')
-                ->clear('total_floors')
-                ->type('total_floors', '20')
-                ->press('Perbarui Gedung')
+                ->waitFor('@building-form')
+                ->clear('@building-name')
+                ->type('@building-name', 'Gedung TULT Fakultas Rekayasa Industri')
+                ->clear('@building-total-floors')
+                ->type('@building-total-floors', '20')
+                ->click('@building-submit')
                 ->waitForLocation(route('facility.buildings.index'))
-                ->assertSee('Gedung berhasil diperbarui.')
+                ->assertSeeIn('@building-flash-success', 'Gedung berhasil diperbarui.')
                 ->assertSee('Gedung TULT Fakultas Rekayasa Industri');
         });
 
@@ -93,27 +101,29 @@ class BuildingTest extends DuskTestCase
             // 1. Uji field wajib kosong (nonaktifkan validasi HTML5 browser pada form gedung)
             $browser->loginAs($admin)
                 ->visit(route('facility.buildings.create'))
-                ->waitFor('select[name="location_id"]')
-                ->script("document.querySelector('form[action*=\"buildings\"]').setAttribute('novalidate', 'novalidate');");
+                ->waitFor('@building-form')
+                ->script("document.querySelector('[dusk=\"building-form\"]').setAttribute('novalidate', 'novalidate');");
 
-            $browser->clear('code')
-                ->clear('name')
-                ->clear('total_floors')
-                ->press('Simpan Gedung')
-                ->waitFor('select[name="location_id"]')
-                ->assertPathIs('/dashboard/buildings/create');
+            $browser->clear('@building-code')
+                ->clear('@building-name')
+                ->clear('@building-total-floors')
+                ->click('@building-submit')
+                ->waitFor('@building-error-location_id')
+                ->assertPresent('@building-error-code')
+                ->assertPresent('@building-error-name')
+                ->assertPresent('@building-error-total_floors');
 
             // 2. Uji kode gedung duplikat & total lantai invalid (0)
-            $browser->script("document.querySelector('form[action*=\"buildings\"]').setAttribute('novalidate', 'novalidate');");
+            $browser->script("document.querySelector('[dusk=\"building-form\"]').setAttribute('novalidate', 'novalidate');");
 
-            $browser->select('location_id', (string) $location->id)
-                ->type('code', 'BLD-DUP01')
-                ->type('name', 'Gedung Duplikat Gagal')
-                ->clear('total_floors')
-                ->type('total_floors', '0')
-                ->press('Simpan Gedung')
-                ->waitFor('select[name="location_id"]')
-                ->assertPathIs('/dashboard/buildings/create');
+            $browser->select('@building-location', (string) $location->id)
+                ->type('@building-code', 'BLD-DUP01')
+                ->type('@building-name', 'Gedung Duplikat Gagal')
+                ->clear('@building-total-floors')
+                ->type('@building-total-floors', '0')
+                ->click('@building-submit')
+                ->waitFor('@building-error-code')
+                ->assertPresent('@building-error-total_floors');
         });
 
         $this->assertDatabaseMissing('buildings', [
@@ -153,7 +163,7 @@ class BuildingTest extends DuskTestCase
 
         // Buat histori laporan lama jika ReportFactory tersedia di codebase
         $historicalReportId = null;
-        if (class_exists(\Database\Factories\ReportFactory::class)) {
+        if (class_exists(ReportFactory::class)) {
             $report = Report::factory()->create([
                 'building_id' => $historicalBuilding->id,
             ]);
@@ -164,20 +174,21 @@ class BuildingTest extends DuskTestCase
             // 1. Hapus gedung tanpa relasi -> ter-soft-delete & hilang dari tabel
             $browser->loginAs($admin)
                 ->visit(route('facility.buildings.index', ['search' => $emptyBuilding->code]))
-                ->waitFor('button[title="Hapus"]')
-                ->click('button[title="Hapus"]')
+                ->waitFor("@building-delete-{$emptyBuilding->id}")
+                ->click("@building-delete-{$emptyBuilding->id}")
                 ->acceptDialog()
                 ->waitForLocation(route('facility.buildings.index'))
-                ->assertSee('Gedung berhasil dihapus atau dinonaktifkan.')
+                ->assertSeeIn('@building-flash-success', 'Gedung berhasil dihapus atau dinonaktifkan.')
+                ->assertMissing("@building-row-{$emptyBuilding->id}")
                 ->assertDontSee('Gedung Kosong Dihapus');
 
             // 2. Hapus gedung berhistori -> otomatis dinonaktifkan (is_active = false) agar integritas histori terjaga
             $browser->visit(route('facility.buildings.index', ['search' => $historicalBuilding->code]))
-                ->waitFor('button[title="Hapus"]')
-                ->click('button[title="Hapus"]')
+                ->waitFor("@building-delete-{$historicalBuilding->id}")
+                ->click("@building-delete-{$historicalBuilding->id}")
                 ->acceptDialog()
                 ->waitForLocation(route('facility.buildings.index'))
-                ->assertSee('Gedung berhasil dihapus atau dinonaktifkan.');
+                ->assertSeeIn('@building-flash-success', 'Gedung berhasil dihapus atau dinonaktifkan.');
         });
 
         $this->assertSoftDeleted('buildings', [
@@ -239,33 +250,33 @@ class BuildingTest extends DuskTestCase
             'is_active' => false,
         ]);
 
-        $this->browse(function (Browser $browser) use ($reporter, $loc2, $building1) {
+        $this->browse(function (Browser $browser) use ($reporter, $loc2, $building1, $building2) {
             // 1. Buka daftar gedung sebagai Pelapor & pastikan tombol CRUD tidak muncul
             $browser->loginAs($reporter)
                 ->visit(route('facility.buildings.index'))
-                ->waitFor('input[name="search"]')
+                ->waitFor('@building-filter-search')
                 ->assertSee('BLD-UTR01')
                 ->assertSee('Gedung Rektorat Utara')
                 ->assertSee('BLD-SLT02')
                 ->assertSee('Gedung Workshop Selatan')
                 ->assertDontSee('Tambah Gedung')
-                ->assertMissing('a[title="Ubah"]')
-                ->assertMissing('button[title="Hapus"]');
+                ->assertMissing("@building-edit-{$building1->id}")
+                ->assertMissing("@building-delete-{$building1->id}");
 
             // 2. Uji pencarian berdasarkan nama/kode gedung
-            $browser->type('search', 'BLD-UTR01')
-                ->press('Filter')
-                ->waitFor('input[name="search"]')
+            $browser->type('@building-filter-search', 'Rektorat Utara')
+                ->click('@building-filter-submit')
+                ->waitFor("@building-row-{$building1->id}")
                 ->assertSee('Gedung Rektorat Utara')
                 ->assertDontSee('Gedung Workshop Selatan');
 
             // 3. Reset & uji filter kombinasi lokasi kawasan + status Nonaktif
             $browser->visit(route('facility.buildings.index'))
-                ->waitFor('select[name="location_id"]')
-                ->select('location_id', (string) $loc2->id)
-                ->select('is_active', '0')
-                ->press('Filter')
-                ->waitFor('select[name="location_id"]')
+                ->waitFor('@building-filter-location')
+                ->select('@building-filter-location', (string) $loc2->id)
+                ->select('@building-filter-status', '0')
+                ->click('@building-filter-submit')
+                ->waitFor("@building-row-{$building2->id}")
                 ->assertSee('Gedung Workshop Selatan')
                 ->assertDontSee('Gedung Rektorat Utara');
 
