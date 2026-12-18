@@ -1,5 +1,27 @@
 <?php
 
+/**
+ * Strategi Pengujian
+ *
+ * Tujuan/PBI/UAT: PBI-MNT-02; memastikan supervisor hanya menugaskan laporan terverifikasi kepada petugas yang memenuhi syarat, memenuhi SLA/notifikasi, serta dapat memfilter, mengalihkan, dan membatalkan penugasan.
+ * Pendekatan: black-box end-to-end melalui browser; memeriksa respons halaman, hasil interaksi, dan state database/side effect.
+ *
+ * Partisi ekuivalensi:
+ * - Status laporan Pending tidak dapat ditugaskan; Verified dapat diproses.
+ * - Petugas aktif, tersedia, dan di bawah kapasitas masuk rekomendasi; kapasitas penuh, tidak tersedia, Busy, atau nonaktif dikecualikan.
+ * - Alasan pengalihan/pembatalan kosong ditolak; alasan non-kosong diterima dan tersimpan.
+ * - Filter status Completed membedakan assignment Assigned; filter nama petugas hanya menampilkan assignment petugas terpilih.
+ * - Supervisor dapat mengelola penugasan; Technician hanya membaca assignment miliknya; Admin dapat membuka pemantauan global.
+ *
+ * Kondisi batas yang diuji: kapasitas penuh (max_active_tasks=1 dengan satu tugas aktif) tidak direkomendasikan; kapasitas hampir penuh (max_active_tasks=3 dengan dua tugas aktif) masih direkomendasikan; alasan kosong ditolak; SLA diverifikasi pada 60 menit untuk respons dan 240 menit untuk penyelesaian.
+ *
+ * Skenario:
+ * - Happy path: laporan Verified ditugaskan ke kandidat dengan beban terendah, SLA/notifikasi tersimpan, alasan valid memungkinkan pengalihan dan pembatalan, serta filter status/petugas bekerja.
+ * - Negative path: laporan Pending ditolak; kandidat penuh/tidak tersedia/Busy/nonaktif dikecualikan; alasan kosong menolak pengalihan dan pembatalan.
+ * - RBAC: Technician hanya melihat assignment petugasnya sendiri; Admin dapat melihat pemantauan assignment global.
+ *
+ * Data uji: role Supervisor, Technician, Admin; laporan Pending, Verified, dan Assigned; kandidat tersedia dengan beban 0, 2/3, dan penuh 1/1, serta kandidat Unavailable, Busy, dan nonaktif; alasan kosong/non-kosong.
+ */
 use App\Enums\AssignmentStatus;
 use App\Enums\NotificationType;
 use App\Enums\OfficerAvailability;
@@ -270,16 +292,28 @@ test('daftar penugasan dapat difilter berdasarkan status dan nama petugas', func
     });
 });
 
-test('teknisi ditolak dan admin dapat membuka pemantauan penugasan', function () {
+test('teknisi hanya melihat penugasan miliknya dan admin dapat membuka pemantauan penugasan', function () {
     $technician = createSupervisorAssignmentDuskUser(UserRole::Technician, 'Teknisi RBAC Dusk');
     $admin = createSupervisorAssignmentDuskUser(UserRole::Admin, 'Admin RBAC Dusk');
+    $otherTechnician = createSupervisorAssignmentDuskUser(UserRole::Technician, 'Teknisi Lain RBAC Dusk');
+    $technicianOfficer = MaintenanceOfficer::factory()->for($technician)->create();
+    $otherOfficer = MaintenanceOfficer::factory()->for($otherTechnician)->create();
+    $technicianAssignment = Assignment::factory()->assigned()->create([
+        'officer_id' => $technicianOfficer->id,
+    ]);
+    $otherAssignment = Assignment::factory()->assigned()->create([
+        'officer_id' => $otherOfficer->id,
+    ]);
 
-    $this->browse(function (Browser $browser) use ($technician, $admin): void {
+    $this->browse(function (Browser $browser) use ($technician, $admin, $technicianAssignment, $otherAssignment): void {
         $browser->loginAs($technician)
             ->visit(route('maintenance.assignments.index'))
-            ->assertSee('Akses ditolak')
+            ->assertSee($technicianAssignment->report->ticket_number)
+            ->assertDontSee($otherAssignment->report->ticket_number)
             ->loginAs($admin)
             ->visit(route('maintenance.assignments.index'))
-            ->assertSee('Penugasan Pemeliharaan');
+            ->assertSee('Penugasan Pemeliharaan')
+            ->assertSee($technicianAssignment->report->ticket_number)
+            ->assertSee($otherAssignment->report->ticket_number);
     });
 });

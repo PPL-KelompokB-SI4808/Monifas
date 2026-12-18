@@ -1,5 +1,27 @@
 <?php
 
+/**
+ * Strategi Pengujian
+ *
+ * Tujuan/PBI/UAT: PBI-MNT-01; memastikan supervisor mengelola petugas, menyinkronkan keahlian/wilayah, melihat riwayat, memfilter direktori, dan menghapus petugas tanpa menghilangkan assignment lama.
+ * Pendekatan: black-box end-to-end melalui browser; verifikasi tampilan, navigasi, dan perubahan data yang terlihat/persisten.
+ *
+ * Partisi ekuivalensi:
+ * - employee_code unik diterima (happy path); kode yang sudah dipakai ditolak (form menampilkan error).
+ * - max_active_tasks positif diterima; nilai kosong ditolak pada OfficerCrudTest::store menolak data officer yang tidak valid.
+ * - skill_ids dan zone_ids dari data aktif diterima dan dapat diganti; payload keahlian/wilayah malformed atau tidak dikenal ditolak pada OfficerCrudTest::store menolak daftar keahlian dan wilayah yang tidak valid.
+ * - status ketersediaan Available dan Busy ditampilkan; Available dapat di-toggle, Busy tidak menyediakan aksi toggle. Status filter tidak dikenal ditolak pada OfficerCrudTest::filter menolak status ketersediaan yang tidak dikenal.
+ * - Supervisor/Admin dapat mengakses direktori; Technician ditolak.
+ *
+ * Kondisi batas yang diuji: transisi Available -> Unavailable -> Available; petugas Busy tidak dapat di-toggle; soft delete menghapus rekomendasi baru tetapi mempertahankan assignment historis yang selesai.
+ *
+ * Skenario:
+ * - Happy path: supervisor membuat/memperbarui keahlian dan wilayah; membuka detail serta riwayat aktif/selesai; memfilter berdasarkan keahlian, wilayah, dan ketersediaan.
+ * - Negative path: employee_code duplikat ditolak; petugas Busy tidak dapat di-toggle; petugas terhapus tidak direkomendasikan lagi.
+ * - RBAC: Technician menerima akses ditolak dan Admin dapat membuka direktori.
+ *
+ * Data uji: role Supervisor, Technician, Admin; kode petugas unik dan duplikat; kategori fasilitas/lokasi aktif; status Available dan Busy; assignment selesai dan aktif.
+ */
 use App\Enums\AssignmentStatus;
 use App\Enums\OfficerAvailability;
 use App\Enums\UserRole;
@@ -47,7 +69,7 @@ test('supervisor membuat dan memperbarui petugas beserta keahlian dan wilayah ke
     ): void {
         $browser->loginAs($supervisor)
             ->visit(route('maintenance.officers.create'))
-            ->type('#user_id', (string) $technician->id)
+            ->select('#user_id', (string) $technician->id)
             ->type('#employee_code', 'MNT-DUSK-CREATE-01')
             ->type('#max_active_tasks', '4')
             ->select('@officer-skill-ids', [(string) $initialSkill->id])
@@ -288,7 +310,7 @@ test('form menolak employee code yang sudah dipakai', function () {
     $this->browse(function (Browser $browser) use ($supervisor, $technician): void {
         $browser->loginAs($supervisor)
             ->visit(route('maintenance.officers.create'))
-            ->type('#user_id', (string) $technician->id)
+            ->select('#user_id', (string) $technician->id)
             ->type('#employee_code', 'MNT-DUSK-DUPLICATE')
             ->type('#max_active_tasks', '4')
             ->waitForReload(function (Browser $browser): void {

@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Maintenance\Officers;
 
 use App\Enums\OfficerAvailability;
-use App\Enums\UserRole;
+use App\Enums\Permission;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,10 +15,7 @@ class FilterOfficerRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $user = $this->user();
-
-        return $user !== null
-            && ($user->hasRole(UserRole::Admin) || $user->hasRole(UserRole::Supervisor));
+        return $this->user()?->hasPermission(Permission::MaintenanceOfficersView) ?? false;
     }
 
     /**
