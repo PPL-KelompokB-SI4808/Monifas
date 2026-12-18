@@ -107,4 +107,71 @@ class Repair extends Model
             && $this->ended_at !== null
             && filled($this->repair_result);
     }
+
+    /**
+     * Determine whether this repair originated from preventive maintenance.
+     */
+    public function isPreventive(): bool
+    {
+        return $this->report_id === null
+            || ($this->assignment !== null && $this->assignment->maintenance_schedule_id !== null);
+    }
+
+    /**
+     * Calculate the total cost of materials recorded for this repair.
+     */
+    public function materialTotalCost(): float
+    {
+        return (float) $this->materials->sum('subtotal');
+    }
+
+    /**
+     * Calculate elapsed duration in hours when the repair has ended.
+     */
+    public function durationHours(): ?float
+    {
+        if ($this->ended_at === null) {
+            return null;
+        }
+
+        return max(0.0, $this->started_at->diffInMinutes($this->ended_at) / 60);
+    }
+
+    /**
+     * Format used materials into a single readable summary string.
+     */
+    public function formatMaterialsSummary(): string
+    {
+        $summary = $this->materials
+            ->map(fn (RepairMaterial $material): string => "{$material->material_name} ({$material->quantity} {$material->unit})")
+            ->implode('; ');
+
+        return $summary !== '' ? $summary : '-';
+    }
+
+    /**
+     * Transform this repair into a flat row for maintenance report CSV exports.
+     *
+     * @return list<string>
+     */
+    public function toMaintenanceReportRow(): array
+    {
+        $facility = $this->facility;
+
+        return [
+            'REP-'.$this->id,
+            $this->started_at->format('Y-m-d H:i'),
+            $this->ended_at !== null ? $this->ended_at->format('Y-m-d H:i') : '-',
+            $facility !== null ? $facility->name : '-',
+            $facility?->location->name ?? '-',
+            $facility?->building->name ?? '-',
+            $this->isPreventive() ? 'Preventive Maintenance' : 'Reaktif / Darurat',
+            $this->report?->damageCategory->name ?? '-',
+            $this->officer?->user->name ?? '-',
+            $this->status->value,
+            number_format($this->materialTotalCost(), 2, '.', ''),
+            $this->formatMaterialsSummary(),
+            $this->technical_action,
+        ];
+    }
 }

@@ -2,20 +2,10 @@
 
 namespace App\Http\Requests\Maintenance\Assignments;
 
-use App\Enums\Permission;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class ReassignAssignmentRequest extends FormRequest
+class ReassignAssignmentRequest extends AbstractAssignmentRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return $this->user()?->hasPermission(Permission::MaintenanceAssignmentsManage) ?? false;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -23,10 +13,9 @@ class ReassignAssignmentRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'officer_id' => ['required', 'exists:maintenance_officers,id'],
+        return array_merge($this->officerRules(), [
             'reason' => ['required', 'string', 'max:1000'],
-        ];
+        ]);
     }
 
     /**
@@ -36,12 +25,10 @@ class ReassignAssignmentRequest extends FormRequest
      */
     public function messages(): array
     {
-        return [
-            'officer_id.required' => 'Petugas baru wajib dipilih.',
-            'officer_id.exists' => 'Petugas yang dipilih tidak valid.',
+        return array_merge($this->officerMessages('Petugas baru wajib dipilih.'), [
             'reason.required' => 'Alasan pengalihan penugasan wajib diisi.',
             'reason.string' => 'Alasan pengalihan penugasan harus berupa teks.',
             'reason.max' => 'Alasan pengalihan penugasan maksimal 1000 karakter.',
-        ];
+        ]);
     }
 }

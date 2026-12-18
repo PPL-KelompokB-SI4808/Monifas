@@ -2,38 +2,19 @@
 
 namespace App\Http\Requests\Repair\costs;
 
-use App\Enums\UserRole;
-use Illuminate\Foundation\Http\FormRequest;
-
-class StoreRepairCostRequest extends FormRequest
+class StoreRepairCostRequest extends UpdateRepairCostRequest
 {
-    public function authorize(): bool
-    {
-        $user = $this->user();
-
-        return $user
-            && $user->is_active
-            && (
-                $user->hasRole(UserRole::Admin)
-                || $user->hasRole(UserRole::Technician)
-                || $user->hasRole(UserRole::Supervisor)
-            );
-    }
-
+    /**
+     * @return array<string, array<int, string>>
+     */
     public function rules(): array
     {
-        return [
+        return array_merge([
             'repair_id' => [
                 'required',
                 'exists:repairs,id',
                 'unique:repair_costs,repair_id',
             ],
-            'material_cost' => ['nullable', 'numeric', 'gte:0'],
-            'vendor_service_cost' => ['nullable', 'numeric', 'gte:0'],
-            'operational_cost' => ['nullable', 'numeric', 'gte:0'],
-            'vendor_name' => ['nullable', 'string', 'max:150'],
-            'invoice_reference' => ['nullable', 'string', 'max:100'],
-            'notes' => ['nullable', 'string'],
-        ];
+        ], parent::rules());
     }
 }

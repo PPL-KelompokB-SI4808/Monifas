@@ -10,6 +10,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property PriorityLevel $level
+ * @property int $sla_response_hours
+ * @property int $sla_resolution_hours
+ * @property string $badge_variant
+ * @property int $sort_order
+ * @property string|null $description
+ * @property bool $is_active
+ */
 class ReportPriority extends Model
 {
     /** @use HasFactory<ReportPriorityFactory> */
