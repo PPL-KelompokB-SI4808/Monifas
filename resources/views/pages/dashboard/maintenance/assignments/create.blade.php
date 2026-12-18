@@ -60,7 +60,7 @@
                 <x-ui.button href="{{ route('maintenance.assignments.index') }}" variant="outline" class="w-full sm:w-auto">
                     Batal
                 </x-ui.button>
-                <x-ui.button type="submit" class="w-full gap-2 sm:w-auto" :disabled="$officers->isEmpty()">
+                <x-ui.button type="submit" dusk="assignment-submit" class="w-full gap-2 sm:w-auto" :disabled="$officers->isEmpty()">
                     <x-lucide-user-check class="h-4 w-4" />
                     Simpan Penugasan
                 </x-ui.button>

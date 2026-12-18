@@ -19,7 +19,7 @@
                     </p>
                 </div>
 
-                <x-ui.button href="{{ route('maintenance.assignments.create', $report) }}" class="w-full gap-2 sm:w-auto">
+                <x-ui.button href="{{ route('maintenance.assignments.create', $report) }}" dusk="assignment-create-report-{{ $report->id }}" class="w-full gap-2 sm:w-auto">
                     <x-lucide-user-check class="h-4 w-4" />
                     Tugaskan
                 </x-ui.button>

@@ -24,7 +24,7 @@
                 <p class="mt-1 text-xs text-muted-foreground">Tuliskan alasan pembatalan penugasan ini.</p>
             </div>
 
-            <form method="POST" action="{{ route('maintenance.assignments.cancel', $assignment) }}" class="space-y-4">
+            <form method="POST" action="{{ route('maintenance.assignments.cancel', $assignment) }}" dusk="assignment-cancel-form" class="space-y-4">
                 @csrf
                 @method('PATCH')
 
@@ -33,6 +33,7 @@
                     <textarea
                         name="reason"
                         id="cancel_reason"
+                        dusk="assignment-cancel-reason"
                         rows="4"
                         required
                         maxlength="1000"
@@ -47,7 +48,7 @@
 
                 <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <x-secondary-button type="button" @click="$dispatch('close-modal', 'cancel-assignment')">Tutup</x-secondary-button>
-                    <x-danger-button type="submit" class="gap-2">
+                    <x-danger-button type="submit" dusk="assignment-cancel-submit" class="gap-2">
                         <x-lucide-x-circle class="h-4 w-4" />
                         Batalkan Penugasan
                     </x-danger-button>
