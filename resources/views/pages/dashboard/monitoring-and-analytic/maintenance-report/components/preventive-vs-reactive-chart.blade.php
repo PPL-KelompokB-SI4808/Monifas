@@ -26,7 +26,7 @@
     </div>
 
     <div class="relative mx-auto my-5 h-52 w-52">
-        <canvas x-ref="canvas" aria-label="Grafik perbandingan preventive dan reaktif"></canvas>
+        <canvas x-ref="canvas" dusk="mr-preventive-reactive-canvas" aria-label="Grafik perbandingan preventive dan reaktif"></canvas>
     </div>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -35,7 +35,7 @@
                 <span class="h-2.5 w-2.5 rounded-full bg-primary"></span>
                 <span class="font-semibold text-foreground">Preventive Maintenance</span>
             </div>
-            <p class="mt-1.5 text-lg font-bold text-foreground">
+            <p dusk="mr-preventive-count" class="mt-1.5 text-lg font-bold text-foreground">
                 {{ number_format((int) $preventive['count']) }}
                 <span class="text-xs font-normal text-muted-foreground">({{ number_format((float) $preventive['percentage'], 1) }}%)</span>
             </p>
@@ -49,7 +49,7 @@
                 <span class="h-2.5 w-2.5 rounded-full bg-warning"></span>
                 <span class="font-semibold text-foreground">Reaktif / Darurat</span>
             </div>
-            <p class="mt-1.5 text-lg font-bold text-foreground">
+            <p dusk="mr-reactive-count" class="mt-1.5 text-lg font-bold text-foreground">
                 {{ number_format((int) $reactive['count']) }}
                 <span class="text-xs font-normal text-muted-foreground">({{ number_format((float) $reactive['percentage'], 1) }}%)</span>
             </p>

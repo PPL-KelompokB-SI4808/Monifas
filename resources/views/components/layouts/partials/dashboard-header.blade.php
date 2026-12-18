@@ -41,6 +41,7 @@
         <div class="relative" x-data="{ userMenuOpen: false }">
             <button
                 type="button"
+                dusk="user-menu-trigger"
                 @click="userMenuOpen = !userMenuOpen"
                 class="flex items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 :aria-expanded="userMenuOpen"
@@ -91,6 +92,7 @@
                     @csrf
                     <button
                         type="submit"
+                        dusk="logout-button"
                         class="flex w-full items-center gap-2 px-3 py-2 text-xs text-red-600 transition-colors hover:bg-secondary cursor-pointer"
                     >
                         <x-lucide-log-out class="h-3.5 w-3.5" />

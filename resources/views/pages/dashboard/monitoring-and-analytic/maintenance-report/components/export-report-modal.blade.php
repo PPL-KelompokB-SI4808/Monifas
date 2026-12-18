@@ -3,7 +3,7 @@
 ])
 
 <div x-data="{ open: false }" class="relative">
-    <x-ui.button type="button" variant="outline" size="sm" @click="open = true">
+    <x-ui.button type="button" variant="outline" size="sm" dusk="mr-export-trigger" @click="open = true">
         <x-lucide-download class="h-4 w-4" />
         Ekspor / Cetak Laporan
     </x-ui.button>
@@ -16,6 +16,7 @@
     >
         <div
             @click.outside="open = false"
+            dusk="mr-export-modal"
             class="w-full max-w-md rounded-xl border border-border bg-surface p-5 shadow-lg"
         >
             <div class="flex items-start justify-between border-b border-border pb-3">
@@ -38,6 +39,7 @@
             <div class="mt-4 space-y-3">
                 <a
                     href="{{ route('monitoring-and-analytic.maintenance-report.export', array_merge($filters, ['export' => 'csv'])) }}"
+                    dusk="mr-export-csv-link"
                     class="flex items-center justify-between rounded-lg border border-border bg-background p-3 text-xs transition hover:border-primary hover:bg-secondary/50"
                 >
                     <div class="flex items-center gap-3">
@@ -54,6 +56,7 @@
 
                 <a
                     href="{{ route('monitoring-and-analytic.maintenance-report.export', array_merge($filters, ['export' => 'print'])) }}"
+                    dusk="mr-export-print-link"
                     target="_blank"
                     rel="noopener"
                     class="flex items-center justify-between rounded-lg border border-border bg-background p-3 text-xs transition hover:border-primary hover:bg-secondary/50"

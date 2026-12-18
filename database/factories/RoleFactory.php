@@ -28,4 +28,16 @@ class RoleFactory extends Factory
             'description' => fake()->sentence(),
         ];
     }
+
+    /**
+     * Create or resolve a role matching the given UserRole enum.
+     */
+    public function forRole(UserRole $role): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'name' => $role->label(),
+            'slug' => $role->value,
+            'description' => $role->label().' role',
+        ]);
+    }
 }

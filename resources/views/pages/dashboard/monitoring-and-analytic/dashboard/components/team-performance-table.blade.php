@@ -15,7 +15,7 @@
     $technicians = $technicianPerformance['technicians'] ?? [];
 @endphp
 
-<x-ui.card class="p-5">
+<x-ui.card dusk="team-performance-widget" class="p-5">
     <div class="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h3 class="text-sm font-bold text-foreground sm:text-base">
@@ -40,7 +40,7 @@
     </div>
 
     @if (empty($technicians))
-        <div class="flex flex-col items-center justify-center py-10 text-center">
+        <div dusk="team-performance-empty" class="flex flex-col items-center justify-center py-10 text-center">
             <x-lucide-users class="h-8 w-8 text-muted-foreground" />
             <p class="mt-2 text-sm font-medium text-foreground">Belum ada data penugasan teknisi</p>
             <p class="mt-1 text-xs text-muted-foreground">
@@ -49,7 +49,7 @@
         </div>
     @else
         <div class="mt-4 overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table dusk="team-performance-table" class="w-full text-left text-xs">
                 <thead>
                     <tr class="border-b border-border text-muted-foreground">
                         <th class="py-2.5 pr-4 font-semibold">Teknisi</th>

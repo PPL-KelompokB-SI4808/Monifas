@@ -26,6 +26,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <button
                     type="button"
+                    dusk="notifications-mark-all-btn"
                     @click="markAllAsRead()"
                     :disabled="unreadCount === 0 || isLoading"
                     class="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -36,6 +37,7 @@
 
                 <button
                     type="button"
+                    dusk="notifications-clear-all-btn"
                     @click="clearAll()"
                     :disabled="notifications.length === 0 || isLoading"
                     class="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-md border border-error/30 bg-error/10 px-3 py-1.5 text-xs font-medium text-error hover:bg-error/15 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -92,6 +94,7 @@
             <nav class="-mb-px flex gap-4 sm:gap-6 overflow-x-auto" aria-label="Filter status notifikasi">
                 <button
                     type="button"
+                    dusk="notifications-tab-all"
                     @click="setTab('all')"
                     :disabled="isLoading"
                     class="inline-flex min-h-11 items-center gap-2 border-b-2 py-2.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -107,6 +110,7 @@
 
                 <button
                     type="button"
+                    dusk="notifications-tab-unread"
                     @click="setTab('unread')"
                     :disabled="isLoading"
                     class="inline-flex min-h-11 items-center gap-2 border-b-2 py-2.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -122,6 +126,7 @@
 
                 <button
                     type="button"
+                    dusk="notifications-tab-read"
                     @click="setTab('read')"
                     :disabled="isLoading"
                     class="inline-flex min-h-11 items-center gap-2 border-b-2 py-2.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -154,6 +159,7 @@
         <div class="space-y-3" :aria-busy="isLoading">
             <template x-for="item in filteredNotifications" :key="item.id">
                 <div
+                    :dusk="`notification-item-${item.id}`"
                     class="relative flex flex-col sm:flex-row sm:items-start justify-between gap-4 rounded-xl border border-border bg-surface p-4 transition-colors"
                     :class="!item.is_read ? 'bg-primary/5 border-primary/25' : ''"
                 >
@@ -205,6 +211,7 @@
                                 <div class="mt-2.5">
                                     <button
                                         type="button"
+                                        :dusk="`notification-detail-${item.id}`"
                                         :disabled="isLoading"
                                         @click="markAsRead(item.id, item.action_url)"
                                         class="inline-flex min-h-11 sm:min-h-8 items-center gap-1.5 rounded-md text-xs font-semibold text-primary-hover hover:underline cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -222,6 +229,7 @@
                         <template x-if="!item.is_read">
                             <button
                                 type="button"
+                                :dusk="`notification-mark-read-${item.id}`"
                                 :disabled="isLoading"
                                 @click="markAsRead(item.id)"
                                 title="Tandai sebagai sudah dibaca"
@@ -234,6 +242,7 @@
 
                         <button
                             type="button"
+                            :dusk="`notification-delete-${item.id}`"
                             :disabled="isLoading"
                             @click="deleteNotification(item.id)"
                             title="Hapus notifikasi"
@@ -249,6 +258,7 @@
             <!-- Empty State -->
             <div
                 x-show="filteredNotifications.length === 0"
+                dusk="notifications-empty-state"
                 class="rounded-xl border border-dashed border-border bg-surface py-12 px-4 text-center"
             >
                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">

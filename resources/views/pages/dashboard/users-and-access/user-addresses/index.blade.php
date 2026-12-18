@@ -8,6 +8,7 @@
             </div>
             <a
                 href="{{ route('users-and-access.user-addresses.create') }}"
+                dusk="user-addresses-create-link"
                 class="inline-flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-2xs self-start sm:self-auto"
             >
                 <x-lucide-plus class="h-4 w-4" />
@@ -43,6 +44,7 @@
                     <input
                         type="text"
                         name="search"
+                        dusk="user-addresses-filter-search"
                         value="{{ $filters['search'] ?? '' }}"
                         placeholder="Cari label, gedung, alamat..."
                         class="w-full rounded-lg border border-border bg-background pl-9 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -53,6 +55,7 @@
                 <div>
                     <select
                         name="user_id"
+                        dusk="user-addresses-filter-user"
                         class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                     >
                         <option value="">Semua Pengguna</option>
@@ -68,6 +71,7 @@
                 <div>
                     <select
                         name="is_primary"
+                        dusk="user-addresses-filter-primary"
                         class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                     >
                         <option value="">Semua Status Utama</option>
@@ -80,6 +84,7 @@
                 <div class="flex items-center gap-2">
                     <button
                         type="submit"
+                        dusk="user-addresses-filter-submit"
                         class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-secondary px-3 py-2 text-xs font-medium text-foreground hover:bg-secondary/80 transition-colors"
                     >
                         <x-lucide-filter class="h-3.5 w-3.5" />
