@@ -3,7 +3,6 @@
 namespace App\Services\MonitoringAndAnalytic\SlaMonitoring;
 
 use App\Enums\AssignmentStatus;
-use App\Enums\NotificationType;
 use App\Enums\SlaComplianceStatus;
 use App\Models\Assignment;
 use App\Models\MaintenanceOfficer;
@@ -14,11 +13,7 @@ use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
-use InvalidArgumentException;
 
 class SlaMonitoringService
 {
@@ -28,17 +23,17 @@ class SlaMonitoringService
         AssignmentStatus::InProgress,
     ];
 
-    private const MONITORED_ASSIGNMENT_STATUSES = [
-        AssignmentStatus::Assigned,
-        AssignmentStatus::Accepted,
-        AssignmentStatus::InProgress,
-        AssignmentStatus::Completed,
-    ];
+    protected SlaLogSyncService $syncService;
 
     /**
      * Create a new SLA monitoring service.
      */
-    public function __construct(protected NotificationService $notificationService) {}
+    public function __construct(
+        protected NotificationService $notificationService,
+        ?SlaLogSyncService $syncService = null
+    ) {
+        $this->syncService = $syncService ?? new SlaLogSyncService($notificationService);
+    }
 
     /**
      * Evaluate the resolution SLA status for an assignment.
@@ -47,33 +42,7 @@ class SlaMonitoringService
         Assignment $assignment,
         ?CarbonInterface $now = null
     ): ?SlaComplianceStatus {
-        $dueAt = $assignment->sla_resolution_due_at;
-
-        if ($assignment->status === AssignmentStatus::Completed) {
-            return $assignment->completed_at !== null && $assignment->completed_at->lessThanOrEqualTo($dueAt)
-                ? SlaComplianceStatus::Met
-                : SlaComplianceStatus::Breached;
-        }
-
-        if (! in_array($assignment->status, self::ACTIVE_ASSIGNMENT_STATUSES, true)) {
-            return null;
-        }
-
-        $currentTime = $now ?? Carbon::now();
-
-        if ($currentTime->greaterThan($dueAt)) {
-            return SlaComplianceStatus::Breached;
-        }
-
-        $remainingSeconds = $dueAt->getTimestamp() - $currentTime->getTimestamp();
-        $createdAtTimestamp = $assignment->created_at?->getTimestamp() ?? $dueAt->getTimestamp();
-        $assignmentWindowSeconds = $dueAt->getTimestamp() - $createdAtTimestamp;
-
-        if ($remainingSeconds <= ($assignmentWindowSeconds * 0.25) || $remainingSeconds <= 7200) {
-            return SlaComplianceStatus::ApproachingDeadline;
-        }
-
-        return SlaComplianceStatus::OnTrack;
+        return $assignment->evaluateSlaStatus($now);
     }
 
     /**
@@ -81,10 +50,7 @@ class SlaMonitoringService
      */
     public function remainingMinutes(Assignment $assignment, ?CarbonInterface $now = null): int
     {
-        $currentTime = $now ?? Carbon::now();
-        $remainingSeconds = $assignment->sla_resolution_due_at->getTimestamp() - $currentTime->getTimestamp();
-
-        return (int) floor($remainingSeconds / 60);
+        return $assignment->slaRemainingMinutes($now);
     }
 
     /**
@@ -94,90 +60,7 @@ class SlaMonitoringService
      */
     public function syncLogs(?CarbonInterface $now = null): array
     {
-        $currentTime = $now ?? Carbon::now();
-        $counts = [
-            'created' => 0,
-            'updated' => 0,
-            'new_breaches' => 0,
-        ];
-
-        $assignments = Assignment::query()
-            ->whereIn('status', self::MONITORED_ASSIGNMENT_STATUSES)
-            ->orderBy('id')
-            ->lazyById(200);
-
-        foreach ($assignments as $assignment) {
-            $result = DB::transaction(function () use ($assignment, $currentTime): ?array {
-                $lockedAssignment = Assignment::query()
-                    ->lockForUpdate()
-                    ->findOrFail($assignment->id);
-
-                $lockedAssignment->load([
-                    'report.priority' => static fn (Relation $relation) => $relation->withTrashed(),
-                ]);
-
-                $evaluatedStatus = $this->evaluateAssignment($lockedAssignment, $currentTime);
-
-                if ($evaluatedStatus === null) {
-                    return null;
-                }
-
-                $slaLog = SlaLog::query()
-                    ->where('assignment_id', $lockedAssignment->id)
-                    ->lockForUpdate()
-                    ->first();
-
-                $wasCreated = $slaLog === null;
-                $slaLog ??= new SlaLog;
-
-                $wasAlreadyBreached = $slaLog->compliance_status === SlaComplianceStatus::Breached
-                    || $slaLog->breach_logged_at !== null;
-
-                if ($wasAlreadyBreached) {
-                    $evaluatedStatus = SlaComplianceStatus::Breached;
-                }
-
-                $isNewBreach = $evaluatedStatus === SlaComplianceStatus::Breached
-                    && $slaLog->breach_logged_at === null;
-
-                $slaLog->fill([
-                    'assignment_id' => $lockedAssignment->id,
-                    'report_id' => $lockedAssignment->report_id,
-                    'officer_id' => $lockedAssignment->officer_id,
-                    'priority_level' => $this->resolvePriorityLevel($lockedAssignment),
-                    'due_at' => $lockedAssignment->sla_resolution_due_at,
-                    'resolved_at' => $lockedAssignment->completed_at,
-                    'compliance_status' => $evaluatedStatus,
-                    'delay_minutes' => $this->delayMinutes($lockedAssignment, $currentTime),
-                ]);
-
-                if ($isNewBreach) {
-                    $slaLog->breach_logged_at = $currentTime;
-                }
-
-                $slaLog->save();
-
-                if ($isNewBreach) {
-                    $this->sendBreachNotifications($lockedAssignment);
-                }
-
-                return [
-                    'created' => (int) $wasCreated,
-                    'updated' => (int) ! $wasCreated,
-                    'new_breaches' => (int) $isNewBreach,
-                ];
-            });
-
-            if ($result === null) {
-                continue;
-            }
-
-            $counts['created'] += $result['created'];
-            $counts['updated'] += $result['updated'];
-            $counts['new_breaches'] += $result['new_breaches'];
-        }
-
-        return $counts;
+        return $this->syncService->syncLogs($now);
     }
 
     /**
@@ -196,7 +79,7 @@ class SlaMonitoringService
     public function getComplianceSummary(array $filters = [], ?CarbonInterface $now = null): array
     {
         $currentTime = $now ?? Carbon::now();
-        $activeAssignments = $this->applyAssignmentFilters(Assignment::query(), $filters)
+        $activeAssignments = $this->applyDateAndScopeFilters(Assignment::query(), $filters, 'sla_resolution_due_at')
             ->whereIn('status', self::ACTIVE_ASSIGNMENT_STATUSES)
             ->get(['id', 'status', 'created_at', 'sla_resolution_due_at']);
 
@@ -204,7 +87,7 @@ class SlaMonitoringService
         $overdue = 0;
 
         foreach ($activeAssignments as $assignment) {
-            $status = $this->evaluateAssignment($assignment, $currentTime);
+            $status = $assignment->evaluateSlaStatus($currentTime);
 
             if ($status === SlaComplianceStatus::ApproachingDeadline) {
                 $approachingDeadline++;
@@ -213,14 +96,9 @@ class SlaMonitoringService
             }
         }
 
-        $logQuery = $this->applyLogFilters(SlaLog::query(), $filters);
-        $met = (clone $logQuery)
-            ->where('compliance_status', SlaComplianceStatus::Met->value)
-            ->count();
-        $recordedBreaches = (clone $logQuery)
-            ->where('compliance_status', SlaComplianceStatus::Breached->value)
-            ->count();
-        $decidedAssignments = $met + $recordedBreaches;
+        $logQuery = $this->applyDateAndScopeFilters(SlaLog::query(), $filters, 'due_at');
+        $met = (clone $logQuery)->where('compliance_status', SlaComplianceStatus::Met->value)->count();
+        $recordedBreaches = (clone $logQuery)->where('compliance_status', SlaComplianceStatus::Breached->value)->count();
 
         return [
             'active_assignments' => $activeAssignments->count(),
@@ -228,9 +106,7 @@ class SlaMonitoringService
             'overdue' => $overdue,
             'met' => $met,
             'recorded_breaches' => $recordedBreaches,
-            'compliance_rate' => $decidedAssignments > 0
-                ? round(($met / $decidedAssignments) * 100, 1)
-                : null,
+            'compliance_rate' => $this->complianceRate($met, $recordedBreaches),
         ];
     }
 
@@ -243,7 +119,7 @@ class SlaMonitoringService
     public function getActiveAssignments(array $filters = [], ?CarbonInterface $now = null): Collection
     {
         $currentTime = $now ?? Carbon::now();
-        $assignments = $this->applyAssignmentFilters(Assignment::query(), $filters)
+        $assignments = $this->applyDateAndScopeFilters(Assignment::query(), $filters, 'sla_resolution_due_at')
             ->with(['report.priority', 'report.facility', 'officer.user'])
             ->whereIn('status', self::ACTIVE_ASSIGNMENT_STATUSES)
             ->orderBy('sla_resolution_due_at')
@@ -251,14 +127,8 @@ class SlaMonitoringService
             ->get();
 
         $assignments->each(function (Assignment $assignment) use ($currentTime): void {
-            $assignment->setAttribute(
-                'sla_compliance_status',
-                $this->evaluateAssignment($assignment, $currentTime)
-            );
-            $assignment->setAttribute(
-                'remaining_minutes',
-                $this->remainingMinutes($assignment, $currentTime)
-            );
+            $assignment->setAttribute('sla_compliance_status', $assignment->evaluateSlaStatus($currentTime));
+            $assignment->setAttribute('remaining_minutes', $assignment->slaRemainingMinutes($currentTime));
         });
 
         return $assignments;
@@ -272,7 +142,7 @@ class SlaMonitoringService
      */
     public function getWorkloadDistribution(array $filters = []): Collection
     {
-        return $this->applyAssignmentFilters(Assignment::query(), $filters)
+        return $this->applyDateAndScopeFilters(Assignment::query(), $filters, 'sla_resolution_due_at')
             ->select('officer_id')
             ->selectRaw('COUNT(*) as active_tasks')
             ->with('officer.user')
@@ -281,15 +151,7 @@ class SlaMonitoringService
             ->orderByDesc('active_tasks')
             ->orderBy('officer_id')
             ->get()
-            ->map(function (Assignment $assignment): array {
-                $officerId = (int) $assignment->officer_id;
-
-                return [
-                    'officer_id' => $officerId,
-                    'officer_name' => $assignment->officer?->user?->name ?? 'Petugas #'.$officerId,
-                    'active_tasks' => (int) $assignment->getAttribute('active_tasks'),
-                ];
-            });
+            ->map(fn (Assignment $assignment): array => $this->mapWorkloadRow($assignment));
     }
 
     /**
@@ -323,7 +185,7 @@ class SlaMonitoringService
      */
     public function paginateBreachLogs(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
-        return $this->applyLogFilters(SlaLog::query(), $filters)
+        return $this->applyDateAndScopeFilters(SlaLog::query(), $filters, 'due_at')
             ->where('compliance_status', SlaComplianceStatus::Breached->value)
             ->with(['assignment', 'report', 'officer.user'])
             ->orderByDesc('breach_logged_at')
@@ -348,59 +210,15 @@ class SlaMonitoringService
      */
     public function getOfficerEvaluation(array $filters = []): Collection
     {
-        $evaluations = $this->applyLogFilters(SlaLog::query(), $filters)
-            ->select('officer_id')
-            ->selectRaw('COUNT(*) as total')
-            ->selectRaw(
-                'SUM(CASE WHEN compliance_status = ? THEN 1 ELSE 0 END) as met_count',
-                [SlaComplianceStatus::Met->value]
-            )
-            ->selectRaw(
-                'SUM(CASE WHEN compliance_status = ? THEN 1 ELSE 0 END) as breached_count',
-                [SlaComplianceStatus::Breached->value]
-            )
+        return $this->baseLogAggregationQuery($filters, 'officer_id')
             ->selectRaw(
                 'AVG(CASE WHEN compliance_status = ? THEN delay_minutes END) as average_delay_minutes',
                 [SlaComplianceStatus::Breached->value]
             )
             ->with('officer.user')
-            ->groupBy('officer_id')
             ->get()
-            ->map(function (SlaLog $slaLog): array {
-                $met = (int) $slaLog->getAttribute('met_count');
-                $breached = (int) $slaLog->getAttribute('breached_count');
-                $officerId = (int) $slaLog->officer_id;
-                $averageDelayMinutes = $slaLog->getAttribute('average_delay_minutes');
-
-                return [
-                    'officer_id' => $officerId,
-                    'officer_name' => $slaLog->officer?->user?->name ?? 'Petugas #'.$officerId,
-                    'total' => (int) $slaLog->getAttribute('total'),
-                    'met' => $met,
-                    'breached' => $breached,
-                    'compliance_rate' => $this->complianceRate($met, $breached),
-                    'average_delay_minutes' => $averageDelayMinutes === null
-                        ? null
-                        : round((float) $averageDelayMinutes, 1),
-                ];
-            });
-
-        return $evaluations
-            ->sort(function (array $first, array $second): int {
-                $firstRate = $first['compliance_rate'];
-                $secondRate = $second['compliance_rate'];
-
-                if ($firstRate === null && $secondRate !== null) {
-                    return 1;
-                }
-
-                if ($secondRate === null && $firstRate !== null) {
-                    return -1;
-                }
-
-                return ($secondRate <=> $firstRate)
-                    ?: ($first['officer_id'] <=> $second['officer_id']);
-            })
+            ->map(fn (SlaLog $slaLog): array => $this->mapOfficerEvaluationRow($slaLog))
+            ->sort(fn (array $first, array $second): int => $this->compareOfficerEvaluations($first, $second))
             ->values();
     }
 
@@ -418,18 +236,7 @@ class SlaMonitoringService
      */
     public function getPriorityBreakdown(array $filters = []): Collection
     {
-        return $this->applyLogFilters(SlaLog::query(), $filters)
-            ->select('priority_level')
-            ->selectRaw('COUNT(*) as total')
-            ->selectRaw(
-                'SUM(CASE WHEN compliance_status = ? THEN 1 ELSE 0 END) as met_count',
-                [SlaComplianceStatus::Met->value]
-            )
-            ->selectRaw(
-                'SUM(CASE WHEN compliance_status = ? THEN 1 ELSE 0 END) as breached_count',
-                [SlaComplianceStatus::Breached->value]
-            )
-            ->groupBy('priority_level')
+        return $this->baseLogAggregationQuery($filters, 'priority_level')
             ->orderBy('priority_level')
             ->get()
             ->map(function (SlaLog $slaLog): array {
@@ -447,135 +254,110 @@ class SlaMonitoringService
     }
 
     /**
-     * Apply filters to assignment queries using the resolution deadline.
+     * Build a shared grouped SLA log aggregation query for officer or priority breakdowns.
      *
-     * @param  Builder<Assignment>  $query
-     * @param  array<string, mixed>  $filters
-     * @return Builder<Assignment>
-     */
-    private function applyAssignmentFilters(Builder $query, array $filters): Builder
-    {
-        return $query
-            ->when(filled($filters['start_date'] ?? null), function (Builder $query) use ($filters): void {
-                $query->where(
-                    'sla_resolution_due_at',
-                    '>=',
-                    Carbon::parse((string) $filters['start_date'])->startOfDay()
-                );
-            })
-            ->when(filled($filters['end_date'] ?? null), function (Builder $query) use ($filters): void {
-                $query->where(
-                    'sla_resolution_due_at',
-                    '<=',
-                    Carbon::parse((string) $filters['end_date'])->endOfDay()
-                );
-            })
-            ->when(
-                filled($filters['officer_id'] ?? null),
-                fn (Builder $query) => $query->where('officer_id', $filters['officer_id'])
-            )
-            ->when(filled($filters['priority_id'] ?? null), function (Builder $query) use ($filters): void {
-                $query->whereHas(
-                    'report.priority',
-                    fn (Builder $priorityQuery) => $priorityQuery->whereKey($filters['priority_id'])
-                );
-            });
-    }
-
-    /**
-     * Apply filters to SLA log queries using the stored deadline.
-     *
-     * @param  Builder<SlaLog>  $query
      * @param  array<string, mixed>  $filters
      * @return Builder<SlaLog>
      */
-    private function applyLogFilters(Builder $query, array $filters): Builder
+    private function baseLogAggregationQuery(array $filters, string $groupColumn): Builder
+    {
+        return $this->applyDateAndScopeFilters(SlaLog::query(), $filters, 'due_at')
+            ->select($groupColumn)
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw('SUM(CASE WHEN compliance_status = ? THEN 1 ELSE 0 END) as met_count', [SlaComplianceStatus::Met->value])
+            ->selectRaw('SUM(CASE WHEN compliance_status = ? THEN 1 ELSE 0 END) as breached_count', [SlaComplianceStatus::Breached->value])
+            ->groupBy($groupColumn);
+    }
+
+    /**
+     * Apply date window, officer, and priority filters to Assignment or SlaLog queries.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  array<string, mixed>  $filters
+     * @return Builder<TModel>
+     */
+    private function applyDateAndScopeFilters(Builder $query, array $filters, string $dateColumn): Builder
     {
         return $query
-            ->when(filled($filters['start_date'] ?? null), function (Builder $query) use ($filters): void {
-                $query->where(
-                    'due_at',
-                    '>=',
-                    Carbon::parse((string) $filters['start_date'])->startOfDay()
-                );
+            ->when(filled($filters['start_date'] ?? null), function (Builder $q) use ($filters, $dateColumn): void {
+                $q->where($dateColumn, '>=', Carbon::parse((string) $filters['start_date'])->startOfDay());
             })
-            ->when(filled($filters['end_date'] ?? null), function (Builder $query) use ($filters): void {
-                $query->where(
-                    'due_at',
-                    '<=',
-                    Carbon::parse((string) $filters['end_date'])->endOfDay()
-                );
+            ->when(filled($filters['end_date'] ?? null), function (Builder $q) use ($filters, $dateColumn): void {
+                $q->where($dateColumn, '<=', Carbon::parse((string) $filters['end_date'])->endOfDay());
             })
-            ->when(
-                filled($filters['officer_id'] ?? null),
-                fn (Builder $query) => $query->where('officer_id', $filters['officer_id'])
-            )
-            ->when(filled($filters['priority_id'] ?? null), function (Builder $query) use ($filters): void {
-                $query->whereHas(
-                    'report.priority',
-                    fn (Builder $priorityQuery) => $priorityQuery->whereKey($filters['priority_id'])
-                );
+            ->when(filled($filters['officer_id'] ?? null), fn (Builder $q) => $q->where('officer_id', $filters['officer_id']))
+            ->when(filled($filters['priority_id'] ?? null), function (Builder $q) use ($filters): void {
+                $q->whereHas('report.priority', fn (Builder $pq) => $pq->whereKey($filters['priority_id']));
             });
     }
 
     /**
-     * Get the snapshot priority level enum value for an assignment.
+     * Map an aggregated Assignment row to a workload distribution entry.
+     *
+     * @return array{officer_id: int, officer_name: string, active_tasks: int}
      */
-    private function resolvePriorityLevel(Assignment $assignment): string
+    private function mapWorkloadRow(Assignment $assignment): array
     {
-        if ($assignment->report_id === null) {
-            return 'preventif';
-        }
+        $officerId = (int) $assignment->officer_id;
 
-        $priorityLevel = $assignment->report?->priority?->level;
-
-        if ($priorityLevel === null) {
-            throw new InvalidArgumentException('Prioritas SLA pada laporan tidak ditemukan.');
-        }
-
-        return $priorityLevel->value;
+        return [
+            'officer_id' => $officerId,
+            'officer_name' => $assignment->officer?->user->name ?? 'Petugas #'.$officerId,
+            'active_tasks' => (int) $assignment->getAttribute('active_tasks'),
+        ];
     }
 
     /**
-     * Calculate late minutes relative to the assignment's resolution deadline.
+     * Map an aggregated SlaLog row to an officer evaluation array.
+     *
+     * @return array{
+     *     officer_id: int,
+     *     officer_name: string,
+     *     total: int,
+     *     met: int,
+     *     breached: int,
+     *     compliance_rate: float|null,
+     *     average_delay_minutes: float|null
+     * }
      */
-    private function delayMinutes(Assignment $assignment, CarbonInterface $now): int
+    private function mapOfficerEvaluationRow(SlaLog $slaLog): array
     {
-        $resolvedAt = $assignment->completed_at ?? $now;
-        $delaySeconds = $resolvedAt->getTimestamp() - $assignment->sla_resolution_due_at->getTimestamp();
+        $met = (int) $slaLog->getAttribute('met_count');
+        $breached = (int) $slaLog->getAttribute('breached_count');
+        $officerId = (int) $slaLog->officer_id;
+        $averageDelayMinutes = $slaLog->getAttribute('average_delay_minutes');
 
-        return max(0, (int) floor($delaySeconds / 60));
+        return [
+            'officer_id' => $officerId,
+            'officer_name' => $slaLog->officer?->user->name ?? 'Petugas #'.$officerId,
+            'total' => (int) $slaLog->getAttribute('total'),
+            'met' => $met,
+            'breached' => $breached,
+            'compliance_rate' => $this->complianceRate($met, $breached),
+            'average_delay_minutes' => $averageDelayMinutes === null ? null : round((float) $averageDelayMinutes, 1),
+        ];
     }
 
     /**
-     * Notify the assigned officer and supervisor about a newly recorded breach.
+     * Compare two officer evaluation rows by descending compliance rate (nulls last), then officer ID.
+     *
+     * @param  array{officer_id: int, compliance_rate: float|null}  $first
+     * @param  array{officer_id: int, compliance_rate: float|null}  $second
      */
-    private function sendBreachNotifications(Assignment $assignment): void
+    private function compareOfficerEvaluations(array $first, array $second): int
     {
-        $officer = MaintenanceOfficer::withTrashed()->find($assignment->officer_id);
-
-        if ($officer === null) {
-            throw new InvalidArgumentException('Petugas pada penugasan tidak ditemukan.');
+        if ($first['compliance_rate'] === null && $second['compliance_rate'] !== null) {
+            return 1;
         }
 
-        $subject = $assignment->report?->ticket_number !== null
-            ? 'laporan #'.$assignment->report->ticket_number
-            : 'tugas pemeliharaan preventif';
-        $message = "Tenggat penyelesaian {$subject} telah terlewati.";
-        $recipientIds = array_unique([$officer->user_id, $assignment->assigned_by]);
-        $actionUrl = Route::has('monitoring-and-analytic.sla-monitoring.index')
-            ? route('monitoring-and-analytic.sla-monitoring.index')
-            : null;
-
-        foreach ($recipientIds as $recipientId) {
-            $this->notificationService->send(
-                user: (int) $recipientId,
-                type: NotificationType::SlaWarning,
-                title: 'Peringatan SLA',
-                message: $message,
-                actionUrl: $actionUrl,
-            );
+        if ($second['compliance_rate'] === null && $first['compliance_rate'] !== null) {
+            return -1;
         }
+
+        return ($second['compliance_rate'] <=> $first['compliance_rate'])
+            ?: ($first['officer_id'] <=> $second['officer_id']);
     }
 
     /**

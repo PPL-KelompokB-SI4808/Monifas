@@ -3,13 +3,16 @@
 namespace App\Models;
 
 use App\Enums\AssignmentStatus;
+use App\Enums\SlaComplianceStatus;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Database\Factories\AssignmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use InvalidArgumentException;
 
 /**
  * @property AssignmentStatus $status
@@ -113,5 +116,91 @@ class Assignment extends Model
     public function slaLog(): HasOne
     {
         return $this->hasOne(SlaLog::class, 'assignment_id');
+    }
+
+    /**
+     * Evaluate this assignment's resolution SLA compliance status.
+     */
+    public function evaluateSlaStatus(?CarbonInterface $now = null): ?SlaComplianceStatus
+    {
+        $dueAt = $this->sla_resolution_due_at;
+
+        if ($this->status === AssignmentStatus::Completed) {
+            return $this->completed_at !== null && $this->completed_at->lessThanOrEqualTo($dueAt)
+                ? SlaComplianceStatus::Met
+                : SlaComplianceStatus::Breached;
+        }
+
+        if (! $this->isActiveForSla()) {
+            return null;
+        }
+
+        $currentTime = $now ?? Carbon::now();
+
+        if ($currentTime->greaterThan($dueAt)) {
+            return SlaComplianceStatus::Breached;
+        }
+
+        $remainingSeconds = $dueAt->getTimestamp() - $currentTime->getTimestamp();
+        $createdAtTimestamp = $this->created_at?->getTimestamp() ?? $dueAt->getTimestamp();
+        $windowSeconds = $dueAt->getTimestamp() - $createdAtTimestamp;
+
+        if ($remainingSeconds <= ($windowSeconds * 0.25) || $remainingSeconds <= 7200) {
+            return SlaComplianceStatus::ApproachingDeadline;
+        }
+
+        return SlaComplianceStatus::OnTrack;
+    }
+
+    /**
+     * Determine whether the assignment is currently active for SLA tracking.
+     */
+    public function isActiveForSla(): bool
+    {
+        return in_array($this->status, [
+            AssignmentStatus::Assigned,
+            AssignmentStatus::Accepted,
+            AssignmentStatus::InProgress,
+        ], true);
+    }
+
+    /**
+     * Calculate whole minutes remaining until the resolution deadline.
+     */
+    public function slaRemainingMinutes(?CarbonInterface $now = null): int
+    {
+        $currentTime = $now ?? Carbon::now();
+        $remainingSeconds = $this->sla_resolution_due_at->getTimestamp() - $currentTime->getTimestamp();
+
+        return (int) floor($remainingSeconds / 60);
+    }
+
+    /**
+     * Calculate overdue minutes relative to the resolution deadline.
+     */
+    public function slaDelayMinutes(CarbonInterface $now): int
+    {
+        $resolvedAt = $this->completed_at ?? $now;
+        $delaySeconds = $resolvedAt->getTimestamp() - $this->sla_resolution_due_at->getTimestamp();
+
+        return max(0, (int) floor($delaySeconds / 60));
+    }
+
+    /**
+     * Resolve the snapshot priority level string used for SLA logs.
+     */
+    public function resolveSlaPriorityLevel(): string
+    {
+        if ($this->report_id === null) {
+            return 'preventif';
+        }
+
+        $priorityLevel = $this->report?->priority?->level;
+
+        if ($priorityLevel === null) {
+            throw new InvalidArgumentException('Prioritas SLA pada laporan tidak ditemukan.');
+        }
+
+        return $priorityLevel->value;
     }
 }

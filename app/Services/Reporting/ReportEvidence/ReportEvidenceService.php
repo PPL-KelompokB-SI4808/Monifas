@@ -3,9 +3,6 @@
 namespace App\Services\Reporting\ReportEvidence;
 
 use App\Enums\EvidenceMediaType;
-use App\Enums\NotificationType;
-use App\Enums\Permission;
-use App\Enums\UserRole;
 use App\Models\Report;
 use App\Models\ReportDiscussion;
 use App\Models\ReportEvidence;
@@ -13,11 +10,9 @@ use App\Models\User;
 use App\Services\UsersAndAccess\Users\NotificationService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -35,9 +30,18 @@ class ReportEvidenceService
      */
     public const STORAGE_DIR_PREFIX = 'report-evidences';
 
+    protected ReportDiscussionService $discussionService;
+
+    protected ReportEvidenceQueryService $queryService;
+
     public function __construct(
-        protected NotificationService $notificationService
-    ) {}
+        protected NotificationService $notificationService,
+        ?ReportDiscussionService $discussionService = null,
+        ?ReportEvidenceQueryService $queryService = null
+    ) {
+        $this->discussionService = $discussionService ?? new ReportDiscussionService($notificationService);
+        $this->queryService = $queryService ?? new ReportEvidenceQueryService;
+    }
 
     /**
      * Ambil daftar bukti media lintas laporan secara terpaginasi sesuai hak akses viewer.
@@ -47,68 +51,7 @@ class ReportEvidenceService
      */
     public function getPaginatedEvidences(array $filters = [], int $perPage = 12, ?User $viewer = null): LengthAwarePaginator
     {
-        return ReportEvidence::query()
-            ->with(['report.reporter', 'uploader'])
-            ->when(true, function (Builder $query) use ($viewer): void {
-                if (! $viewer instanceof User || ! $viewer->is_active) {
-                    $query->whereRaw('1 = 0');
-
-                    return;
-                }
-
-                if (
-                    $viewer->hasPermission(Permission::ReportingReportsViewAll)
-                    || $viewer->hasPermission(Permission::ReportingReportsManageAll)
-                    || $viewer->hasRole(UserRole::Admin)
-                    || $viewer->hasRole(UserRole::Supervisor)
-                ) {
-                    return;
-                }
-
-                if ($viewer->hasRole(UserRole::Technician)) {
-                    $officerId = $viewer->maintenanceOfficer?->id;
-
-                    if ($officerId === null) {
-                        $query->whereRaw('1 = 0');
-
-                        return;
-                    }
-
-                    $query->whereHas('report', function (Builder $rq) use ($officerId): void {
-                        $rq->whereHas('assignments', fn (Builder $aq) => $aq->where('officer_id', $officerId))
-                            ->orWhereHas('repairs', fn (Builder $rpq) => $rpq->where('officer_id', $officerId));
-                    });
-
-                    return;
-                }
-
-                $query->whereHas('report', fn (Builder $rq) => $rq->where('reporter_id', $viewer->id));
-            })
-            ->when($filters['search'] ?? null, function (Builder $query, mixed $search): void {
-                $term = trim((string) $search);
-                if ($term === '') {
-                    return;
-                }
-
-                $query->where(function (Builder $q) use ($term): void {
-                    $q->where('original_name', 'like', "%{$term}%")
-                        ->orWhere('caption', 'like', "%{$term}%")
-                        ->orWhereHas('report', function (Builder $rq) use ($term): void {
-                            $rq->where('ticket_number', 'like', "%{$term}%")
-                                ->orWhere('title', 'like', "%{$term}%");
-                        });
-                });
-            })
-            ->when($filters['media_type'] ?? null, function (Builder $query, mixed $mediaType): void {
-                $enum = EvidenceMediaType::tryFrom((string) $mediaType);
-                if ($enum !== null) {
-                    $query->where('media_type', $enum->value);
-                }
-            })
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->paginate($perPage)
-            ->withQueryString();
+        return $this->queryService->paginate($filters, $perPage, $viewer);
     }
 
     /**
@@ -136,36 +79,19 @@ class ReportEvidenceService
         User|int $uploader,
         ?string $caption = null
     ): ReportEvidence {
-        $mimeType = (string) ($file->getMimeType() ?? $file->getClientMimeType() ?? '');
-        $mediaType = EvidenceMediaType::fromMimeType($mimeType);
-
-        if ($mediaType === null) {
-            throw new InvalidArgumentException('Tipe MIME file bukti tidak didukung.');
-        }
-
+        $fileAttributes = $this->storeUploadedFile($file, $report->id);
         $uploaderId = $uploader instanceof User ? $uploader->id : $uploader;
-        $directory = self::STORAGE_DIR_PREFIX.'/'.$report->id;
-        $storedPath = $file->store($directory, self::PRIVATE_DISK);
-
-        if ($storedPath === false) {
-            throw new InvalidArgumentException('Gagal menyimpan file bukti ke penyimpanan privat.');
-        }
 
         try {
-            return DB::transaction(function () use ($report, $uploaderId, $storedPath, $file, $mimeType, $mediaType, $caption): ReportEvidence {
-                return ReportEvidence::create([
+            return DB::transaction(function () use ($report, $uploaderId, $fileAttributes, $caption): ReportEvidence {
+                return ReportEvidence::create(array_merge($fileAttributes, [
                     'report_id' => $report->id,
                     'uploaded_by' => $uploaderId,
-                    'file_path' => $storedPath,
-                    'original_name' => $file->getClientOriginalName(),
-                    'mime_type' => $mimeType,
-                    'media_type' => $mediaType,
-                    'file_size' => $file->getSize() ?: 0,
-                    'caption' => $caption !== null && trim($caption) !== '' ? trim($caption) : null,
-                ]);
+                    'caption' => $this->normalizeCaption($caption),
+                ]));
             });
         } catch (\Throwable $e) {
-            Storage::disk(self::PRIVATE_DISK)->delete($storedPath);
+            Storage::disk(self::PRIVATE_DISK)->delete($fileAttributes['file_path']);
             throw $e;
         }
     }
@@ -182,31 +108,12 @@ class ReportEvidenceService
     ): ReportEvidence {
         $oldPath = $evidence->file_path;
         $newPath = null;
-        $updatePayload = [
-            'caption' => $caption !== null && trim($caption) !== '' ? trim($caption) : null,
-        ];
+        $updatePayload = ['caption' => $this->normalizeCaption($caption)];
 
         if ($newFile !== null) {
-            $mimeType = (string) ($newFile->getMimeType() ?? $newFile->getClientMimeType() ?? '');
-            $mediaType = EvidenceMediaType::fromMimeType($mimeType);
-
-            if ($mediaType === null) {
-                throw new InvalidArgumentException('Tipe MIME file bukti tidak didukung.');
-            }
-
-            $directory = self::STORAGE_DIR_PREFIX.'/'.$evidence->report_id;
-            $storedPath = $newFile->store($directory, self::PRIVATE_DISK);
-
-            if ($storedPath === false) {
-                throw new InvalidArgumentException('Gagal menyimpan file bukti baru ke penyimpanan privat.');
-            }
-
-            $newPath = $storedPath;
-            $updatePayload['file_path'] = $newPath;
-            $updatePayload['original_name'] = $newFile->getClientOriginalName();
-            $updatePayload['mime_type'] = $mimeType;
-            $updatePayload['media_type'] = $mediaType;
-            $updatePayload['file_size'] = $newFile->getSize() ?: 0;
+            $fileAttributes = $this->storeUploadedFile($newFile, $evidence->report_id);
+            $newPath = $fileAttributes['file_path'];
+            $updatePayload = array_merge($updatePayload, $fileAttributes);
         }
 
         try {
@@ -254,7 +161,7 @@ class ReportEvidenceService
      */
     public static function deleteStoredFiles(array $filePaths): void
     {
-        $paths = array_values(array_filter($filePaths, fn (mixed $path): bool => is_string($path) && $path !== ''));
+        $paths = array_values(array_filter($filePaths, fn (string $path): bool => $path !== ''));
 
         if ($paths !== []) {
             Storage::disk(self::PRIVATE_DISK)->delete($paths);
@@ -266,41 +173,9 @@ class ReportEvidenceService
      */
     public function canAccessEvidence(User $user, Report|ReportEvidence $target): bool
     {
-        if (! $user->is_active) {
-            return false;
-        }
-
         $report = $target instanceof ReportEvidence ? $target->report : $target;
 
-        if (! $report instanceof Report) {
-            return false;
-        }
-
-        if (
-            $user->hasPermission(Permission::ReportingReportsViewAll)
-            || $user->hasPermission(Permission::ReportingReportsManageAll)
-            || $user->hasRole(UserRole::Admin)
-            || $user->hasRole(UserRole::Supervisor)
-        ) {
-            return true;
-        }
-
-        if ($report->reporter_id !== null && (int) $report->reporter_id === (int) $user->id) {
-            return true;
-        }
-
-        if ($user->hasRole(UserRole::Technician)) {
-            $officerId = $user->maintenanceOfficer?->id;
-
-            if ($officerId === null) {
-                return false;
-            }
-
-            return $report->assignments()->where('officer_id', $officerId)->exists()
-                || $report->repairs()->where('officer_id', $officerId)->exists();
-        }
-
-        return false;
+        return $report instanceof Report && $report->isAccessibleBy($user);
     }
 
     /**
@@ -322,19 +197,18 @@ class ReportEvidenceService
         }
 
         $safeName = str_replace(['"', '\\', '/', "\r", "\n"], '_', $evidence->original_name);
+        $headers = [
+            'Content-Type' => $evidence->mime_type,
+            'X-Content-Type-Options' => 'nosniff',
+        ];
 
         if ($download) {
-            return $disk->download($evidence->file_path, $safeName, [
-                'Content-Type' => $evidence->mime_type,
-                'X-Content-Type-Options' => 'nosniff',
-            ]);
+            return $disk->download($evidence->file_path, $safeName, $headers);
         }
 
-        return $disk->response($evidence->file_path, $safeName, [
-            'Content-Type' => $evidence->mime_type,
-            'Content-Disposition' => 'inline; filename="'.$safeName.'"',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        $headers['Content-Disposition'] = 'inline; filename="'.$safeName.'"';
+
+        return $disk->response($evidence->file_path, $safeName, $headers);
     }
 
     /**
@@ -344,11 +218,7 @@ class ReportEvidenceService
      */
     public function getDiscussionsByReport(Report $report): Collection
     {
-        return $report->discussions()
-            ->with('user.role')
-            ->orderBy('created_at', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
+        return $this->discussionService->getByReport($report);
     }
 
     /**
@@ -362,38 +232,7 @@ class ReportEvidenceService
         string $message,
         bool $isFollowUpNote = false
     ): ReportDiscussion {
-        $trimmedMessage = trim($message);
-
-        if ($trimmedMessage === '') {
-            throw new InvalidArgumentException('Pesan diskusi wajib diisi.');
-        }
-
-        $authorId = $author instanceof User ? $author->id : $author;
-
-        return DB::transaction(function () use ($report, $authorId, $trimmedMessage, $isFollowUpNote): ReportDiscussion {
-            $discussion = ReportDiscussion::create([
-                'report_id' => $report->id,
-                'user_id' => $authorId,
-                'message' => $trimmedMessage,
-                'is_follow_up_note' => $isFollowUpNote,
-            ]);
-
-            if ($report->reporter_id !== null && (int) $report->reporter_id !== (int) $authorId) {
-                $actionUrl = Route::has('reporting.reports.show')
-                    ? route('reporting.reports.show', $report)
-                    : null;
-
-                $this->notificationService->send(
-                    user: $report->reporter_id,
-                    type: NotificationType::ReportStatusChanged,
-                    title: $isFollowUpNote ? 'Catatan Tindak Lanjut Baru' : 'Komentar Baru pada Laporan',
-                    message: "Ada pembaruan diskusi pada laporan #{$report->ticket_number}.",
-                    actionUrl: $actionUrl,
-                );
-            }
-
-            return $discussion->fresh(['user.role']) ?? $discussion;
-        });
+        return $this->discussionService->store($report, $author, $message, $isFollowUpNote);
     }
 
     /**
@@ -406,23 +245,7 @@ class ReportEvidenceService
         string $message,
         ?bool $isFollowUpNote = null
     ): ReportDiscussion {
-        $trimmedMessage = trim($message);
-
-        if ($trimmedMessage === '') {
-            throw new InvalidArgumentException('Pesan diskusi wajib diisi.');
-        }
-
-        return DB::transaction(function () use ($discussion, $trimmedMessage, $isFollowUpNote): ReportDiscussion {
-            $payload = ['message' => $trimmedMessage];
-
-            if ($isFollowUpNote !== null) {
-                $payload['is_follow_up_note'] = $isFollowUpNote;
-            }
-
-            $discussion->update($payload);
-
-            return $discussion->fresh(['user.role']) ?? $discussion;
-        });
+        return $this->discussionService->update($discussion, $message, $isFollowUpNote);
     }
 
     /**
@@ -430,8 +253,49 @@ class ReportEvidenceService
      */
     public function deleteDiscussion(ReportDiscussion $discussion): bool
     {
-        return DB::transaction(function () use ($discussion): bool {
-            return (bool) $discussion->delete();
-        });
+        return $this->discussionService->delete($discussion);
+    }
+
+    /**
+     * Validate MIME type and persist an uploaded evidence file onto the private disk.
+     *
+     * @return array{
+     *     file_path: string,
+     *     original_name: string,
+     *     mime_type: string,
+     *     media_type: EvidenceMediaType,
+     *     file_size: int
+     * }
+     */
+    private function storeUploadedFile(UploadedFile $file, int $reportId): array
+    {
+        $mimeType = $file->getMimeType() ?? $file->getClientMimeType();
+        $mediaType = EvidenceMediaType::fromMimeType($mimeType);
+
+        if ($mediaType === null) {
+            throw new InvalidArgumentException('Tipe MIME file bukti tidak didukung.');
+        }
+
+        $storedPath = $file->store(self::STORAGE_DIR_PREFIX.'/'.$reportId, self::PRIVATE_DISK);
+
+        if ($storedPath === false) {
+            throw new InvalidArgumentException('Gagal menyimpan file bukti ke penyimpanan privat.');
+        }
+
+        return [
+            'file_path' => $storedPath,
+            'original_name' => $file->getClientOriginalName(),
+            'mime_type' => $mimeType,
+            'media_type' => $mediaType,
+            'file_size' => $file->getSize() ?: 0,
+        ];
+    }
+
+    /**
+     * Trim optional evidence caption to null when empty.
+     */
+    private function normalizeCaption(?string $caption): ?string
+    {
+        return $caption !== null && trim($caption) !== '' ? trim($caption) : null;
     }
 }

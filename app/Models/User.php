@@ -115,4 +115,14 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return RolePermissionMatrix::defaultDashboardRouteFor($this);
     }
+
+    /**
+     * Determine whether this user has unrestricted read access across all reports.
+     */
+    public function canViewAllReports(): bool
+    {
+        return $this->hasPermission(Permission::ReportingReportsViewAll)
+            || $this->hasPermission(Permission::ReportingReportsManageAll)
+            || $this->hasAnyRole(UserRole::Admin, UserRole::Supervisor);
+    }
 }

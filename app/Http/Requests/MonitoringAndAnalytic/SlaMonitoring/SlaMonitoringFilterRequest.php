@@ -2,26 +2,11 @@
 
 namespace App\Http\Requests\MonitoringAndAnalytic\SlaMonitoring;
 
-use App\Enums\UserRole;
+use App\Http\Requests\MonitoringAndAnalytic\AbstractAnalyticsFilterRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class SlaMonitoringFilterRequest extends FormRequest
+class SlaMonitoringFilterRequest extends AbstractAnalyticsFilterRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        $user = $this->user();
-
-        return $user !== null && (
-            $user->hasRole(UserRole::Admin)
-            || $user->hasRole(UserRole::Management)
-            || $user->hasRole(UserRole::Supervisor)
-        );
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -29,12 +14,10 @@ class SlaMonitoringFilterRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'start_date' => ['nullable', 'date'],
-            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+        return array_merge($this->dateRangeRules(conditionalAfter: false), [
             'officer_id' => ['nullable', 'exists:maintenance_officers,id'],
             'priority_id' => ['nullable', 'exists:report_priorities,id'],
-        ];
+        ]);
     }
 
     /**
@@ -44,12 +27,8 @@ class SlaMonitoringFilterRequest extends FormRequest
      */
     public function messages(): array
     {
-        return [
-            'start_date.date' => 'Tanggal mulai tidak valid.',
-            'end_date.date' => 'Tanggal akhir tidak valid.',
-            'end_date.after_or_equal' => 'Tanggal akhir harus sama dengan atau setelah tanggal mulai.',
-            'officer_id.exists' => 'Petugas yang dipilih tidak valid.',
+        return array_merge(parent::messages(), [
             'priority_id.exists' => 'Prioritas yang dipilih tidak valid.',
-        ];
+        ]);
     }
 }

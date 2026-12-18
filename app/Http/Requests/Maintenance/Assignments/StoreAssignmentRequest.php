@@ -2,20 +2,10 @@
 
 namespace App\Http\Requests\Maintenance\Assignments;
 
-use App\Enums\Permission;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 
-class StoreAssignmentRequest extends FormRequest
+class StoreAssignmentRequest extends AbstractAssignmentRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return $this->user()?->hasPermission(Permission::MaintenanceAssignmentsManage) ?? false;
-    }
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -23,11 +13,10 @@ class StoreAssignmentRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        return array_merge([
             'report_id' => ['required', 'exists:reports,id'],
-            'officer_id' => ['required', 'exists:maintenance_officers,id'],
             'instruction_notes' => ['nullable', 'string', 'max:1000'],
-        ];
+        ], $this->officerRules());
     }
 
     /**
@@ -37,13 +26,11 @@ class StoreAssignmentRequest extends FormRequest
      */
     public function messages(): array
     {
-        return [
+        return array_merge($this->officerMessages(), [
             'report_id.required' => 'Laporan wajib dipilih.',
             'report_id.exists' => 'Laporan yang dipilih tidak valid.',
-            'officer_id.required' => 'Petugas wajib dipilih.',
-            'officer_id.exists' => 'Petugas yang dipilih tidak valid.',
             'instruction_notes.string' => 'Instruksi penugasan harus berupa teks.',
             'instruction_notes.max' => 'Instruksi penugasan maksimal 1000 karakter.',
-        ];
+        ]);
     }
 }

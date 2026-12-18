@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ReportStatus;
+use App\Enums\UserRole;
 use Carbon\Carbon;
 use Database\Factories\ReportFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -254,5 +255,36 @@ class Report extends Model
     public function scopeOpen(Builder $query): Builder
     {
         return $query->whereNotIn('status', [ReportStatus::Completed, ReportStatus::Rejected]);
+    }
+
+    /**
+     * Determine whether the given user is allowed to access this report and its media evidences.
+     */
+    public function isAccessibleBy(User $user): bool
+    {
+        if (! $user->is_active) {
+            return false;
+        }
+
+        if ($user->canViewAllReports()) {
+            return true;
+        }
+
+        if ($this->reporter_id !== null && (int) $this->reporter_id === (int) $user->id) {
+            return true;
+        }
+
+        if (! $user->hasRole(UserRole::Technician)) {
+            return false;
+        }
+
+        $officerId = $user->maintenanceOfficer?->id;
+
+        if ($officerId === null) {
+            return false;
+        }
+
+        return $this->assignments()->where('officer_id', $officerId)->exists()
+            || $this->repairs()->where('officer_id', $officerId)->exists();
     }
 }
