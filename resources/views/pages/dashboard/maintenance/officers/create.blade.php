@@ -27,6 +27,8 @@
         <x-maintenance-officers::officer-form
             :users="$users"
             :action="route('maintenance.officers.store')"
+            :skills="$skills"
+            :zones="$zones"
             method="POST"
         />
     </div>

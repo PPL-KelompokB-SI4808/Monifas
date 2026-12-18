@@ -27,7 +27,7 @@ Route::middleware(['auth'])
 
             Route::patch('officers/{officer}/toggle-availability', [OfficerController::class, 'toggleAvailability'])
                 ->name('officers.toggle-availability');
-            Route::resource('officers', OfficerController::class)->except(['show']);
+            Route::resource('officers', OfficerController::class);
 
             Route::patch('schedules/{schedule}/toggle-active', [ScheduleController::class, 'toggleActive'])
                 ->name('schedules.toggle-active');

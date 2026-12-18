@@ -3,9 +3,14 @@
 namespace App\Services\Maintenance\Officers;
 
 use App\Enums\OfficerAvailability;
+use App\Models\Assignment;
+use App\Models\FacilityCategory;
+use App\Models\Location;
 use App\Models\MaintenanceOfficer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use UnexpectedValueException;
 
 class OfficerService
@@ -25,9 +30,60 @@ class OfficerService
      *
      * @return LengthAwarePaginator<int, MaintenanceOfficer>
      */
-    public function paginateOfficers(int $perPage = 15): LengthAwarePaginator
+    public function paginateOfficers(int $perPage = 15, array $filters = []): LengthAwarePaginator
     {
-        return MaintenanceOfficer::with('user')->latest('id')->paginate($perPage);
+        return MaintenanceOfficer::query()
+            ->with(['user', 'skills', 'zones'])
+            ->when(isset($filters['skill_id']), function (Builder $query) use ($filters): void {
+                $query->whereHas('skills', function (Builder $skills) use ($filters): void {
+                    $skills->where('facility_categories.id', $filters['skill_id']);
+                });
+            })
+            ->when(isset($filters['zone_id']), function (Builder $query) use ($filters): void {
+                $query->whereHas('zones', function (Builder $zones) use ($filters): void {
+                    $zones->where('locations.id', $filters['zone_id']);
+                });
+            })
+            ->when(isset($filters['availability_status']), function (Builder $query) use ($filters): void {
+                $query->where('availability_status', $filters['availability_status']);
+            })
+            ->latest('id')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    /**
+     * Get active facility categories available as officer skills.
+     *
+     * @return Collection<int, FacilityCategory>
+     */
+    public function getAvailableSkills(): Collection
+    {
+        return FacilityCategory::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * Get active locations available as officer work areas.
+     *
+     * @return Collection<int, Location>
+     */
+    public function getAvailableZones(): Collection
+    {
+        return Location::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * Load the relations displayed on the officer detail page.
+     */
+    public function getOfficerDetails(MaintenanceOfficer $officer): MaintenanceOfficer
+    {
+        return $officer->load(['user', 'skills', 'zones']);
     }
 
     /**
@@ -37,7 +93,17 @@ class OfficerService
      */
     public function createOfficer(array $data): MaintenanceOfficer
     {
-        return MaintenanceOfficer::create($data);
+        $skillIds = array_values(array_map('intval', $data['skill_ids'] ?? []));
+        $zoneIds = array_values(array_map('intval', $data['zone_ids'] ?? []));
+        unset($data['skill_ids'], $data['zone_ids']);
+
+        return DB::transaction(function () use ($data, $skillIds, $zoneIds): MaintenanceOfficer {
+            $officer = MaintenanceOfficer::create($data);
+            $this->syncSkills($officer, $skillIds);
+            $this->syncZones($officer, $zoneIds);
+
+            return $officer->refresh();
+        });
     }
 
     /**
@@ -47,9 +113,17 @@ class OfficerService
      */
     public function updateOfficer(MaintenanceOfficer $officer, array $data): MaintenanceOfficer
     {
-        $officer->update($data);
+        $skillIds = array_values(array_map('intval', $data['skill_ids'] ?? []));
+        $zoneIds = array_values(array_map('intval', $data['zone_ids'] ?? []));
+        unset($data['skill_ids'], $data['zone_ids']);
 
-        return $officer->refresh();
+        return DB::transaction(function () use ($officer, $data, $skillIds, $zoneIds): MaintenanceOfficer {
+            $officer->update($data);
+            $this->syncSkills($officer, $skillIds);
+            $this->syncZones($officer, $zoneIds);
+
+            return $officer->refresh();
+        });
     }
 
     /**
@@ -91,7 +165,7 @@ class OfficerService
      */
     public function syncSkills(MaintenanceOfficer $officer, array $skillIds): void
     {
-        // TODO: Implement when the facility_categories table is available.
+        $officer->skills()->sync($skillIds);
     }
 
     /**
@@ -101,14 +175,27 @@ class OfficerService
      */
     public function syncZones(MaintenanceOfficer $officer, array $zoneIds): void
     {
-        // TODO: Implement when the locations and area_zones tables are available.
+        $zoneSyncData = [];
+
+        foreach ($zoneIds as $zoneId) {
+            $zoneSyncData[$zoneId] = ['area_zone_id' => null];
+        }
+
+        $officer->zones()->sync($zoneSyncData);
     }
 
     /**
-     * Get an officer's history.
+     * Get an officer's assignment history, including completed assignments.
+     *
+     * @return LengthAwarePaginator<int, Assignment>
      */
-    public function getHistory(MaintenanceOfficer $officer): void
+    public function getHistory(MaintenanceOfficer $officer, int $perPage = 15): LengthAwarePaginator
     {
-        // TODO: Implement when the assignments table is available.
+        return $officer->assignments()
+            ->with('report')
+            ->latest('created_at')
+            ->latest('id')
+            ->paginate($perPage)
+            ->withQueryString();
     }
 }
