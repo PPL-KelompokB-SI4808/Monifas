@@ -88,6 +88,7 @@
                                                 type="submit"
                                                 class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                                                 title="{{ $availability?->value === 'available' ? 'Tandai tidak tersedia' : 'Tandai tersedia' }}"
+                                                dusk="officer-toggle-availability-{{ $officer->id }}"
                                             >
                                                 <x-lucide-refresh-cw class="h-4 w-4" />
                                                 <span class="sr-only">{{ $availability?->value === 'available' ? 'Tandai tidak tersedia' : 'Tandai tersedia' }}</span>
@@ -122,6 +123,7 @@
                                             type="submit"
                                             class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                                             title="Hapus petugas"
+                                            dusk="officer-delete-{{ $officer->id }}"
                                         >
                                             <x-lucide-trash-2 class="h-4 w-4" />
                                             <span class="sr-only">Hapus petugas</span>
