@@ -54,6 +54,7 @@ class TechnicianAssignmentController extends Controller
             'report.evidences',
             'officer',
             'repair',
+            'maintenanceSchedule.facility',
         ]);
 
         return view('pages.dashboard.maintenance.assignments.show-task', compact('assignment'));

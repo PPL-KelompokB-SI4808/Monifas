@@ -83,7 +83,7 @@ test('completing a schedule records the completion and advances its due date', f
     expect($completedSchedule->next_due_date->toDateString())->toBe('2026-04-10');
 });
 
-test('a schedule is deactivated when its next due date moves past the end date', function () {
+test('a schedule is deactivated without advancing its due date when the next cycle exceeds the end date', function () {
     $schedule = MaintenanceSchedule::factory()->create([
         'interval_type' => ScheduleInterval::Monthly,
         'start_date' => '2026-03-10',
@@ -96,7 +96,8 @@ test('a schedule is deactivated when its next due date moves past the end date',
         Carbon::parse('2026-03-15 14:30:00'),
     );
 
-    expect($completedSchedule->next_due_date->toDateString())->toBe('2026-04-10');
+    expect($completedSchedule->next_due_date->toDateString())->toBe('2026-03-10');
+    expect($completedSchedule->last_completed_at->toDateTimeString())->toBe('2026-03-15 14:30:00');
     expect($completedSchedule->is_active)->toBeFalse();
 });
 

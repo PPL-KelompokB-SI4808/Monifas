@@ -5,7 +5,7 @@
         <table class="w-full text-left text-xs">
             <thead class="border-b border-border bg-secondary/40 font-medium text-muted-foreground">
                 <tr>
-                    <th scope="col" class="py-3 pl-4 pr-3 sm:pl-6">Laporan</th>
+                    <th scope="col" class="py-3 pl-4 pr-3 sm:pl-6">Tugas</th>
                     <th scope="col" class="px-3 py-3">Petugas</th>
                     <th scope="col" class="px-3 py-3">Status</th>
                     <th scope="col" class="px-3 py-3">Tenggat respons</th>
@@ -19,8 +19,18 @@
                     <tr dusk="assignment-row-{{ $assignment->id }}" class="hover:bg-muted/30">
                         <td class="min-w-52 py-3.5 pl-4 pr-3 sm:pl-6">
                             <div class="flex flex-col gap-0.5">
-                                <span class="font-semibold text-foreground">{{ $assignment->report->title }}</span>
-                                <span class="text-[11px] text-muted-foreground">{{ $assignment->report->ticket_number }}</span>
+                                @if ($assignment->report !== null)
+                                    <span class="font-semibold text-foreground">{{ $assignment->report->title }}</span>
+                                    <span class="text-[11px] text-muted-foreground">{{ $assignment->report->ticket_number }}</span>
+                                @elseif ($assignment->maintenanceSchedule !== null)
+                                    <span class="font-semibold text-foreground">{{ $assignment->maintenanceSchedule->title }}</span>
+                                    <span class="text-[11px] text-muted-foreground">
+                                        Preventif · {{ $assignment->maintenanceSchedule->facility?->name ?? 'Fasilitas tidak tersedia' }}
+                                    </span>
+                                @else
+                                    <span class="font-semibold text-foreground">Tugas tidak tersedia</span>
+                                    <span class="text-[11px] text-muted-foreground">—</span>
+                                @endif
                             </div>
                         </td>
                         <td class="whitespace-nowrap px-3 py-3.5">

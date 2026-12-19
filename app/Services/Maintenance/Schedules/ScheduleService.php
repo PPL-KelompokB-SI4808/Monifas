@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use RuntimeException;
@@ -75,6 +76,34 @@ class ScheduleService
             ->where('is_active', true)
             ->whereDate('next_due_date', '<', Carbon::today())
             ->count();
+    }
+
+    /**
+     * Get schedules assigned to the authenticated officer, including assignment history.
+     *
+     * @return LengthAwarePaginator<int, MaintenanceSchedule>
+     */
+    public function paginateOfficerSchedules(User $user, int $perPage = 15): LengthAwarePaginator
+    {
+        $officerId = MaintenanceOfficer::query()
+            ->where('user_id', $user->id)
+            ->value('id') ?? 0;
+
+        return MaintenanceSchedule::query()
+            ->with([
+                'facility',
+                'assignments' => function (HasMany $query) use ($officerId): void {
+                    $query->where('officer_id', $officerId)
+                        ->latest('id');
+                },
+            ])
+            ->whereHas('assignments', function (Builder $query) use ($officerId): void {
+                $query->where('officer_id', $officerId);
+            })
+            ->orderBy('next_due_date')
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->withQueryString();
     }
 
     /**
@@ -150,12 +179,13 @@ class ScheduleService
         $nextDueDate = $this->calculateNextDueDate($schedule, $completedAt);
         $attributes = [
             'last_completed_at' => $completedAt,
-            'next_due_date' => $nextDueDate,
         ];
         $endDate = $schedule->end_date;
 
         if ($endDate !== null && $nextDueDate->greaterThan(Carbon::parse($endDate))) {
             $attributes['is_active'] = false;
+        } else {
+            $attributes['next_due_date'] = $nextDueDate;
         }
 
         $schedule->update($attributes);

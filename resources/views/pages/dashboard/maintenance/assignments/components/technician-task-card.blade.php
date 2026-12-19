@@ -1,22 +1,37 @@
 @props(['assignment'])
 
+@php
+    $isPreventive = $assignment->report_id === null && $assignment->maintenance_schedule_id !== null;
+@endphp
+
 <x-ui.card dusk="technician-task-card-{{ $assignment->id }}" class="space-y-4 p-4 sm:p-5">
     <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
             <p class="text-[11px] font-medium text-muted-foreground">
-                Tiket {{ $assignment->report?->ticket_number ?? '—' }}
+                @if ($isPreventive)
+                    Preventif
+                @else
+                    Tiket {{ $assignment->report?->ticket_number ?? '—' }}
+                @endif
             </p>
             <h2 class="mt-1 truncate text-sm font-semibold text-foreground">
-                {{ $assignment->report?->title ?? 'Laporan tidak tersedia' }}
+                {{ $isPreventive ? ($assignment->maintenanceSchedule?->title ?? 'Jadwal tidak tersedia') : ($assignment->report?->title ?? 'Laporan tidak tersedia') }}
             </h2>
         </div>
-        <x-assignments::assignment-status-badge :status="$assignment->status" />
+        <div class="flex shrink-0 items-center gap-2">
+            @if ($isPreventive)
+                <x-ui.badge variant="primary">Preventif</x-ui.badge>
+            @endif
+            <x-assignments::assignment-status-badge :status="$assignment->status" />
+        </div>
     </div>
 
     <div class="grid gap-3 text-xs sm:grid-cols-2">
         <div>
             <p class="font-medium text-muted-foreground">Fasilitas</p>
-            <p class="mt-1 text-foreground">{{ $assignment->report?->facility?->name ?? '—' }}</p>
+            <p class="mt-1 text-foreground">
+                {{ $isPreventive ? ($assignment->maintenanceSchedule?->facility?->name ?? 'Fasilitas tidak tersedia') : ($assignment->report?->facility?->name ?? '—') }}
+            </p>
         </div>
         <div>
             <p class="font-medium text-muted-foreground">Tenggat penyelesaian SLA</p>

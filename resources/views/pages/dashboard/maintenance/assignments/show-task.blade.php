@@ -1,6 +1,8 @@
 <x-layouts.dashboard title="Detail Tugas">
     @php
         $report = $assignment->report;
+        $schedule = $assignment->maintenanceSchedule;
+        $isPreventive = $assignment->report_id === null && $assignment->maintenance_schedule_id !== null;
     @endphp
 
     <div class="mx-auto max-w-4xl space-y-6">
@@ -8,7 +10,11 @@
             <div>
                 <h1 class="text-xl font-bold tracking-tight text-foreground">Detail Tugas</h1>
                 <p class="mt-0.5 text-xs text-muted-foreground">
-                    Tiket {{ $report?->ticket_number ?? '—' }}
+                    @if ($isPreventive)
+                        Preventif · {{ $schedule?->title ?? 'Jadwal tidak tersedia' }}
+                    @else
+                        Tiket {{ $report?->ticket_number ?? '—' }}
+                    @endif
                 </p>
             </div>
             <x-ui.button href="{{ route('maintenance.assignments.my-tasks.index') }}" variant="outline" class="w-full gap-2 sm:w-auto">
@@ -22,19 +28,29 @@
         <x-ui.card class="space-y-6 p-5 sm:p-6">
             <div class="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p class="text-xs font-medium text-muted-foreground">Laporan</p>
-                    <h2 class="mt-1 text-base font-semibold text-foreground">{{ $report?->title ?? 'Laporan tidak tersedia' }}</h2>
-                    <p class="mt-1 text-xs text-primary">{{ $report?->ticket_number ?? '—' }}</p>
+                    <p class="text-xs font-medium text-muted-foreground">{{ $isPreventive ? 'Jadwal Preventif' : 'Laporan' }}</p>
+                    <h2 class="mt-1 text-base font-semibold text-foreground">
+                        {{ $isPreventive ? ($schedule?->title ?? 'Jadwal tidak tersedia') : ($report?->title ?? 'Laporan tidak tersedia') }}
+                    </h2>
+                    @if ($isPreventive)
+                        <div class="mt-2">
+                            <x-ui.badge variant="primary">Preventif</x-ui.badge>
+                        </div>
+                    @else
+                        <p class="mt-1 text-xs text-primary">{{ $report?->ticket_number ?? '—' }}</p>
+                    @endif
                 </div>
                 <x-assignments::assignment-status-badge :status="$assignment->status" />
             </div>
 
-            <div>
-                <p class="text-xs font-medium text-muted-foreground">Deskripsi kerusakan</p>
-                <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-foreground">
-                    {{ $report?->description ?: 'Tidak ada deskripsi kerusakan.' }}
-                </p>
-            </div>
+            @unless ($isPreventive)
+                <div>
+                    <p class="text-xs font-medium text-muted-foreground">Deskripsi kerusakan</p>
+                    <p class="mt-1 whitespace-pre-line text-sm leading-relaxed text-foreground">
+                        {{ $report?->description ?: 'Tidak ada deskripsi kerusakan.' }}
+                    </p>
+                </div>
+            @endunless
 
             @if ($report !== null)
                 <div class="space-y-3 border-t border-border pt-4" dusk="technician-task-evidence-list">
@@ -105,28 +121,34 @@
             <div class="grid gap-5 border-t border-border pt-4 sm:grid-cols-2">
                 <div>
                     <p class="text-xs font-medium text-muted-foreground">Fasilitas</p>
-                    <p class="mt-1 text-sm font-semibold text-foreground">{{ $report?->facility?->name ?? '—' }}</p>
-                    @if ($report?->facility?->code)
+                    <p class="mt-1 text-sm font-semibold text-foreground">
+                        {{ $isPreventive ? ($schedule?->facility?->name ?? 'Fasilitas tidak tersedia') : ($report?->facility?->name ?? '—') }}
+                    </p>
+                    @if ($isPreventive && $schedule?->facility?->code)
+                        <p class="mt-0.5 text-xs text-muted-foreground">{{ $schedule->facility->code }}</p>
+                    @elseif ($report?->facility?->code)
                         <p class="mt-0.5 text-xs text-muted-foreground">{{ $report->facility->code }}</p>
                     @endif
                 </div>
-                <div>
-                    <p class="text-xs font-medium text-muted-foreground">Gedung</p>
-                    <p class="mt-1 text-sm font-semibold text-foreground">
-                        {{ $report?->building?->name ?? $report?->facility?->building?->name ?? '—' }}
-                    </p>
-                    @if ($report?->building?->code)
-                        <p class="mt-0.5 text-xs text-muted-foreground">{{ $report->building->code }}</p>
-                    @endif
-                </div>
-                <div dusk="technician-task-location">
-                    <p class="text-xs font-medium text-muted-foreground">Lokasi</p>
-                    <p class="mt-1 text-sm font-semibold text-foreground">{{ $report?->location?->name ?? '—' }}</p>
-                </div>
-                <div>
-                    <p class="text-xs font-medium text-muted-foreground">Prioritas</p>
-                    <p class="mt-1 text-sm font-semibold text-foreground">{{ $report?->priority?->name ?? '—' }}</p>
-                </div>
+                @unless ($isPreventive)
+                    <div>
+                        <p class="text-xs font-medium text-muted-foreground">Gedung</p>
+                        <p class="mt-1 text-sm font-semibold text-foreground">
+                            {{ $report?->building?->name ?? $report?->facility?->building?->name ?? '—' }}
+                        </p>
+                        @if ($report?->building?->code)
+                            <p class="mt-0.5 text-xs text-muted-foreground">{{ $report->building->code }}</p>
+                        @endif
+                    </div>
+                    <div dusk="technician-task-location">
+                        <p class="text-xs font-medium text-muted-foreground">Lokasi</p>
+                        <p class="mt-1 text-sm font-semibold text-foreground">{{ $report?->location?->name ?? '—' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-muted-foreground">Prioritas</p>
+                        <p class="mt-1 text-sm font-semibold text-foreground">{{ $report?->priority?->name ?? '—' }}</p>
+                    </div>
+                @endunless
                 <div>
                     <p class="text-xs font-medium text-muted-foreground">Tenggat respons SLA</p>
                     <p class="mt-1 text-sm text-foreground">{{ $assignment->sla_response_due_at?->format('d M Y, H:i') ?? '—' }}</p>
@@ -197,7 +219,7 @@
                 </x-ui.button>
             </form>
         @elseif ($assignment->status === \App\Enums\AssignmentStatus::InProgress)
-            @if ($assignment->repair === null)
+            @if ($assignment->report_id !== null && $assignment->repair === null)
                 <div class="flex flex-col gap-3 rounded-xl border border-border bg-secondary/50 p-4 sm:flex-row sm:items-center sm:justify-between" dusk="technician-task-repair-required">
                     <p class="text-xs leading-relaxed text-foreground">
                         Isi data pelaksanaan perbaikan terlebih dahulu sebelum menyelesaikan tugas.
@@ -220,7 +242,12 @@
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="status" value="{{ \App\Enums\AssignmentStatus::Completed->value }}">
-                <x-ui.button type="submit" class="w-full gap-2 sm:w-auto" :disabled="$assignment->repair === null" dusk="technician-task-complete">
+                <x-ui.button
+                    type="submit"
+                    class="w-full gap-2 sm:w-auto"
+                    :disabled="$assignment->report_id !== null && $assignment->repair === null"
+                    dusk="technician-task-complete"
+                >
                     <x-lucide-check-check class="h-4 w-4" />
                     Selesaikan Tugas
                 </x-ui.button>

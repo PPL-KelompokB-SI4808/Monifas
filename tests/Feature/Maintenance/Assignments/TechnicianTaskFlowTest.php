@@ -3,11 +3,14 @@
 use App\Enums\AssignmentStatus;
 use App\Enums\NotificationType;
 use App\Enums\ReportStatus;
+use App\Enums\ScheduleInterval;
 use App\Enums\UserRole;
 use App\Models\Assignment;
+use App\Models\Facility;
 use App\Models\MaintenanceOfficer;
-use App\Models\Report;
+use App\Models\MaintenanceSchedule;
 use App\Models\Repair;
+use App\Models\Report;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -46,6 +49,40 @@ function makeTechnicianTaskFlowRecords(
     ]);
 
     return compact('technician', 'officer', 'supervisor', 'reporter', 'report', 'assignment');
+}
+
+/**
+ * @return array{
+ *     technician: User,
+ *     officer: MaintenanceOfficer,
+ *     supervisor: User,
+ *     facility: Facility,
+ *     schedule: MaintenanceSchedule,
+ *     assignment: Assignment
+ * }
+ */
+function makePreventiveTechnicianTaskFlowRecords(): array
+{
+    $technician = User::factory()->withRole(UserRole::Technician)->create();
+    $officer = MaintenanceOfficer::factory()->create(['user_id' => $technician->id]);
+    $supervisor = User::factory()->withRole(UserRole::Supervisor)->create();
+    $facility = Facility::factory()->create();
+    $schedule = MaintenanceSchedule::factory()->create([
+        'facility_id' => $facility->id,
+        'created_by' => $supervisor->id,
+        'interval_type' => ScheduleInterval::Monthly,
+        'interval_days' => ScheduleInterval::Monthly->days(),
+        'start_date' => today(),
+        'next_due_date' => today(),
+    ]);
+    $assignment = Assignment::factory()->create([
+        'report_id' => null,
+        'maintenance_schedule_id' => $schedule->id,
+        'officer_id' => $officer->id,
+        'assigned_by' => $supervisor->id,
+    ]);
+
+    return compact('technician', 'officer', 'supervisor', 'facility', 'schedule', 'assignment');
 }
 
 it('redirects guests to login from the My Tasks page', function () {
@@ -248,6 +285,111 @@ it('completes an in-progress assignment after repair data exists and notifies it
         'type' => NotificationType::ReportStatusChanged->value,
         'title' => 'Status Laporan Berubah',
     ]);
+});
+
+it('completes preventive work through acceptance and start without repair data and advances the schedule', function () {
+    $this->travelTo('2026-06-15 12:00:00');
+    $task = makePreventiveTechnicianTaskFlowRecords();
+
+    $acceptResponse = $this->actingAs($task['technician'])
+        ->post(route('maintenance.assignments.my-tasks.respond', $task['assignment']), [
+            'action' => 'accept',
+        ]);
+
+    $acceptResponse->assertRedirect(route('maintenance.assignments.my-tasks.show', $task['assignment']))
+        ->assertSessionHas('status', 'Tugas berhasil diterima.');
+    expect($task['assignment']->fresh()->accepted_at)->not->toBeNull();
+    $this->assertDatabaseHas('notifications', [
+        'user_id' => $task['supervisor']->id,
+        'type' => NotificationType::SystemAlert->value,
+        'title' => 'Penugasan Diterima',
+    ]);
+
+    $startResponse = $this->actingAs($task['technician'])
+        ->patch(route('maintenance.assignments.my-tasks.progress', $task['assignment']), [
+            'status' => AssignmentStatus::InProgress->value,
+        ]);
+
+    $startResponse->assertRedirect(route('maintenance.assignments.my-tasks.show', $task['assignment']))
+        ->assertSessionHas('status', 'Tugas berhasil dimulai.');
+    $this->assertDatabaseHas('assignments', [
+        'id' => $task['assignment']->id,
+        'status' => AssignmentStatus::InProgress->value,
+    ]);
+    expect($task['assignment']->fresh()->started_at)->not->toBeNull();
+
+    $completeResponse = $this->actingAs($task['technician'])
+        ->patch(route('maintenance.assignments.my-tasks.progress', $task['assignment']), [
+            'status' => AssignmentStatus::Completed->value,
+        ]);
+
+    $completeResponse->assertRedirect(route('maintenance.assignments.my-tasks.show', $task['assignment']))
+        ->assertSessionHas('status', 'Tugas berhasil diselesaikan.');
+    $this->assertDatabaseHas('assignments', [
+        'id' => $task['assignment']->id,
+        'report_id' => null,
+        'maintenance_schedule_id' => $task['schedule']->id,
+        'status' => AssignmentStatus::Completed->value,
+    ]);
+    expect($task['assignment']->fresh()->completed_at)->not->toBeNull();
+    $this->assertDatabaseMissing('repairs', ['assignment_id' => $task['assignment']->id]);
+    $this->assertDatabaseHas('maintenance_schedules', [
+        'id' => $task['schedule']->id,
+        'next_due_date' => '2026-07-15 00:00:00',
+        'last_completed_at' => '2026-06-15 12:00:00',
+        'is_active' => true,
+    ]);
+    $this->assertDatabaseCount('notifications', 1);
+});
+
+it('rejects a preventive assignment without a report and notifies its assigner', function () {
+    $task = makePreventiveTechnicianTaskFlowRecords();
+
+    $response = $this->actingAs($task['technician'])
+        ->post(route('maintenance.assignments.my-tasks.respond', $task['assignment']), [
+            'action' => 'reject',
+            'reason' => 'Perlu penjadwalan ulang.',
+        ]);
+
+    $response->assertRedirect(route('maintenance.assignments.my-tasks.show', $task['assignment']))
+        ->assertSessionHas('status', 'Tugas berhasil ditolak.');
+    $this->assertDatabaseHas('assignments', [
+        'id' => $task['assignment']->id,
+        'report_id' => null,
+        'maintenance_schedule_id' => $task['schedule']->id,
+        'status' => AssignmentStatus::RejectedByOfficer->value,
+        'rejection_or_cancel_reason' => 'Perlu penjadwalan ulang.',
+    ]);
+    $this->assertDatabaseHas('notifications', [
+        'user_id' => $task['supervisor']->id,
+        'type' => NotificationType::SystemAlert->value,
+        'title' => 'Penugasan Ditolak',
+    ]);
+    $this->assertDatabaseCount('reports', 0);
+});
+
+it('shows preventive schedule details on the task card and task page', function () {
+    $task = makePreventiveTechnicianTaskFlowRecords();
+
+    $listResponse = $this->withoutVite()
+        ->actingAs($task['technician'])
+        ->get(route('maintenance.assignments.my-tasks.index'));
+
+    $listResponse->assertOk()
+        ->assertSee('Preventif')
+        ->assertSee($task['schedule']->title)
+        ->assertSee($task['facility']->name)
+        ->assertDontSee('Laporan tidak tersedia');
+
+    $detailResponse = $this->withoutVite()
+        ->actingAs($task['technician'])
+        ->get(route('maintenance.assignments.my-tasks.show', $task['assignment']));
+
+    $detailResponse->assertOk()
+        ->assertSee('Preventif')
+        ->assertSee($task['schedule']->title)
+        ->assertSee($task['facility']->name)
+        ->assertDontSee('Laporan tidak tersedia');
 });
 
 it('rejects accepting an assignment that is already in progress', function () {

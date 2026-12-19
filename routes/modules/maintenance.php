@@ -4,6 +4,7 @@ use App\Http\Controllers\Maintenance\Assignments\AssignmentController;
 use App\Http\Controllers\Maintenance\Assignments\TechnicianAssignmentController;
 use App\Http\Controllers\Maintenance\Officers\OfficerController;
 use App\Http\Controllers\Maintenance\Schedules\ScheduleController;
+use App\Http\Controllers\Maintenance\Schedules\TechnicianScheduleController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])
@@ -41,6 +42,8 @@ Route::middleware(['auth', 'role:technician'])
     ->prefix('dashboard/maintenance')
     ->name('maintenance.')
     ->group(function () {
+        Route::get('my-schedules', [TechnicianScheduleController::class, 'index'])
+            ->name('schedules.my-schedules.index');
         Route::get('my-tasks', [TechnicianAssignmentController::class, 'index'])
             ->name('assignments.my-tasks.index');
         Route::get('my-tasks/{assignment}', [TechnicianAssignmentController::class, 'show'])
