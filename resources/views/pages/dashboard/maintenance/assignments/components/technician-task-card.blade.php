@@ -1,6 +1,6 @@
 @props(['assignment'])
 
-<x-ui.card class="space-y-4 p-4 sm:p-5">
+<x-ui.card dusk="technician-task-card-{{ $assignment->id }}" class="space-y-4 p-4 sm:p-5">
     <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
             <p class="text-[11px] font-medium text-muted-foreground">
@@ -30,6 +30,7 @@
             variant="outline"
             size="sm"
             class="gap-1.5"
+            dusk="technician-task-detail-{{ $assignment->id }}"
         >
             Detail Tugas
             <x-lucide-arrow-up-right class="h-3.5 w-3.5" />

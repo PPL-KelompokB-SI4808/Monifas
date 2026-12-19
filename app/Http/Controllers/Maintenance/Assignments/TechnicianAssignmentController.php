@@ -49,7 +49,9 @@ class TechnicianAssignmentController extends Controller
         $assignment->load([
             'report.facility',
             'report.building',
+            'report.location',
             'report.priority',
+            'report.evidences',
             'officer',
             'repair',
         ]);

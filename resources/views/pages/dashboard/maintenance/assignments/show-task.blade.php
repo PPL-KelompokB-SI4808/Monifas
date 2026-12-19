@@ -36,6 +36,72 @@
                 </p>
             </div>
 
+            @if ($report !== null)
+                <div class="space-y-3 border-t border-border pt-4" dusk="technician-task-evidence-list">
+                    <div>
+                        <p class="text-xs font-medium text-muted-foreground">Bukti laporan</p>
+                        @forelse ($report->evidences as $evidence)
+                            @php
+                                $evidenceUrl = route('reporting.report-evidence.stream', $evidence);
+                            @endphp
+                            <div
+                                class="mt-3 flex flex-col gap-2 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
+                                dusk="technician-task-evidence-{{ $evidence->id }}"
+                            >
+                                @if ($evidence->media_type === \App\Enums\EvidenceMediaType::Image)
+                                    <img
+                                        src="{{ $evidenceUrl }}"
+                                        alt="{{ $evidence->caption ?? $evidence->original_name }}"
+                                        loading="lazy"
+                                        class="max-h-48 w-full rounded-md object-cover sm:w-48"
+                                        dusk="technician-task-evidence-preview-{{ $evidence->id }}"
+                                    />
+                                @elseif ($evidence->media_type === \App\Enums\EvidenceMediaType::Video)
+                                    <video
+                                        controls
+                                        preload="metadata"
+                                        class="max-h-48 w-full rounded-md bg-black sm:w-48"
+                                        dusk="technician-task-evidence-preview-{{ $evidence->id }}"
+                                    >
+                                        <source src="{{ $evidenceUrl }}" type="{{ $evidence->mime_type }}" />
+                                        Browser Anda tidak mendukung pemutar video HTML5.
+                                    </video>
+                                @elseif ($evidence->media_type === \App\Enums\EvidenceMediaType::Audio)
+                                    <audio
+                                        controls
+                                        preload="metadata"
+                                        class="w-full sm:w-48"
+                                        dusk="technician-task-evidence-preview-{{ $evidence->id }}"
+                                    >
+                                        <source src="{{ $evidenceUrl }}" type="{{ $evidence->mime_type }}" />
+                                        Browser Anda tidak mendukung pemutar audio HTML5.
+                                    </audio>
+                                @endif
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-medium text-foreground">{{ $evidence->original_name }}</p>
+                                    @if ($evidence->caption)
+                                        <p class="mt-0.5 text-xs text-muted-foreground">{{ $evidence->caption }}</p>
+                                    @endif
+                                </div>
+                                <x-ui.button
+                                    href="{{ $evidenceUrl }}"
+                                    variant="outline"
+                                    size="sm"
+                                    class="shrink-0"
+                                    dusk="technician-task-evidence-open-{{ $evidence->id }}"
+                                >
+                                    Lihat bukti
+                                </x-ui.button>
+                            </div>
+                        @empty
+                            <p class="mt-2 text-xs text-muted-foreground" dusk="technician-task-no-evidence">
+                                Belum ada bukti laporan.
+                            </p>
+                        @endforelse
+                    </div>
+                </div>
+            @endif
+
             <div class="grid gap-5 border-t border-border pt-4 sm:grid-cols-2">
                 <div>
                     <p class="text-xs font-medium text-muted-foreground">Fasilitas</p>
@@ -53,6 +119,10 @@
                         <p class="mt-0.5 text-xs text-muted-foreground">{{ $report->building->code }}</p>
                     @endif
                 </div>
+                <div dusk="technician-task-location">
+                    <p class="text-xs font-medium text-muted-foreground">Lokasi</p>
+                    <p class="mt-1 text-sm font-semibold text-foreground">{{ $report?->location?->name ?? '—' }}</p>
+                </div>
                 <div>
                     <p class="text-xs font-medium text-muted-foreground">Prioritas</p>
                     <p class="mt-1 text-sm font-semibold text-foreground">{{ $report?->priority?->name ?? '—' }}</p>
@@ -69,7 +139,7 @@
 
             <div class="border-t border-border pt-4">
                 <p class="text-xs font-medium text-muted-foreground">Catatan instruksi supervisor</p>
-                <p class="mt-1 whitespace-pre-line text-xs leading-relaxed text-foreground">
+                <p class="mt-1 whitespace-pre-line text-xs leading-relaxed text-foreground" dusk="technician-task-instructions">
                     {{ $assignment->instruction_notes ?: 'Tidak ada catatan instruksi.' }}
                 </p>
             </div>
@@ -94,7 +164,7 @@
                 <form method="POST" action="{{ route('maintenance.assignments.my-tasks.respond', $assignment) }}">
                     @csrf
                     <input type="hidden" name="action" value="accept">
-                    <x-ui.button type="submit" class="w-full sm:w-auto">
+                    <x-ui.button type="submit" class="w-full sm:w-auto" dusk="technician-task-accept">
                         <x-lucide-check class="h-4 w-4" />
                         Terima Tugas
                     </x-ui.button>
@@ -103,6 +173,7 @@
                     type="button"
                     class="w-full gap-2 sm:w-auto"
                     @click="$dispatch('open-modal', 'reject-task-assignment')"
+                    dusk="technician-task-reject-open"
                 >
                     <x-lucide-x class="h-4 w-4" />
                     Tolak Tugas
@@ -115,18 +186,19 @@
                 method="POST"
                 action="{{ route('maintenance.assignments.my-tasks.progress', $assignment) }}"
                 class="flex justify-end"
+                dusk="technician-task-progress-form"
             >
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="status" value="{{ \App\Enums\AssignmentStatus::InProgress->value }}">
-                <x-ui.button type="submit" class="w-full gap-2 sm:w-auto">
+                <x-ui.button type="submit" class="w-full gap-2 sm:w-auto" dusk="technician-task-start">
                     <x-lucide-wrench class="h-4 w-4" />
                     Mulai Kerjakan
                 </x-ui.button>
             </form>
         @elseif ($assignment->status === \App\Enums\AssignmentStatus::InProgress)
             @if ($assignment->repair === null)
-                <div class="flex flex-col gap-3 rounded-xl border border-border bg-secondary/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-col gap-3 rounded-xl border border-border bg-secondary/50 p-4 sm:flex-row sm:items-center sm:justify-between" dusk="technician-task-repair-required">
                     <p class="text-xs leading-relaxed text-foreground">
                         Isi data pelaksanaan perbaikan terlebih dahulu sebelum menyelesaikan tugas.
                     </p>
@@ -143,11 +215,12 @@
                 method="POST"
                 action="{{ route('maintenance.assignments.my-tasks.progress', $assignment) }}"
                 class="flex justify-end"
+                dusk="technician-task-progress-form"
             >
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="status" value="{{ \App\Enums\AssignmentStatus::Completed->value }}">
-                <x-ui.button type="submit" class="w-full gap-2 sm:w-auto" :disabled="$assignment->repair === null">
+                <x-ui.button type="submit" class="w-full gap-2 sm:w-auto" :disabled="$assignment->repair === null" dusk="technician-task-complete">
                     <x-lucide-check-check class="h-4 w-4" />
                     Selesaikan Tugas
                 </x-ui.button>
