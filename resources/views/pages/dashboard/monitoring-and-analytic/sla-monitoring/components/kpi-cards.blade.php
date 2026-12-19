@@ -3,7 +3,7 @@
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
     <x-ui.card class="p-5">
         <span class="text-xs font-medium text-muted-foreground">Compliance Rate</span>
-        <p class="mt-2 text-2xl font-bold text-foreground">
+        <p class="mt-2 text-2xl font-bold text-foreground" dusk="sla-compliance-rate">
             @if (($summary['compliance_rate'] ?? null) === null)
                 —
             @else
