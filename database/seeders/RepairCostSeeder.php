@@ -24,7 +24,7 @@ class RepairCostSeeder extends Seeder
         $repairs = Repair::with(['report', 'materials'])->get();
 
         foreach ($repairs as $repair) {
-            $materialCost = (float) $repair->materials->sum('subtotal_cost');
+            $materialCost = (float) $repair->materials->sum('subtotal');
             $ticket = $repair->report?->ticket_number;
 
             [$vendorCost, $operationalCost, $vendorName, $invoiceRef, $notes] = match ($ticket) {
