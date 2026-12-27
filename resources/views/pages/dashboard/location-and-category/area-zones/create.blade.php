@@ -18,7 +18,7 @@
 
         {{-- Form Card --}}
         <div class="rounded-xl border border-border bg-background p-6">
-            <form action="{{ route('location-and-category.area-zones.store') }}" method="POST" class="space-y-6">
+            <form dusk="az-form" action="{{ route('location-and-category.area-zones.store') }}" method="POST" class="space-y-6">
                 @csrf
 
                 @if($errors->any())
@@ -52,6 +52,7 @@
                     </a>
                     <button
                         type="submit"
+                        dusk="az-submit"
                         class="inline-flex h-[38px] cursor-pointer items-center gap-1.5 rounded-[6px] bg-primary px-4 text-sm font-medium text-primary-foreground transition-all hover:bg-primary-hover hover:-translate-y-px active:translate-y-0"
                     >
                         <x-lucide-save class="h-4 w-4" />

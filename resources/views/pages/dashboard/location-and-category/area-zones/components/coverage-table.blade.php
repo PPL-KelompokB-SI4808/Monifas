@@ -17,7 +17,7 @@
             </thead>
             <tbody class="divide-y divide-border bg-background">
                 @forelse($areaZones as $zone)
-                    <tr class="transition-colors hover:bg-secondary/30">
+                    <tr dusk="az-row-{{ $zone->id }}" class="transition-colors hover:bg-secondary/30">
                         <td class="px-4 py-3 font-mono text-xs font-semibold text-primary">
                             {{ $zone->code ?? '-' }}
                         </td>
@@ -76,6 +76,7 @@
                             <div class="flex items-center justify-end gap-1.5">
                                 <a
                                     href="{{ route('location-and-category.area-zones.show', $zone) }}"
+                                    dusk="az-show-{{ $zone->id }}"
                                     class="inline-flex items-center gap-1 rounded-[6px] border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
                                     title="Lihat Detail"
                                 >
@@ -86,6 +87,7 @@
                                 @can(\App\Enums\Permission::LocationLocationsManage->value)
                                     <a
                                         href="{{ route('location-and-category.area-zones.edit', $zone) }}"
+                                        dusk="az-edit-{{ $zone->id }}"
                                         class="inline-flex items-center gap-1 rounded-[6px] border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
                                         title="Ubah Zona"
                                     >
@@ -103,6 +105,7 @@
                                         @method('DELETE')
                                         <button
                                             type="submit"
+                                            dusk="az-delete-{{ $zone->id }}"
                                             class="inline-flex cursor-pointer items-center gap-1 rounded-[6px] border border-error/20 bg-error/10 px-2 py-1 text-xs font-medium text-error transition-all hover:bg-error/20"
                                             title="Hapus Zona"
                                         >

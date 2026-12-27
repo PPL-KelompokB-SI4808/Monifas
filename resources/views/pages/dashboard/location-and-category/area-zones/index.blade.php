@@ -10,6 +10,7 @@
             @can(\App\Enums\Permission::LocationLocationsManage->value)
                 <a
                     href="{{ route('location-and-category.area-zones.create') }}"
+                    dusk="az-create-btn"
                     class="inline-flex h-[38px] shrink-0 items-center gap-1.5 rounded-[6px] bg-primary px-4 text-sm font-medium text-primary-foreground transition-all hover:bg-primary-hover hover:-translate-y-px active:translate-y-0"
                 >
                     <x-lucide-plus class="h-4 w-4" />
@@ -20,14 +21,14 @@
 
         {{-- Flash Messages --}}
         @if(session('success') || session('status'))
-            <div class="flex items-center gap-2.5 rounded-[8px] border border-success/20 bg-success/10 px-4 py-3 text-sm font-medium text-success">
+            <div dusk="az-flash-success" class="flex items-center gap-2.5 rounded-[8px] border border-success/20 bg-success/10 px-4 py-3 text-sm font-medium text-success">
                 <x-lucide-check-circle-2 class="h-4 w-4 shrink-0" />
                 <span>{{ session('success') ?? session('status') }}</span>
             </div>
         @endif
 
         @if($errors->any())
-            <div class="space-y-1 rounded-[8px] border border-error/20 bg-error/10 px-4 py-3 text-sm font-medium text-error">
+            <div dusk="az-errors" class="space-y-1 rounded-[8px] border border-error/20 bg-error/10 px-4 py-3 text-sm font-medium text-error">
                 @foreach($errors->all() as $error)
                     <p class="flex items-center gap-2">
                         <x-lucide-alert-circle class="h-4 w-4 shrink-0" />
