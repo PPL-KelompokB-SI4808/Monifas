@@ -200,7 +200,7 @@ it('creates SLA logs and sends each first-breach notification only once', functi
         ->get();
 
     expect($firstSync)->toBe(['created' => 2, 'updated' => 0, 'new_breaches' => 1])
-        ->and($breachLog->priority_level)->toBe('Prioritas SLA')
+        ->and($breachLog->priority_level)->toBe($priority->level->value)
         ->and($breachLog->compliance_status)->toBe(SlaComplianceStatus::Breached)
         ->and($breachLog->breach_logged_at?->equalTo($now))->toBeTrue()
         ->and($preventiveLog->priority_level)->toBe('preventif')

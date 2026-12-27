@@ -24,7 +24,7 @@
                 <p class="mt-1 text-xs text-muted-foreground">Pilih petugas baru dan jelaskan alasan pengalihan.</p>
             </div>
 
-            <form method="POST" action="{{ route('maintenance.assignments.reassign', $assignment) }}" class="space-y-4">
+            <form method="POST" action="{{ route('maintenance.assignments.reassign', $assignment) }}" dusk="assignment-reassign-form" class="space-y-4">
                 @csrf
                 @method('PATCH')
 
@@ -33,6 +33,7 @@
                     <select
                         name="officer_id"
                         id="reassign_officer_id"
+                        dusk="assignment-reassign-officer"
                         required
                         @disabled($officers->isEmpty())
                         @class([
@@ -59,6 +60,7 @@
                     <textarea
                         name="reason"
                         id="reassign_reason"
+                        dusk="assignment-reassign-reason"
                         rows="4"
                         required
                         maxlength="1000"
@@ -73,7 +75,7 @@
 
                 <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <x-secondary-button type="button" @click="$dispatch('close-modal', 'reassign-assignment')">Tutup</x-secondary-button>
-                    <x-ui.button type="submit" class="gap-2" :disabled="$officers->isEmpty()">
+                    <x-ui.button type="submit" dusk="assignment-reassign-submit" class="gap-2" :disabled="$officers->isEmpty()">
                         <x-lucide-repeat-2 class="h-4 w-4" />
                         Alihkan Penugasan
                     </x-ui.button>

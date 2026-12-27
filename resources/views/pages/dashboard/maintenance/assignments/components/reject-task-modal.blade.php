@@ -24,7 +24,12 @@
                 <p class="mt-1 text-xs text-muted-foreground">Tuliskan alasan penolakan tugas ini.</p>
             </div>
 
-            <form method="POST" action="{{ route('maintenance.assignments.my-tasks.respond', $assignment) }}" class="space-y-4">
+            <form
+                method="POST"
+                action="{{ route('maintenance.assignments.my-tasks.respond', $assignment) }}"
+                class="space-y-4"
+                dusk="technician-task-reject-form"
+            >
                 @csrf
                 <input type="hidden" name="action" value="reject">
 
@@ -35,6 +40,7 @@
                     <textarea
                         name="reason"
                         id="reject_task_reason"
+                        dusk="technician-task-reject-reason"
                         rows="4"
                         required
                         maxlength="1000"
@@ -51,7 +57,7 @@
                     <x-secondary-button type="button" @click="$dispatch('close-modal', 'reject-task-assignment')">
                         Tutup
                     </x-secondary-button>
-                    <x-danger-button type="submit" class="gap-2">
+                    <x-danger-button type="submit" class="gap-2" dusk="technician-task-reject-submit">
                         <x-lucide-x class="h-4 w-4" />
                         Tolak Tugas
                     </x-danger-button>

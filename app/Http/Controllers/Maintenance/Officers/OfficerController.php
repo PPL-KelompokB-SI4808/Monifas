@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Maintenance\Officers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Maintenance\Officers\FilterOfficerRequest;
 use App\Http\Requests\Maintenance\Officers\StoreOfficerRequest;
 use App\Http\Requests\Maintenance\Officers\UpdateOfficerRequest;
 use App\Models\MaintenanceOfficer;
@@ -33,13 +34,16 @@ class OfficerController extends Controller implements HasMiddleware
     /**
      * Display a listing of maintenance officers.
      */
-    public function index(): View
+    public function index(FilterOfficerRequest $request): View
     {
         $this->authorize('viewAny', MaintenanceOfficer::class);
 
-        $officers = $this->officerService->paginateOfficers();
+        $filters = $request->validated();
+        $officers = $this->officerService->paginateOfficers(filters: $filters);
+        $skills = $this->officerService->getAvailableSkills();
+        $zones = $this->officerService->getAvailableZones();
 
-        return view('pages.dashboard.maintenance.officers.index', compact('officers'));
+        return view('pages.dashboard.maintenance.officers.index', compact('officers', 'skills', 'zones', 'filters'));
     }
 
     /**
@@ -54,7 +58,10 @@ class OfficerController extends Controller implements HasMiddleware
             ->orderBy('name')
             ->get();
 
-        return view('pages.dashboard.maintenance.officers.create', compact('users'));
+        $skills = $this->officerService->getAvailableSkills();
+        $zones = $this->officerService->getAvailableZones();
+
+        return view('pages.dashboard.maintenance.officers.create', compact('users', 'skills', 'zones'));
     }
 
     /**
@@ -86,7 +93,24 @@ class OfficerController extends Controller implements HasMiddleware
             ->orderBy('name')
             ->get();
 
-        return view('pages.dashboard.maintenance.officers.edit', compact('officer', 'users'));
+        $officer = $this->officerService->getOfficerDetails($officer);
+        $skills = $this->officerService->getAvailableSkills();
+        $zones = $this->officerService->getAvailableZones();
+
+        return view('pages.dashboard.maintenance.officers.edit', compact('officer', 'users', 'skills', 'zones'));
+    }
+
+    /**
+     * Display an officer's profile and assignment history.
+     */
+    public function show(MaintenanceOfficer $officer): View
+    {
+        $this->authorize('view', $officer);
+
+        $officer = $this->officerService->getOfficerDetails($officer);
+        $history = $this->officerService->getHistory($officer);
+
+        return view('pages.dashboard.maintenance.officers.show', compact('officer', 'history'));
     }
 
     /**

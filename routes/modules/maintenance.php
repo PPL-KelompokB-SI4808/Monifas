@@ -4,6 +4,7 @@ use App\Http\Controllers\Maintenance\Assignments\AssignmentController;
 use App\Http\Controllers\Maintenance\Assignments\TechnicianAssignmentController;
 use App\Http\Controllers\Maintenance\Officers\OfficerController;
 use App\Http\Controllers\Maintenance\Schedules\ScheduleController;
+use App\Http\Controllers\Maintenance\Schedules\TechnicianScheduleController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])
@@ -27,7 +28,7 @@ Route::middleware(['auth'])
 
             Route::patch('officers/{officer}/toggle-availability', [OfficerController::class, 'toggleAvailability'])
                 ->name('officers.toggle-availability');
-            Route::resource('officers', OfficerController::class)->except(['show']);
+            Route::resource('officers', OfficerController::class);
 
             Route::patch('schedules/{schedule}/toggle-active', [ScheduleController::class, 'toggleActive'])
                 ->name('schedules.toggle-active');
@@ -41,6 +42,8 @@ Route::middleware(['auth', 'role:technician'])
     ->prefix('dashboard/maintenance')
     ->name('maintenance.')
     ->group(function () {
+        Route::get('my-schedules', [TechnicianScheduleController::class, 'index'])
+            ->name('schedules.my-schedules.index');
         Route::get('my-tasks', [TechnicianAssignmentController::class, 'index'])
             ->name('assignments.my-tasks.index');
         Route::get('my-tasks/{assignment}', [TechnicianAssignmentController::class, 'show'])

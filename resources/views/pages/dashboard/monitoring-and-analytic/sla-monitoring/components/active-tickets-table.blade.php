@@ -11,7 +11,7 @@
     @if ($assignments->isEmpty())
         <div class="flex flex-col items-center justify-center py-10 text-center">
             <x-lucide-clipboard-check class="h-8 w-8 text-muted-foreground" />
-            <p class="mt-2 text-sm font-medium text-foreground">Tidak ada penugasan aktif</p>
+            <p class="mt-2 text-sm font-medium text-foreground" dusk="sla-active-empty">Tidak ada penugasan aktif</p>
             <p class="mt-1 text-xs text-muted-foreground">Penugasan aktif akan muncul di sini.</p>
         </div>
     @else
@@ -45,14 +45,17 @@
                             $remainingMinutes = (int) $assignment->getAttribute('remaining_minutes');
                             $displayMinutes = abs($remainingMinutes);
                         @endphp
-                        <tr class="hover:bg-secondary/50">
+                        <tr class="hover:bg-secondary/50" dusk="sla-active-assignment-{{ $assignment->id }}">
                             <td class="py-3 pr-3 font-medium text-foreground">{{ $ticketNumber }}</td>
                             <td class="px-3 py-3 text-foreground">{{ $officerName }}</td>
                             <td class="px-3 py-3 text-muted-foreground">{{ $priorityName }}</td>
                             <td class="px-3 py-3 whitespace-nowrap text-muted-foreground">
                                 {{ $assignment->sla_resolution_due_at->format('d M Y, H:i') }}
                             </td>
-                            <td class="px-3 py-3 whitespace-nowrap font-medium {{ $remainingMinutes < 0 ? 'text-error' : 'text-foreground' }}">
+                            <td
+                                class="px-3 py-3 whitespace-nowrap font-medium {{ $remainingMinutes < 0 ? 'text-error' : 'text-foreground' }}"
+                                dusk="sla-assignment-remaining-{{ $assignment->id }}"
+                            >
                                 @if ($remainingMinutes < 0)
                                     Terlambat {{ intdiv($displayMinutes, 60) }} jam {{ $displayMinutes % 60 }} menit
                                 @elseif ($remainingMinutes === 0)
@@ -61,7 +64,7 @@
                                     {{ intdiv($remainingMinutes, 60) }} jam {{ $remainingMinutes % 60 }} menit
                                 @endif
                             </td>
-                            <td class="py-3 pl-3 whitespace-nowrap">
+                            <td class="py-3 pl-3 whitespace-nowrap" dusk="sla-assignment-status-{{ $assignment->id }}">
                                 <x-ui.badge :variant="$badgeVariant">{{ $complianceStatus->label() }}</x-ui.badge>
                             </td>
                         </tr>

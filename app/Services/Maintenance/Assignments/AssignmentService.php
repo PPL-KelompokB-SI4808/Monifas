@@ -8,8 +8,10 @@ use App\Enums\OfficerAvailability;
 use App\Enums\ReportStatus;
 use App\Models\Assignment;
 use App\Models\MaintenanceOfficer;
+use App\Models\MaintenanceSchedule;
 use App\Models\Report;
 use App\Models\User;
+use App\Services\Maintenance\Schedules\ScheduleService;
 use App\Services\UsersAndAccess\Users\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -23,7 +25,10 @@ class AssignmentService
     /**
      * Create a new AssignmentService instance.
      */
-    public function __construct(protected NotificationService $notificationService) {}
+    public function __construct(
+        protected NotificationService $notificationService,
+        protected ScheduleService $scheduleService,
+    ) {}
 
     /**
      * Recommend active officers whose skills and coverage match a report.
@@ -319,7 +324,7 @@ class AssignmentService
     public function paginateAssignments(array $filters = [], int $perPage = 15): LengthAwarePaginator
     {
         return Assignment::query()
-            ->with(['report', 'officer.user', 'assignedBy'])
+            ->with(['report', 'maintenanceSchedule.facility', 'officer.user', 'assignedBy'])
             ->when(isset($filters['status']) && $filters['status'] !== '', function (Builder $query) use ($filters): void {
                 $query->where('status', $filters['status']);
             })
@@ -344,7 +349,12 @@ class AssignmentService
             ->first();
 
         return Assignment::query()
-            ->with(['report.facility', 'report.building', 'report.priority'])
+            ->with([
+                'report.facility',
+                'report.building',
+                'report.priority',
+                'maintenanceSchedule.facility',
+            ])
             ->whereIn('officer_id', $officer === null ? [] : [$officer->id])
             ->when(isset($filters['status']) && $filters['status'] !== '', function (Builder $query) use ($filters): void {
                 $query->where('status', $filters['status']);
@@ -370,10 +380,8 @@ class AssignmentService
                 'Hanya penugasan berstatus ditugaskan yang dapat diterima.'
             );
             $report = $lockedAssignment->report;
-
-            if ($report === null) {
-                throw new InvalidArgumentException('Laporan pada penugasan tidak ditemukan.');
-            }
+            $schedule = $lockedAssignment->maintenanceSchedule;
+            $this->ensureAssignmentSourceExists($lockedAssignment, $report, $schedule);
 
             $lockedAssignment->update([
                 'status' => AssignmentStatus::Accepted,
@@ -384,7 +392,9 @@ class AssignmentService
                 user: $lockedAssignment->assigned_by,
                 type: NotificationType::SystemAlert,
                 title: 'Penugasan Diterima',
-                message: "Penugasan laporan #{$report->ticket_number} diterima oleh {$user->name}.",
+                message: $report !== null
+                    ? "Penugasan laporan #{$report->ticket_number} diterima oleh {$user->name}."
+                    : "Penugasan pemeliharaan preventif \"{$schedule?->title}\" diterima oleh {$user->name}.",
                 actionUrl: route('maintenance.assignments.show', $lockedAssignment),
             );
 
@@ -407,10 +417,8 @@ class AssignmentService
                 'Hanya penugasan berstatus ditugaskan yang dapat ditolak.'
             );
             $report = $lockedAssignment->report;
-
-            if ($report === null) {
-                throw new InvalidArgumentException('Laporan pada penugasan tidak ditemukan.');
-            }
+            $schedule = $lockedAssignment->maintenanceSchedule;
+            $this->ensureAssignmentSourceExists($lockedAssignment, $report, $schedule);
 
             $trimmedReason = trim($reason);
             if ($trimmedReason === '') {
@@ -422,13 +430,17 @@ class AssignmentService
                 'rejection_or_cancel_reason' => $trimmedReason,
             ]);
 
-            $report->update(['status' => ReportStatus::Verified]);
+            if ($report !== null) {
+                $report->update(['status' => ReportStatus::Verified]);
+            }
 
             $this->notificationService->send(
                 user: $lockedAssignment->assigned_by,
                 type: NotificationType::SystemAlert,
                 title: 'Penugasan Ditolak',
-                message: "Penugasan laporan #{$report->ticket_number} ditolak oleh {$user->name}: {$trimmedReason}",
+                message: $report !== null
+                    ? "Penugasan laporan #{$report->ticket_number} ditolak oleh {$user->name}: {$trimmedReason}"
+                    : "Penugasan pemeliharaan preventif \"{$schedule?->title}\" ditolak oleh {$user->name}: {$trimmedReason}",
                 actionUrl: route('maintenance.assignments.show', $lockedAssignment),
             );
 
@@ -451,19 +463,19 @@ class AssignmentService
                 'Hanya penugasan berstatus diterima yang dapat dimulai.'
             );
             $report = $lockedAssignment->report;
-
-            if ($report === null) {
-                throw new InvalidArgumentException('Laporan pada penugasan tidak ditemukan.');
-            }
+            $schedule = $lockedAssignment->maintenanceSchedule;
+            $this->ensureAssignmentSourceExists($lockedAssignment, $report, $schedule);
 
             $lockedAssignment->update([
                 'status' => AssignmentStatus::InProgress,
                 'started_at' => now(),
             ]);
 
-            $report->update(['status' => ReportStatus::InProgress]);
+            if ($report !== null) {
+                $report->update(['status' => ReportStatus::InProgress]);
+            }
 
-            if ($report->reporter_id !== null) {
+            if ($report !== null && $report->reporter_id !== null) {
                 $this->notificationService->send(
                     user: $report->reporter_id,
                     type: NotificationType::ReportStatusChanged,
@@ -492,24 +504,35 @@ class AssignmentService
                 'Hanya penugasan berstatus dalam pengerjaan yang dapat diselesaikan.'
             );
 
-            if (! $lockedAssignment->repair()->exists()) {
+            $isPreventive = $lockedAssignment->report_id === null
+                && $lockedAssignment->maintenance_schedule_id !== null;
+
+            if (! $isPreventive && ! $lockedAssignment->repair()->exists()) {
                 throw new InvalidArgumentException('Tugas belum bisa diselesaikan karena data pelaksanaan perbaikan belum diisi.');
             }
 
             $report = $lockedAssignment->report;
+            $schedule = $lockedAssignment->maintenanceSchedule;
+            $this->ensureAssignmentSourceExists($lockedAssignment, $report, $schedule);
 
-            if ($report === null) {
-                throw new InvalidArgumentException('Laporan pada penugasan tidak ditemukan.');
-            }
+            $completedAt = now();
 
             $lockedAssignment->update([
                 'status' => AssignmentStatus::Completed,
-                'completed_at' => now(),
+                'completed_at' => $completedAt,
             ]);
 
-            $report->update(['status' => ReportStatus::Completed]);
+            if ($report !== null) {
+                $report->update(['status' => ReportStatus::Completed]);
+            } else {
+                if ($schedule === null) {
+                    throw new InvalidArgumentException('Jadwal pemeliharaan pada penugasan tidak ditemukan.');
+                }
 
-            if ($report->reporter_id !== null) {
+                $this->scheduleService->markCompleted($schedule, $completedAt);
+            }
+
+            if ($report !== null && $report->reporter_id !== null) {
                 $this->notificationService->send(
                     user: $report->reporter_id,
                     type: NotificationType::ReportStatusChanged,
@@ -549,7 +572,7 @@ class AssignmentService
         string $statusError
     ): Assignment {
         $lockedAssignment = Assignment::query()
-            ->with(['officer', 'report'])
+            ->with(['officer', 'report', 'maintenanceSchedule'])
             ->lockForUpdate()
             ->find($assignment->id);
 
@@ -571,6 +594,25 @@ class AssignmentService
         }
 
         return $lockedAssignment;
+    }
+
+    /**
+     * Ensure an assignment is attached to either a report or a preventive schedule.
+     *
+     * @throws InvalidArgumentException
+     */
+    private function ensureAssignmentSourceExists(
+        Assignment $assignment,
+        ?Report $report,
+        ?MaintenanceSchedule $schedule,
+    ): void {
+        if ($assignment->report_id !== null && $report === null) {
+            throw new InvalidArgumentException('Laporan pada penugasan tidak ditemukan.');
+        }
+
+        if ($assignment->report_id === null && ($assignment->maintenance_schedule_id === null || $schedule === null)) {
+            throw new InvalidArgumentException('Jadwal pemeliharaan pada penugasan tidak ditemukan.');
+        }
     }
 
     /**

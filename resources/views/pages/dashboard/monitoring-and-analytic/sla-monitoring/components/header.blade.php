@@ -27,6 +27,7 @@
             method="GET"
             action="{{ route('monitoring-and-analytic.sla-monitoring.index') }}"
             class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+            dusk="sla-monitoring-filters"
         >
             <div class="space-y-1">
                 <label for="sla-start-date" class="block text-xs font-medium text-muted-foreground">Tanggal Mulai</label>
@@ -36,6 +37,7 @@
                     name="start_date"
                     value="{{ $filters['start_date'] ?? '' }}"
                     class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                    dusk="sla-filter-start-date"
                 />
             </div>
 
@@ -47,6 +49,7 @@
                     name="end_date"
                     value="{{ $filters['end_date'] ?? '' }}"
                     class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                    dusk="sla-filter-end-date"
                 />
             </div>
 
@@ -56,6 +59,7 @@
                     id="sla-officer"
                     name="officer_id"
                     class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                    dusk="sla-filter-officer"
                 >
                     <option value="">Semua Petugas</option>
                     @foreach ($officers as $officer)
@@ -75,6 +79,7 @@
                     id="sla-priority"
                     name="priority_id"
                     class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none"
+                    dusk="sla-filter-priority"
                 >
                     <option value="">Semua Prioritas</option>
                     @foreach ($priorities as $priority)
@@ -89,7 +94,7 @@
             </div>
 
             <div class="flex items-end gap-2">
-                <x-ui.button type="submit" size="sm" class="flex-1">
+                <x-ui.button type="submit" size="sm" class="flex-1" dusk="sla-filter-submit">
                     <x-lucide-filter class="h-3.5 w-3.5" />
                     Terapkan
                 </x-ui.button>

@@ -76,6 +76,7 @@
                 <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
                     <x-ui.button
                         type="button"
+                        dusk="assignment-reassign-open"
                         variant="outline"
                         class="w-full gap-2 sm:w-auto"
                         @click="$dispatch('open-modal', 'reassign-assignment')"
@@ -85,6 +86,7 @@
                     </x-ui.button>
                     <x-danger-button
                         type="button"
+                        dusk="assignment-cancel-open"
                         class="w-full gap-2 sm:w-auto"
                         @click="$dispatch('open-modal', 'cancel-assignment')"
                     >

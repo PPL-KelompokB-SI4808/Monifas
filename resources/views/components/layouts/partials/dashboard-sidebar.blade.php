@@ -148,6 +148,13 @@ $allModules = [
                 'visible' => auth()->user()?->hasRole(\App\Enums\UserRole::Technician) ?? false,
             ],
             [
+                'title' => 'Jadwal Saya',
+                'slug' => 'my-schedules',
+                'url' => route('maintenance.schedules.my-schedules.index'),
+                'is_active' => request()->routeIs('maintenance.schedules.my-schedules.*'),
+                'visible' => auth()->user()?->hasRole(\App\Enums\UserRole::Technician) ?? false,
+            ],
+            [
                 'title' => 'Schedules',
                 'slug' => 'schedules',
                 'permission' => \App\Enums\Permission::MaintenanceSchedulesView->value,

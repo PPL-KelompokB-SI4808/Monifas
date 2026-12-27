@@ -14,6 +14,7 @@
                     <select
                         name="status"
                         id="status"
+                        dusk="assignment-filter-status"
                         class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                     >
                         <option value="">Semua status</option>
@@ -30,6 +31,7 @@
                     <select
                         name="officer_id"
                         id="officer_id"
+                        dusk="assignment-filter-officer"
                         class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
                     >
                         <option value="">Semua petugas</option>
@@ -41,7 +43,7 @@
                     </select>
                 </div>
 
-                <x-ui.button type="submit" class="w-full gap-2 sm:w-auto">
+                <x-ui.button type="submit" dusk="assignment-filter-submit" class="w-full gap-2 sm:w-auto">
                     <x-lucide-filter class="h-4 w-4" />
                     Terapkan
                 </x-ui.button>

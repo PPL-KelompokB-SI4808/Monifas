@@ -7,12 +7,13 @@
     </div>
 
     @forelse ($officers as $officer)
-        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4 transition-colors hover:bg-muted/30">
+        <label dusk="assignment-recommendation-{{ $officer->id }}" class="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-4 transition-colors hover:bg-muted/30">
             <input
                 type="radio"
                 name="officer_id"
                 value="{{ $officer->id }}"
                 required
+                dusk="assignment-officer-{{ $officer->id }}"
                 @checked((string) old('officer_id') === (string) $officer->id)
                 class="mt-0.5 h-4 w-4 border-border text-primary focus:ring-ring"
             >

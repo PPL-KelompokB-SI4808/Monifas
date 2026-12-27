@@ -9,7 +9,7 @@
     @if ($breachLogs->isEmpty())
         <div class="flex flex-col items-center justify-center py-10 text-center">
             <x-lucide-shield-check class="h-8 w-8 text-muted-foreground" />
-            <p class="mt-2 text-sm font-medium text-foreground">Belum ada pelanggaran SLA</p>
+            <p class="mt-2 text-sm font-medium text-foreground" dusk="sla-breach-empty">Belum ada pelanggaran SLA</p>
             <p class="mt-1 text-xs text-muted-foreground">Log pelanggaran yang tercatat akan muncul di sini.</p>
         </div>
     @else
@@ -31,7 +31,7 @@
                         @php
                             $delayMinutes = (int) $log->delay_minutes;
                         @endphp
-                        <tr class="hover:bg-secondary/50">
+                        <tr class="hover:bg-secondary/50" dusk="sla-breach-log-{{ $log->id }}">
                             <td class="py-3 pr-3 font-medium text-foreground">
                                 {{ $log->report?->ticket_number ?? 'Pemeliharaan preventif' }}
                             </td>
@@ -48,7 +48,7 @@
                             <td class="px-3 py-3 whitespace-nowrap text-muted-foreground">
                                 {{ $log->breach_logged_at?->format('d M Y, H:i') ?? '-' }}
                             </td>
-                            <td class="py-3 pl-3 text-right whitespace-nowrap font-medium text-error">
+                            <td class="py-3 pl-3 text-right whitespace-nowrap font-medium text-error" dusk="sla-breach-delay-{{ $log->assignment_id }}">
                                 {{ intdiv($delayMinutes, 60) }} jam {{ $delayMinutes % 60 }} menit
                             </td>
                         </tr>

@@ -5,7 +5,7 @@
         <table class="w-full text-left text-xs">
             <thead class="border-b border-border bg-secondary/40 font-medium text-muted-foreground">
                 <tr>
-                    <th scope="col" class="py-3 pl-4 pr-3 sm:pl-6">Laporan</th>
+                    <th scope="col" class="py-3 pl-4 pr-3 sm:pl-6">Tugas</th>
                     <th scope="col" class="px-3 py-3">Petugas</th>
                     <th scope="col" class="px-3 py-3">Status</th>
                     <th scope="col" class="px-3 py-3">Tenggat respons</th>
@@ -16,11 +16,21 @@
             </thead>
             <tbody class="divide-y divide-border">
                 @forelse ($assignments as $assignment)
-                    <tr class="hover:bg-muted/30">
+                    <tr dusk="assignment-row-{{ $assignment->id }}" class="hover:bg-muted/30">
                         <td class="min-w-52 py-3.5 pl-4 pr-3 sm:pl-6">
                             <div class="flex flex-col gap-0.5">
-                                <span class="font-semibold text-foreground">{{ $assignment->report->title }}</span>
-                                <span class="text-[11px] text-muted-foreground">{{ $assignment->report->ticket_number }}</span>
+                                @if ($assignment->report !== null)
+                                    <span class="font-semibold text-foreground">{{ $assignment->report->title }}</span>
+                                    <span class="text-[11px] text-muted-foreground">{{ $assignment->report->ticket_number }}</span>
+                                @elseif ($assignment->maintenanceSchedule !== null)
+                                    <span class="font-semibold text-foreground">{{ $assignment->maintenanceSchedule->title }}</span>
+                                    <span class="text-[11px] text-muted-foreground">
+                                        Preventif · {{ $assignment->maintenanceSchedule->facility?->name ?? 'Fasilitas tidak tersedia' }}
+                                    </span>
+                                @else
+                                    <span class="font-semibold text-foreground">Tugas tidak tersedia</span>
+                                    <span class="text-[11px] text-muted-foreground">—</span>
+                                @endif
                             </div>
                         </td>
                         <td class="whitespace-nowrap px-3 py-3.5">
@@ -36,7 +46,7 @@
                         <td class="whitespace-nowrap px-3 py-3.5 text-foreground">{{ $assignment->sla_resolution_due_at->format('d M Y, H:i') }}</td>
                         <td class="whitespace-nowrap px-3 py-3.5 text-foreground">{{ $assignment->assignedBy?->name ?? '—' }}</td>
                         <td class="whitespace-nowrap py-3.5 pl-3 pr-4 text-right sm:pr-6">
-                            <x-ui.button href="{{ route('maintenance.assignments.show', $assignment) }}" variant="outline" class="gap-1.5 px-3 py-1.5 text-xs">
+                            <x-ui.button href="{{ route('maintenance.assignments.show', $assignment) }}" dusk="assignment-detail-{{ $assignment->id }}" variant="outline" class="gap-1.5 px-3 py-1.5 text-xs">
                                 <x-lucide-eye class="h-3.5 w-3.5" />
                                 Detail
                             </x-ui.button>

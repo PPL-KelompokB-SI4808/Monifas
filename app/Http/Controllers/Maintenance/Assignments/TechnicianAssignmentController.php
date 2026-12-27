@@ -49,9 +49,12 @@ class TechnicianAssignmentController extends Controller
         $assignment->load([
             'report.facility',
             'report.building',
+            'report.location',
             'report.priority',
+            'report.evidences',
             'officer',
             'repair',
+            'maintenanceSchedule.facility',
         ]);
 
         return view('pages.dashboard.maintenance.assignments.show-task', compact('assignment'));

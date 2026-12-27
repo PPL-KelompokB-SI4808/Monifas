@@ -5,7 +5,9 @@ use App\Enums\NotificationType;
 use App\Enums\ReportStatus;
 use App\Enums\UserRole;
 use App\Models\Assignment;
+use App\Models\Facility;
 use App\Models\MaintenanceOfficer;
+use App\Models\MaintenanceSchedule;
 use App\Models\Notification;
 use App\Models\Report;
 use App\Models\ReportPriority;
@@ -38,6 +40,51 @@ it('allows a supervisor to open the assignment index, creation form, and details
     $indexResponse->assertOk();
     $createResponse->assertOk();
     $showResponse->assertOk();
+});
+
+it('renders corrective and preventive assignments on the supervisor index', function () {
+    $supervisor = assignmentControllerSupervisor();
+    $correctiveReport = Report::factory()->assigned($supervisor)->create([
+        'title' => 'Corrective assignment report',
+    ]);
+    $correctiveAssignment = Assignment::factory()->create([
+        'report_id' => $correctiveReport->id,
+        'maintenance_schedule_id' => null,
+        'assigned_by' => $supervisor->id,
+    ]);
+    $facility = Facility::factory()->create([
+        'name' => 'Preventive assignment facility',
+    ]);
+    $schedule = MaintenanceSchedule::factory()->create([
+        'facility_id' => $facility->id,
+        'created_by' => $supervisor->id,
+        'title' => 'Preventive assignment schedule',
+    ]);
+    $preventiveAssignment = Assignment::factory()->create([
+        'report_id' => null,
+        'maintenance_schedule_id' => $schedule->id,
+        'assigned_by' => $supervisor->id,
+    ]);
+
+    $response = $this->withoutVite()
+        ->actingAs($supervisor)
+        ->get(route('maintenance.assignments.index'));
+
+    $response->assertOk()
+        ->assertSee($correctiveReport->title)
+        ->assertSee($correctiveReport->ticket_number)
+        ->assertSee($schedule->title)
+        ->assertSee($facility->name)
+        ->assertSee('Preventif');
+    $this->assertDatabaseHas('assignments', [
+        'id' => $correctiveAssignment->id,
+        'report_id' => $correctiveReport->id,
+    ]);
+    $this->assertDatabaseHas('assignments', [
+        'id' => $preventiveAssignment->id,
+        'report_id' => null,
+        'maintenance_schedule_id' => $schedule->id,
+    ]);
 });
 
 it('stores an assignment and redirects the supervisor to the index', function () {

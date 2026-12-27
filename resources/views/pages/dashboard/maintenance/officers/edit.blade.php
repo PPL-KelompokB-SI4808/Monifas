@@ -28,11 +28,9 @@
             :officer="$officer"
             :users="$users"
             :action="route('maintenance.officers.update', $officer)"
+            :skills="$skills"
+            :zones="$zones"
             method="PUT"
         />
-
-        <x-maintenance-officers::officer-skill-badges />
-
-        <x-maintenance-officers::officer-history-list />
     </div>
 </x-layouts.dashboard>

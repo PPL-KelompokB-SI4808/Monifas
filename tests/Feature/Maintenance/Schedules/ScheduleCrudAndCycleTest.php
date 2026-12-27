@@ -29,6 +29,84 @@ it('forbids technicians from accessing schedule management', function () {
     $response->assertForbidden();
 });
 
+it('redirects guests from the technician schedule page to login', function () {
+    $this->get(route('maintenance.schedules.my-schedules.index'))
+        ->assertRedirect(route('login'));
+});
+
+it('shows only preventive schedules assigned to the signed-in technician', function () {
+    $technician = User::factory()->withRole(UserRole::Technician)->create();
+    $technicianOfficer = MaintenanceOfficer::factory()->create(['user_id' => $technician->id]);
+    $otherTechnician = User::factory()->withRole(UserRole::Technician)->create();
+    $otherOfficer = MaintenanceOfficer::factory()->create(['user_id' => $otherTechnician->id]);
+    $ownFacility = Facility::factory()->create();
+    $otherFacility = Facility::factory()->create();
+    $ownSchedule = MaintenanceSchedule::factory()->create([
+        'facility_id' => $ownFacility->id,
+        'title' => 'Technician own monthly check',
+        'interval_type' => ScheduleInterval::Monthly,
+        'interval_days' => ScheduleInterval::Monthly->days(),
+        'next_due_date' => '2026-06-15',
+    ]);
+    $otherSchedule = MaintenanceSchedule::factory()->create([
+        'facility_id' => $otherFacility->id,
+        'title' => 'Other technician quarterly check',
+        'interval_type' => ScheduleInterval::Quarterly,
+        'interval_days' => ScheduleInterval::Quarterly->days(),
+        'next_due_date' => '2026-07-15',
+    ]);
+    $unassignedSchedule = MaintenanceSchedule::factory()->create([
+        'title' => 'Not assigned to an officer',
+    ]);
+    $ownAssignment = Assignment::factory()->create([
+        'report_id' => null,
+        'maintenance_schedule_id' => $ownSchedule->id,
+        'officer_id' => $technicianOfficer->id,
+        'status' => AssignmentStatus::Accepted,
+    ]);
+    $otherAssignment = Assignment::factory()->create([
+        'report_id' => null,
+        'maintenance_schedule_id' => $otherSchedule->id,
+        'officer_id' => $otherOfficer->id,
+        'status' => AssignmentStatus::Assigned,
+    ]);
+
+    $ownResponse = $this->withoutVite()
+        ->actingAs($technician)
+        ->get(route('maintenance.schedules.my-schedules.index'));
+
+    $ownResponse->assertOk()
+        ->assertSee($ownSchedule->title)
+        ->assertSee($ownFacility->name)
+        ->assertSee($ownSchedule->interval_type->label())
+        ->assertSee($ownSchedule->next_due_date->format('d M Y'))
+        ->assertSee('Aktif')
+        ->assertSee($ownAssignment->status->label())
+        ->assertDontSee($otherSchedule->title)
+        ->assertDontSee($unassignedSchedule->title)
+        ->assertDontSee('Edit')
+        ->assertDontSee('Hapus jadwal')
+        ->assertDontSee('Tugaskan');
+
+    $otherResponse = $this->withoutVite()
+        ->actingAs($otherTechnician)
+        ->get(route('maintenance.schedules.my-schedules.index'));
+
+    $otherResponse->assertOk()
+        ->assertSee($otherSchedule->title)
+        ->assertSee($otherFacility->name)
+        ->assertSee($otherAssignment->status->label())
+        ->assertDontSee($ownSchedule->title);
+});
+
+it('forbids supervisors from opening the technician schedule page', function () {
+    $supervisor = User::factory()->withRole(UserRole::Supervisor)->create();
+
+    $this->actingAs($supervisor)
+        ->get(route('maintenance.schedules.my-schedules.index'))
+        ->assertForbidden();
+});
+
 it('allows a supervisor to open schedule index create show and edit pages', function () {
     $supervisor = User::factory()->withRole(UserRole::Supervisor)->create();
     $schedule = MaintenanceSchedule::factory()->create();

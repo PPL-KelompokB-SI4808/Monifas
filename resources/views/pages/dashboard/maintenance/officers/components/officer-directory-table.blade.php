@@ -57,7 +57,7 @@
                                     'border-primary/20 bg-primary/10 text-primary' => $availability?->value === 'available',
                                     'border-border bg-secondary text-secondary-foreground' => $availability?->value === 'busy',
                                     'border-border bg-muted text-muted-foreground' => $availability?->value === 'unavailable',
-                                ])>
+                                ]) dusk="officer-availability-{{ $officer->id }}">
                                     <span @class([
                                         'h-1.5 w-1.5 rounded-full bg-primary' => $availability?->value === 'available',
                                         'h-1.5 w-1.5 rounded-full bg-secondary-foreground' => $availability?->value === 'busy',
@@ -88,12 +88,22 @@
                                                 type="submit"
                                                 class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                                                 title="{{ $availability?->value === 'available' ? 'Tandai tidak tersedia' : 'Tandai tersedia' }}"
+                                                dusk="officer-toggle-availability-{{ $officer->id }}"
                                             >
                                                 <x-lucide-refresh-cw class="h-4 w-4" />
                                                 <span class="sr-only">{{ $availability?->value === 'available' ? 'Tandai tidak tersedia' : 'Tandai tersedia' }}</span>
                                             </button>
                                         </form>
                                     @endif
+                                    <a
+                                        href="{{ route('maintenance.officers.show', $officer) }}"
+                                        class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                                        title="Detail petugas"
+                                        dusk="officer-detail-{{ $officer->id }}"
+                                    >
+                                        <x-lucide-eye class="h-4 w-4" />
+                                        <span class="sr-only">Detail petugas</span>
+                                    </a>
                                     <a
                                         href="{{ route('maintenance.officers.edit', $officer) }}"
                                         class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
@@ -113,6 +123,7 @@
                                             type="submit"
                                             class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                                             title="Hapus petugas"
+                                            dusk="officer-delete-{{ $officer->id }}"
                                         >
                                             <x-lucide-trash-2 class="h-4 w-4" />
                                             <span class="sr-only">Hapus petugas</span>

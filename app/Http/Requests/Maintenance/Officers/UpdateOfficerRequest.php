@@ -45,6 +45,20 @@ class UpdateOfficerRequest extends FormRequest
             'availability_status' => [Rule::enum(OfficerAvailability::class)],
             'max_active_tasks' => ['required', 'integer', 'min:1'],
             'is_active' => ['boolean'],
+            'skill_ids' => ['nullable', 'array'],
+            'skill_ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists('facility_categories', 'id')->where('is_active', true)->whereNull('deleted_at'),
+            ],
+            'zone_ids' => ['nullable', 'array'],
+            'zone_ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists('locations', 'id')->where('is_active', true)->whereNull('deleted_at'),
+            ],
         ];
     }
 
@@ -62,6 +76,25 @@ class UpdateOfficerRequest extends FormRequest
             'availability_status' => 'status ketersediaan',
             'max_active_tasks' => 'batas tugas aktif',
             'is_active' => 'status aktif',
+            'skill_ids' => 'keahlian',
+            'skill_ids.*' => 'keahlian',
+            'zone_ids' => 'wilayah kerja',
+            'zone_ids.*' => 'wilayah kerja',
+        ];
+    }
+
+    /**
+     * Get custom validation messages.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'skill_ids.array' => 'Keahlian harus berupa daftar pilihan.',
+            'skill_ids.*.exists' => 'Keahlian yang dipilih tidak valid atau tidak aktif.',
+            'zone_ids.array' => 'Wilayah kerja harus berupa daftar pilihan.',
+            'zone_ids.*.exists' => 'Wilayah kerja yang dipilih tidak valid atau tidak aktif.',
         ];
     }
 }

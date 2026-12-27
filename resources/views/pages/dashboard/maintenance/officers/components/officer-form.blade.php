@@ -3,6 +3,8 @@
     'users' => collect(),
     'action',
     'method' => 'POST',
+    'skills' => [],
+    'zones' => [],
 ])
 
 <form method="POST" action="{{ $action }}" class="space-y-6">
@@ -70,6 +72,64 @@
                 ])
             />
             @error('employee_code')
+                <p class="mt-1.5 text-xs text-primary">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="skill_ids" class="block text-xs font-medium text-foreground">Keahlian</label>
+            <select
+                name="skill_ids[]"
+                id="skill_ids"
+                multiple
+                size="5"
+                dusk="officer-skill-ids"
+                aria-describedby="skill_ids_help"
+                class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
+            >
+                @foreach ($skills as $skill)
+                    <option
+                        value="{{ $skill->id }}"
+                        @selected(in_array($skill->id, array_map('intval', old('skill_ids', $officer?->skills->modelKeys() ?? [])), true))
+                    >
+                        {{ $skill->name }}
+                    </option>
+                @endforeach
+            </select>
+            <p id="skill_ids_help" class="mt-1.5 text-[11px] text-muted-foreground">Pilih satu atau beberapa kategori keahlian.</p>
+            @error('skill_ids')
+                <p class="mt-1.5 text-xs text-primary">{{ $message }}</p>
+            @enderror
+            @error('skill_ids.*')
+                <p class="mt-1.5 text-xs text-primary">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="zone_ids" class="block text-xs font-medium text-foreground">Wilayah Kerja</label>
+            <select
+                name="zone_ids[]"
+                id="zone_ids"
+                multiple
+                size="5"
+                dusk="officer-zone-ids"
+                aria-describedby="zone_ids_help"
+                class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
+            >
+                @foreach ($zones as $zone)
+                    <option
+                        value="{{ $zone->id }}"
+                        @selected(in_array($zone->id, array_map('intval', old('zone_ids', $officer?->zones->modelKeys() ?? [])), true))
+                    >
+                        {{ $zone->name }} ({{ $zone->region }})
+                    </option>
+                @endforeach
+            </select>
+            <p id="zone_ids_help" class="mt-1.5 text-[11px] text-muted-foreground">Pilih lokasi kerja; setiap lokasi mencakup seluruh zona area di dalamnya.</p>
+            @error('zone_ids')
+                <p class="mt-1.5 text-xs text-primary">{{ $message }}</p>
+            @enderror
+            @error('zone_ids.*')
                 <p class="mt-1.5 text-xs text-primary">{{ $message }}</p>
             @enderror
         </div>
