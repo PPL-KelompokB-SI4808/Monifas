@@ -3,28 +3,39 @@
 /**
  * Strategi Pengujian
  *
- * Tujuan/PBI/UAT: PBI-MNT-04, UAT-MNT-04-03 (penugasan dan notifikasi),
- * UAT-MNT-04-04 (penyelesaian teknisi dan perhitungan siklus), UAT-MNT-04-05
- * (siklus terakhir), dan UAT-MNT-04-07 (jadwal milik teknisi).
- * Pendekatan: black-box end-to-end lewat browser, dilengkapi verifikasi database.
+ * Tujuan/PBI/UAT: PBI-MNT-04, mencakup UAT-MNT-04-01 sampai UAT-MNT-04-07:
+ * pembuatan jadwal, filter jatuh tempo, penugasan, penyelesaian siklus, batas siklus terakhir,
+ * pengubahan/penghapusan jadwal, dan daftar jadwal teknisi.
+ * Pendekatan: black-box end-to-end lewat browser, dengan verifikasi UI dan database.
  *
  * Partisi ekuivalensi:
+ * - Jadwal aktif jatuh tempo hari ini dan kemarin masuk filter yang berbeda; jadwal nonaktif
+ *   tidak masuk filter upcoming maupun overdue.
+ * - Jadwal tanpa riwayat penugasan di-soft-delete; jadwal dengan riwayat hanya dinonaktifkan.
  * - Jadwal yang ditugaskan kepada teknisi login terlihat; jadwal teknisi lain tidak terlihat.
  * - Penugasan preventif tanpa report_id dapat diterima, dimulai, dan diselesaikan tanpa data Repair.
  *
  * Nilai batas:
- * - Siklus mingguan aktif maju tujuh hari setelah selesai.
- * - Jika end_date sama dengan tanggal siklus terakhir, penyelesaian menonaktifkan jadwal dan
- *   mempertahankan next_due_date pada tanggal tersebut.
+ * - Hari ini termasuk upcoming; satu hari sebelumnya termasuk overdue.
+ * - Siklus mingguan terakhir yang jatuh pada end_date menonaktifkan jadwal setelah selesai.
  * - Transisi yang diuji: Assigned -> Accepted -> InProgress -> Completed.
  *
  * Skenario:
- * - Happy path: supervisor menugaskan jadwal melalui UI; teknisi melihat jadwal miliknya,
- *   menerima dan memulai penugasan, menyelesaikannya tanpa Repair, lalu jadwal maju satu siklus.
- * - Siklus terakhir: teknisi menyelesaikan penugasan terakhir dan jadwal menjadi nonaktif.
+ * - Happy path UAT-MNT-04-01: Supervisor membuat jadwal melalui form dan interval hari serta
+ *   next_due_date tersimpan sesuai ScheduleService.
+ * - Happy path UAT-MNT-04-02: filter upcoming/overdue membedakan jatuh tempo hari ini/kemarin
+ *   dan mengecualikan jadwal nonaktif.
+ * - Happy path UAT-MNT-04-03, 04-04, dan 04-07: Supervisor menugaskan jadwal, teknisi melihat
+ *   hanya jadwalnya, menerima/memulai/menyelesaikan tugas, dan jadwal maju satu interval.
+ * - Happy path UAT-MNT-04-05: penyelesaian pada siklus terakhir menonaktifkan jadwal.
+ * - Happy path UAT-MNT-04-06: Supervisor mengubah interval, menghapus jadwal tanpa riwayat,
+ *   dan menghapus jadwal ber-riwayat yang harus dipertahankan dalam keadaan nonaktif.
+ * - Negative path UAT-MNT-04-01: form menolak end_date sebelum start_date.
+ * - RBAC UAT-MNT-04-03: teknisi mendapat 403 saat membuka halaman manajemen jadwal.
  *
- * Data uji: Supervisor, dua Teknisi, petugas aktif, fasilitas, jadwal mingguan jatuh tempo hari
- * ini, penugasan preventif tanpa laporan, dan end_date kosong atau sama dengan tanggal jatuh tempo.
+ * Data uji: Supervisor, dua Teknisi, petugas aktif, fasilitas, jadwal aktif/nonaktif dengan
+ * next_due_date hari ini/kemarin yang ditetapkan eksplisit, penugasan preventif tanpa laporan,
+ * interval mingguan, dan end_date kosong/sebatas tanggal siklus terakhir.
  */
 use App\Enums\AssignmentStatus;
 use App\Enums\NotificationType;
@@ -39,6 +50,18 @@ use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Laravel\Dusk\Browser;
 
 uses(DatabaseTruncation::class);
+
+function setPreventiveScheduleFormDates(Browser $browser, string $startDate, string $endDate): void
+{
+    $browser->script([
+        "document.querySelector('#start_date').value = '{$startDate}';",
+        "document.querySelector('#start_date').dispatchEvent(new Event('input', { bubbles: true }));",
+        "document.querySelector('#start_date').dispatchEvent(new Event('change', { bubbles: true }));",
+        "document.querySelector('#end_date').value = '{$endDate}';",
+        "document.querySelector('#end_date').dispatchEvent(new Event('input', { bubbles: true }));",
+        "document.querySelector('#end_date').dispatchEvent(new Event('change', { bubbles: true }));",
+    ]);
+}
 
 /**
  * @return array{
@@ -72,7 +95,100 @@ function createPreventiveScheduleDuskScenario(bool $finalCycle = false): array
     return compact('supervisor', 'technician', 'officer', 'facility', 'schedule');
 }
 
-test('UAT-MNT-04-03 04-04 04-07 supervisor assigns preventive work for the technician to complete', function () {
+test('UAT-MNT-04-01 supervisor creates a preventive schedule through the form', function () {
+    $supervisor = User::factory()->withRole(UserRole::Supervisor)->create();
+    $facility = Facility::factory()->create();
+    $title = 'Semiannual dusk schedule creation';
+    $startDate = today()->addDays(3);
+    $endDate = $startDate->copy()->addMonthsNoOverflow(6);
+
+    $this->browse(function (Browser $browser) use ($supervisor, $facility, $title, $startDate, $endDate): void {
+        $browser->loginAs($supervisor)
+            ->visit(route('maintenance.schedules.create'))
+            ->select('#facility_id', (string) $facility->id)
+            ->type('#title', $title)
+            ->select('#interval_type', ScheduleInterval::SemiAnnually->value);
+
+        setPreventiveScheduleFormDates($browser, $startDate->toDateString(), $endDate->toDateString());
+
+        $browser->press('Simpan Jadwal')
+            ->waitForText('Jadwal pemeliharaan berhasil dibuat.')
+            ->assertSee($title)
+            ->assertSee($facility->name)
+            ->assertSee('Semesteran (180 hari)')
+            ->assertSee($startDate->format('d M Y'))
+            ->assertSee($endDate->format('d M Y'));
+    });
+
+    $schedule = MaintenanceSchedule::query()
+        ->where('title', $title)
+        ->firstOrFail();
+
+    $this->assertDatabaseHas('maintenance_schedules', [
+        'id' => $schedule->id,
+        'facility_id' => $facility->id,
+        'created_by' => $supervisor->id,
+        'interval_type' => ScheduleInterval::SemiAnnually->value,
+        'interval_days' => ScheduleInterval::SemiAnnually->days(),
+        'start_date' => $startDate->toDateString(),
+        'end_date' => $endDate->toDateString(),
+        'next_due_date' => $startDate->toDateString(),
+    ]);
+});
+
+test('UAT-MNT-04-02 supervisor filters today as upcoming and yesterday as overdue', function () {
+    $supervisor = User::factory()->withRole(UserRole::Supervisor)->create();
+    $facility = Facility::factory()->create();
+    $schedules = [
+        'upcoming' => MaintenanceSchedule::factory()->create([
+            'facility_id' => $facility->id,
+            'created_by' => $supervisor->id,
+            'title' => 'Today upcoming schedule',
+            'next_due_date' => today(),
+            'is_active' => true,
+        ]),
+        'overdue' => MaintenanceSchedule::factory()->create([
+            'facility_id' => $facility->id,
+            'created_by' => $supervisor->id,
+            'title' => 'Yesterday overdue schedule',
+            'next_due_date' => today()->subDay(),
+            'is_active' => true,
+        ]),
+        'inactiveUpcoming' => MaintenanceSchedule::factory()->inactive()->create([
+            'facility_id' => $facility->id,
+            'created_by' => $supervisor->id,
+            'title' => 'Inactive today schedule',
+            'next_due_date' => today(),
+        ]),
+        'inactiveOverdue' => MaintenanceSchedule::factory()->inactive()->create([
+            'facility_id' => $facility->id,
+            'created_by' => $supervisor->id,
+            'title' => 'Inactive yesterday schedule',
+            'next_due_date' => today()->subDay(),
+        ]),
+    ];
+
+    $this->browse(function (Browser $browser) use ($supervisor, $schedules): void {
+        $browser->loginAs($supervisor)
+            ->visit(route('maintenance.schedules.index'))
+            ->select('#due', 'upcoming')
+            ->clickAndWaitForReload('@schedule-filter-submit')
+            ->assertQueryStringHas('due', 'upcoming')
+            ->assertSee($schedules['upcoming']->title)
+            ->assertDontSee($schedules['overdue']->title)
+            ->assertDontSee($schedules['inactiveUpcoming']->title)
+            ->assertDontSee($schedules['inactiveOverdue']->title)
+            ->select('#due', 'overdue')
+            ->clickAndWaitForReload('@schedule-filter-submit')
+            ->assertQueryStringHas('due', 'overdue')
+            ->assertSee($schedules['overdue']->title)
+            ->assertDontSee($schedules['upcoming']->title)
+            ->assertDontSee($schedules['inactiveUpcoming']->title)
+            ->assertDontSee($schedules['inactiveOverdue']->title);
+    });
+});
+
+test('UAT-MNT-04-03 UAT-MNT-04-04 UAT-MNT-04-07 supervisor assigns preventive work for the technician to complete', function () {
     $scenario = createPreventiveScheduleDuskScenario();
     $otherTechnician = User::factory()->withRole(UserRole::Technician)->create();
     $otherOfficer = MaintenanceOfficer::factory()->for($otherTechnician)->create();
@@ -155,6 +271,71 @@ test('UAT-MNT-04-03 04-04 04-07 supervisor assigns preventive work for the techn
     expect($completedSchedule->last_completed_at)->not->toBeNull();
 });
 
+test('UAT-MNT-04-06 supervisor edits and deletes preventive schedules according to history', function () {
+    $supervisor = User::factory()->withRole(UserRole::Supervisor)->create();
+    $technician = User::factory()->withRole(UserRole::Technician)->create();
+    $officer = MaintenanceOfficer::factory()->for($technician)->create();
+    $facility = Facility::factory()->create();
+    $scheduleWithoutHistory = MaintenanceSchedule::factory()->create([
+        'facility_id' => $facility->id,
+        'created_by' => $supervisor->id,
+        'title' => 'Dusk schedule without history',
+    ]);
+    $scheduleWithHistory = MaintenanceSchedule::factory()->create([
+        'facility_id' => $facility->id,
+        'created_by' => $supervisor->id,
+        'title' => 'Dusk schedule with history',
+    ]);
+    $assignment = Assignment::factory()->create([
+        'report_id' => null,
+        'maintenance_schedule_id' => $scheduleWithHistory->id,
+        'officer_id' => $officer->id,
+        'assigned_by' => $supervisor->id,
+        'status' => AssignmentStatus::Completed,
+    ]);
+
+    $this->browse(function (Browser $browser) use ($supervisor, $scheduleWithoutHistory, $scheduleWithHistory): void {
+        $browser->loginAs($supervisor)
+            ->visit(route('maintenance.schedules.edit', $scheduleWithoutHistory))
+            ->select('#interval_type', ScheduleInterval::Quarterly->value)
+            ->press('Simpan Perubahan')
+            ->waitForText('Jadwal pemeliharaan berhasil diperbarui.')
+            ->assertSee('Triwulanan (90 hari)')
+            ->visit(route('maintenance.schedules.index'))
+            ->click('@schedule-delete-'.$scheduleWithoutHistory->id)
+            ->acceptDialog()
+            ->waitForLocation(route('maintenance.schedules.index'))
+            ->assertSee('Jadwal pemeliharaan berhasil dihapus.')
+            ->assertMissing('@schedule-row-'.$scheduleWithoutHistory->id)
+            ->click('@schedule-delete-'.$scheduleWithHistory->id)
+            ->acceptDialog()
+            ->waitForLocation(route('maintenance.schedules.index'))
+            ->assertSee('Jadwal memiliki riwayat penugasan sehingga dinonaktifkan.')
+            ->assertSeeIn('@schedule-row-'.$scheduleWithHistory->id, 'Nonaktif');
+    });
+
+    $this->assertDatabaseHas('maintenance_schedules', [
+        'id' => $scheduleWithoutHistory->id,
+        'interval_type' => ScheduleInterval::Quarterly->value,
+        'interval_days' => ScheduleInterval::Quarterly->days(),
+    ]);
+    $this->assertSoftDeleted('maintenance_schedules', [
+        'id' => $scheduleWithoutHistory->id,
+    ]);
+    $this->assertDatabaseHas('maintenance_schedules', [
+        'id' => $scheduleWithHistory->id,
+        'is_active' => false,
+        'deleted_at' => null,
+    ]);
+    $this->assertDatabaseHas('assignments', [
+        'id' => $assignment->id,
+        'maintenance_schedule_id' => $scheduleWithHistory->id,
+        'officer_id' => $officer->id,
+        'assigned_by' => $supervisor->id,
+        'status' => AssignmentStatus::Completed->value,
+    ]);
+});
+
 test('UAT-MNT-04-05 completing the final preventive cycle deactivates its schedule', function () {
     $scenario = createPreventiveScheduleDuskScenario(finalCycle: true);
     $lastDueDate = $scenario['schedule']->next_due_date->toDateString();
@@ -206,4 +387,40 @@ test('UAT-MNT-04-05 completing the final preventive cycle deactivates its schedu
     ]);
     expect($completedSchedule->next_due_date->toDateString())->toBe($lastDueDate);
     expect($completedSchedule->last_completed_at)->not->toBeNull();
+});
+
+test('UAT-MNT-04-01 negative path rejects an end date before the start date', function () {
+    $supervisor = User::factory()->withRole(UserRole::Supervisor)->create();
+    $facility = Facility::factory()->create();
+    $title = 'Invalid dusk date range';
+    $startDate = today()->addDays(2);
+    $endDate = today()->addDay();
+
+    $this->browse(function (Browser $browser) use ($supervisor, $facility, $title, $startDate, $endDate): void {
+        $browser->loginAs($supervisor)
+            ->visit(route('maintenance.schedules.create'))
+            ->select('#facility_id', (string) $facility->id)
+            ->type('#title', $title)
+            ->select('#interval_type', ScheduleInterval::Monthly->value);
+
+        setPreventiveScheduleFormDates($browser, $startDate->toDateString(), $endDate->toDateString());
+
+        $browser->press('Simpan Jadwal')
+            ->waitForText('Tanggal selesai harus sama dengan atau setelah tanggal mulai.')
+            ->assertSee('Tanggal selesai harus sama dengan atau setelah tanggal mulai.');
+    });
+
+    $this->assertDatabaseMissing('maintenance_schedules', [
+        'title' => $title,
+    ]);
+});
+
+test('UAT-MNT-04-03 RBAC denies technician access to schedule management', function () {
+    $technician = User::factory()->withRole(UserRole::Technician)->create();
+
+    $this->browse(function (Browser $browser) use ($technician): void {
+        $browser->loginAs($technician)
+            ->visit(route('maintenance.schedules.index'))
+            ->assertSee('403');
+    });
 });

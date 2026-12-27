@@ -78,7 +78,7 @@
                     </select>
                 </div>
 
-                <x-ui.button type="submit" class="w-full gap-2 sm:w-auto">
+                <x-ui.button type="submit" dusk="schedule-filter-submit" class="w-full gap-2 sm:w-auto">
                     <x-lucide-filter class="h-4 w-4" />
                     Terapkan
                 </x-ui.button>

@@ -19,7 +19,7 @@
                         $isOverdue = $schedule->next_due_date->lt(today());
                         $isUpcoming = ! $isOverdue && $schedule->next_due_date->lte(today()->addDays(7));
                     @endphp
-                    <tr class="hover:bg-muted/30">
+                    <tr dusk="schedule-row-{{ $schedule->id }}" class="hover:bg-muted/30">
                         <td class="min-w-52 py-3.5 pl-4 pr-3 sm:pl-6">
                             <a href="{{ route('maintenance.schedules.show', $schedule) }}" class="font-semibold text-foreground hover:text-primary">
                                 {{ $schedule->title }}
@@ -89,6 +89,7 @@
                                     @method('DELETE')
                                     <button
                                         type="submit"
+                                        dusk="schedule-delete-{{ $schedule->id }}"
                                         class="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                                         title="Hapus jadwal"
                                     >
