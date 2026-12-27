@@ -27,4 +27,26 @@ class LocationFactory extends Factory
             'is_active' => true,
         ];
     }
+
+    /**
+     * Indicate that the location is inactive.
+     */
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
+        ]);
+    }
+
+    /**
+     * Attach the location to a parent location.
+     */
+    public function withParent(Location|int $parent): static
+    {
+        $parentId = $parent instanceof Location ? $parent->id : $parent;
+
+        return $this->state(fn (array $attributes) => [
+            'parent_id' => $parentId,
+        ]);
+    }
 }

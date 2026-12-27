@@ -27,4 +27,14 @@ class DamageCategoryFactory extends Factory
             'is_active' => true,
         ];
     }
+
+    /**
+     * Indicate that the damage category is inactive.
+     */
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
+        ]);
+    }
 }

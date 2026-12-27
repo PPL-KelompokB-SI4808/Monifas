@@ -16,7 +16,7 @@
             </thead>
             <tbody class="divide-y divide-border bg-background">
                 @forelse($locations as $location)
-                    <tr class="hover:bg-secondary/30 transition-colors">
+                    <tr dusk="location-row-{{ $location->id }}" class="hover:bg-secondary/30 transition-colors">
                         <td class="px-4 py-3 font-mono text-xs font-semibold text-primary">
                             {{ $location->code }}
                         </td>
@@ -72,6 +72,7 @@
                             <div class="flex items-center justify-end gap-1.5">
                                 <a
                                     href="{{ route('location-and-category.locations.show', $location) }}"
+                                    dusk="location-show-{{ $location->id }}"
                                     class="inline-flex items-center gap-1 rounded-[6px] border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
                                     title="Lihat Detail"
                                 >
@@ -82,6 +83,7 @@
                                 @can('update', $location)
                                     <a
                                         href="{{ route('location-and-category.locations.edit', $location) }}"
+                                        dusk="location-edit-{{ $location->id }}"
                                         class="inline-flex items-center gap-1 rounded-[6px] border border-border bg-background px-2 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
                                         title="Ubah Data"
                                     >
@@ -101,6 +103,7 @@
                                         @method('DELETE')
                                         <button
                                             type="submit"
+                                            dusk="location-delete-{{ $location->id }}"
                                             class="inline-flex items-center gap-1 rounded-[6px] border border-error/20 bg-error/10 px-2 py-1 text-xs font-medium text-error transition-all hover:bg-error/20 cursor-pointer"
                                             title="Hapus Lokasi"
                                         >

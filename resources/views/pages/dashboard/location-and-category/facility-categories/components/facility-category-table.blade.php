@@ -15,7 +15,7 @@
             </thead>
             <tbody class="divide-y divide-border text-foreground">
                 @forelse($categories as $category)
-                    <tr class="hover:bg-muted/30 transition-colors">
+                    <tr dusk="fc-row-{{ $category->id }}" class="hover:bg-muted/30 transition-colors">
                         <td class="py-3.5 px-4 font-mono font-semibold text-primary">
                             {{ $category->code }}
                         </td>
@@ -62,6 +62,7 @@
                                         @method('PATCH')
                                         <button
                                             type="submit"
+                                            dusk="fc-toggle-{{ $category->id }}"
                                             title="{{ $category->is_active ? 'Nonaktifkan Kategori' : 'Aktifkan Kategori' }}"
                                             class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                                         >
@@ -77,6 +78,7 @@
                                 <!-- Detail -->
                                 <a
                                     href="{{ route('location-and-category.facility-categories.show', $category) }}"
+                                    dusk="fc-show-{{ $category->id }}"
                                     title="Lihat Detail"
                                     class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                                 >
@@ -87,6 +89,7 @@
                                 @can('update', $category)
                                     <a
                                         href="{{ route('location-and-category.facility-categories.edit', $category) }}"
+                                        dusk="fc-edit-{{ $category->id }}"
                                         title="Edit Kategori"
                                         class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                                     >
@@ -106,6 +109,7 @@
                                         @method('DELETE')
                                         <button
                                             type="submit"
+                                            dusk="fc-delete-{{ $category->id }}"
                                             title="Hapus Kategori"
                                             class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-500/20 text-red-500 hover:bg-red-500/10 transition-colors"
                                         >

@@ -10,6 +10,7 @@
             <select
                 name="location_id"
                 id="location_id"
+                dusk="az-location"
                 required
                 class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
             >
@@ -21,7 +22,7 @@
                 @endforeach
             </select>
             @error('location_id')
-                <p class="mt-1 text-xs text-error">{{ $message }}</p>
+                <p dusk="az-error-location_id" class="mt-1 text-xs text-error">{{ $message }}</p>
             @enderror
         </div>
 
@@ -34,6 +35,7 @@
                 type="text"
                 name="code"
                 id="code"
+                dusk="az-code"
                 required
                 maxlength="30"
                 value="{{ old('code', $areaZone?->code) }}"
@@ -41,7 +43,7 @@
                 class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs uppercase text-foreground placeholder:normal-case placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
             />
             @error('code')
-                <p class="mt-1 text-xs text-error">{{ $message }}</p>
+                <p dusk="az-error-code" class="mt-1 text-xs text-error">{{ $message }}</p>
             @enderror
         </div>
 
@@ -54,6 +56,7 @@
                 type="text"
                 name="name"
                 id="name"
+                dusk="az-name"
                 required
                 maxlength="150"
                 value="{{ old('name', $areaZone?->name) }}"
@@ -61,7 +64,7 @@
                 class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
             />
             @error('name')
-                <p class="mt-1 text-xs text-error">{{ $message }}</p>
+                <p dusk="az-error-name" class="mt-1 text-xs text-error">{{ $message }}</p>
             @enderror
         </div>
     </div>
@@ -75,6 +78,7 @@
             type="text"
             name="block_coordinates"
             id="block_coordinates"
+            dusk="az-block-coordinates"
             maxlength="255"
             value="{{ old('block_coordinates', $areaZone?->block_coordinates) }}"
             placeholder="Contoh: -6.973007, 107.630348 atau Blok A1 - A4"
@@ -95,6 +99,7 @@
                 type="time"
                 name="operating_hours_start"
                 id="operating_hours_start"
+                dusk="az-hours-start"
                 required
                 value="{{ old('operating_hours_start', $areaZone?->operating_hours_start ? substr($areaZone->operating_hours_start, 0, 5) : '08:00') }}"
                 class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -112,12 +117,13 @@
                 type="time"
                 name="operating_hours_end"
                 id="operating_hours_end"
+                dusk="az-hours-end"
                 required
                 value="{{ old('operating_hours_end', $areaZone?->operating_hours_end ? substr($areaZone->operating_hours_end, 0, 5) : '17:00') }}"
                 class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
             />
             @error('operating_hours_end')
-                <p class="mt-1 text-xs text-error">{{ $message }}</p>
+                <p dusk="az-error-operating_hours_end" class="mt-1 text-xs text-error">{{ $message }}</p>
             @enderror
         </div>
     </div>
@@ -132,6 +138,7 @@
                 type="text"
                 name="pic_name"
                 id="pic_name"
+                dusk="az-pic-name"
                 required
                 maxlength="150"
                 value="{{ old('pic_name', $areaZone?->pic_name) }}"
@@ -151,6 +158,7 @@
                 type="text"
                 name="pic_contact_phone"
                 id="pic_contact_phone"
+                dusk="az-pic-phone"
                 required
                 maxlength="30"
                 value="{{ old('pic_contact_phone', $areaZone?->pic_contact_phone) }}"
@@ -171,6 +179,7 @@
         <textarea
             name="coverage_notes"
             id="coverage_notes"
+            dusk="az-coverage-notes"
             rows="3"
             placeholder="Jelaskan standar SLA patroli, cakupan area pengawasan, atau catatan operasional khusus..."
             class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -188,6 +197,7 @@
         <textarea
             name="description"
             id="description"
+            dusk="az-description"
             rows="2"
             placeholder="Deskripsi singkat mengenai fungsi zona sub-kawasan..."
             class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -203,6 +213,7 @@
             <input
                 type="checkbox"
                 name="is_active"
+                dusk="az-is-active"
                 value="1"
                 @checked(old('is_active', $areaZone ? $areaZone->is_active : true))
                 class="h-4 w-4 rounded border-border text-primary focus:ring-ring"

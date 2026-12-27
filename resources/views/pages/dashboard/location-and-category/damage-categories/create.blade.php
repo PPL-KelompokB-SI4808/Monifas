@@ -19,7 +19,7 @@
 
         {{-- Form Card --}}
         <div class="rounded-xl border border-border bg-background p-6">
-            <form action="{{ route('location-and-category.damage-categories.store') }}" method="POST">
+            <form dusk="dc-form" action="{{ route('location-and-category.damage-categories.store') }}" method="POST">
                 @csrf
 
                 {{-- Validation Errors --}}
@@ -45,6 +45,7 @@
                     </a>
                     <button
                         type="submit"
+                        dusk="dc-submit"
                         class="inline-flex items-center gap-1.5 rounded-[6px] h-[38px] px-4 text-sm font-medium bg-primary text-primary-foreground transition-all hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(99,102,241,0.35)] hover:-translate-y-px active:translate-y-0 cursor-pointer"
                     >
                         <x-lucide-check class="h-4 w-4" />

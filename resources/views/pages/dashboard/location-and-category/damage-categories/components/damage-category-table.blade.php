@@ -15,7 +15,7 @@
             </thead>
             <tbody class="divide-y divide-border text-foreground">
                 @forelse($categories as $category)
-                    <tr class="hover:bg-secondary/30 transition-colors">
+                    <tr dusk="dc-row-{{ $category->id }}" class="hover:bg-secondary/30 transition-colors">
                         <td class="py-3.5 px-4 font-mono font-semibold text-primary">
                             {{ $category->code }}
                         </td>
@@ -70,6 +70,7 @@
                                         @method('PATCH')
                                         <button
                                             type="submit"
+                                            dusk="dc-toggle-{{ $category->id }}"
                                             title="{{ $category->is_active ? 'Nonaktifkan Kategori' : 'Aktifkan Kategori' }}"
                                             class="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-all hover:bg-secondary hover:text-foreground cursor-pointer"
                                         >
@@ -85,6 +86,7 @@
                                 {{-- Detail --}}
                                 <a
                                     href="{{ route('location-and-category.damage-categories.show', $category) }}"
+                                    dusk="dc-show-{{ $category->id }}"
                                     title="Lihat Detail"
                                     class="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
                                 >
@@ -95,6 +97,7 @@
                                 @can('update', $category)
                                     <a
                                         href="{{ route('location-and-category.damage-categories.edit', $category) }}"
+                                        dusk="dc-edit-{{ $category->id }}"
                                         title="Edit Kategori"
                                         class="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
                                     >
@@ -114,6 +117,7 @@
                                         @method('DELETE')
                                         <button
                                             type="submit"
+                                            dusk="dc-delete-{{ $category->id }}"
                                             title="Hapus Kategori"
                                             class="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-error/20 text-error transition-all hover:bg-error/10 cursor-pointer"
                                         >

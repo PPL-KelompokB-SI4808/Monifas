@@ -9,6 +9,7 @@
                 <input
                     type="text"
                     name="search"
+                    dusk="az-filter-search"
                     value="{{ request('search') }}"
                     placeholder="Cari kode, zona, PIC, koordinat..."
                     class="w-full rounded-[6px] border border-border bg-background py-2 pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
@@ -19,6 +20,7 @@
             <div>
                 <select
                     name="location_id"
+                    dusk="az-filter-location"
                     class="w-full rounded-[6px] border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
                 >
                     <option value="">Semua Lokasi Kawasan</option>
@@ -34,6 +36,7 @@
             <div>
                 <select
                     name="is_active"
+                    dusk="az-filter-status"
                     class="w-full rounded-[6px] border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
                 >
                     <option value="">Semua Status</option>
@@ -46,6 +49,7 @@
         <div class="flex shrink-0 items-center gap-2">
             <button
                 type="submit"
+                dusk="az-filter-submit"
                 class="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] bg-primary px-3.5 py-2 text-xs font-medium text-primary-foreground transition-all hover:bg-primary-hover hover:-translate-y-px"
             >
                 <x-lucide-filter class="h-3.5 w-3.5" />
@@ -55,6 +59,7 @@
             @if(request()->filled('search') || request()->filled('location_id') || request()->filled('is_active'))
                 <a
                     href="{{ route('location-and-category.area-zones.index') }}"
+                    dusk="az-filter-reset"
                     class="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-background px-3 py-2 text-xs font-medium text-muted-foreground transition-all hover:bg-secondary hover:text-foreground"
                 >
                     <x-lucide-x class="h-3.5 w-3.5" />

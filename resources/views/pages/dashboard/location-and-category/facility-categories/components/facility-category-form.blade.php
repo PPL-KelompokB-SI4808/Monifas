@@ -34,6 +34,7 @@
                 @foreach($defaultCategories as $presetName => $presetDesc)
                     <button
                         type="button"
+                        dusk="fc-preset-{{ $loop->index }}"
                         @click="applyPreset('{{ $presetName }}', '{{ $presetDesc }}', '{{ $codePrefixes[$presetName] ?? 'FC-'.strtoupper($presetName).'-01' }}')"
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:border-primary/50 text-xs font-medium text-foreground hover:bg-accent transition-colors"
                     >
@@ -56,6 +57,7 @@
                 type="text"
                 name="code"
                 id="code"
+                dusk="fc-code"
                 x-model="code"
                 required
                 maxlength="30"
@@ -64,7 +66,7 @@
             />
             <p class="mt-1 text-[11px] text-muted-foreground">Kode unik penanda kategori fasilitas (maksimal 30 karakter).</p>
             @error('code')
-                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                <p dusk="fc-error-code" class="mt-1 text-xs text-red-500">{{ $message }}</p>
             @enderror
         </div>
 
@@ -77,6 +79,7 @@
                 type="text"
                 name="name"
                 id="name"
+                dusk="fc-name"
                 x-model="name"
                 required
                 maxlength="150"
@@ -85,7 +88,7 @@
             />
             <p class="mt-1 text-[11px] text-muted-foreground">Nama deskriptif jenis fasilitas.</p>
             @error('name')
-                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                <p dusk="fc-error-name" class="mt-1 text-xs text-red-500">{{ $message }}</p>
             @enderror
         </div>
     </div>
@@ -98,6 +101,7 @@
         <textarea
             name="description"
             id="description"
+            dusk="fc-description"
             rows="3"
             x-model="description"
             placeholder="Keterangan cakupan aset, jenis alat, atau komponen yang termasuk dalam kategori ini..."
@@ -114,6 +118,7 @@
             type="checkbox"
             name="is_active"
             id="is_active"
+            dusk="fc-is-active"
             value="1"
             @checked(old('is_active', $category ? $category->is_active : true))
             class="h-4 w-4 rounded border-border text-primary focus:ring-ring"

@@ -11,6 +11,7 @@
                 type="text"
                 name="code"
                 id="code"
+                dusk="location-code"
                 required
                 maxlength="30"
                 value="{{ old('code', $location?->code) }}"
@@ -19,7 +20,7 @@
             />
             <p class="mt-1 text-[11px] text-muted-foreground">Kode unik penanda lokasi/kawasan (maksimal 30 karakter).</p>
             @error('code')
-                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                <p dusk="location-error-code" class="mt-1 text-xs text-red-500">{{ $message }}</p>
             @enderror
         </div>
 
@@ -32,6 +33,7 @@
                 type="text"
                 name="name"
                 id="name"
+                dusk="location-name"
                 required
                 maxlength="150"
                 value="{{ old('name', $location?->name) }}"
@@ -39,7 +41,7 @@
                 class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
             />
             @error('name')
-                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                <p dusk="location-error-name" class="mt-1 text-xs text-red-500">{{ $message }}</p>
             @enderror
         </div>
     </div>
@@ -53,6 +55,7 @@
             <select
                 name="parent_id"
                 id="parent_id"
+                dusk="location-parent"
                 class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
             >
                 <option value="">Tidak Ada (Jadikan Lokasi Induk Utama / Root)</option>
@@ -64,7 +67,7 @@
             </select>
             <p class="mt-1 text-[11px] text-muted-foreground">Pilih lokasi induk jika kawasan ini merupakan sub-kawasan.</p>
             @error('parent_id')
-                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                <p dusk="location-error-parent_id" class="mt-1 text-xs text-red-500">{{ $message }}</p>
             @enderror
         </div>
 
@@ -77,6 +80,7 @@
                 type="text"
                 name="region"
                 id="region"
+                dusk="location-region"
                 required
                 maxlength="100"
                 list="region-list"
@@ -90,7 +94,7 @@
                 @endforeach
             </datalist>
             @error('region')
-                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                <p dusk="location-error-region" class="mt-1 text-xs text-red-500">{{ $message }}</p>
             @enderror
         </div>
     </div>
@@ -103,13 +107,14 @@
         <textarea
             name="address"
             id="address"
+            dusk="location-address"
             rows="3"
             required
             placeholder="Masukkan rincian alamat fisik jalan, kelurahan, kecamatan, dan kode pos..."
             class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
         >{{ old('address', $location?->address) }}</textarea>
         @error('address')
-            <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+            <p dusk="location-error-address" class="mt-1 text-xs text-red-500">{{ $message }}</p>
         @enderror
     </div>
 
@@ -121,6 +126,7 @@
         <textarea
             name="description"
             id="description"
+            dusk="location-description"
             rows="3"
             placeholder="Catatan tambahan mengenai luas wilayah, batas area, atau fungsi kawasan..."
             class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -136,6 +142,7 @@
             <input
                 type="checkbox"
                 name="is_active"
+                dusk="location-is-active"
                 value="1"
                 @checked(old('is_active', $location ? $location->is_active : true))
                 class="h-4 w-4 rounded border-border text-primary focus:ring-ring"

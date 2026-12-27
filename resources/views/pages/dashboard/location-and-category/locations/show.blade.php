@@ -12,8 +12,8 @@
                     <span>Kembali</span>
                 </a>
                 <div>
-                    <h1 class="text-xl font-bold text-foreground" style="letter-spacing: -0.03em;">{{ $location->name }}</h1>
-                    <p class="mt-0.5 text-xs text-muted-foreground">Kode: <span class="font-mono text-primary font-semibold">{{ $location->code }}</span></p>
+                    <h1 dusk="location-show-name" class="text-xl font-bold text-foreground" style="letter-spacing: -0.03em;">{{ $location->name }}</h1>
+                    <p class="mt-0.5 text-xs text-muted-foreground">Kode: <span dusk="location-show-code" class="font-mono text-primary font-semibold">{{ $location->code }}</span></p>
                 </div>
             </div>
 
@@ -21,6 +21,7 @@
                 <div class="flex items-center gap-2">
                     <a
                         href="{{ route('location-and-category.locations.edit', $location) }}"
+                        dusk="location-show-edit"
                         class="inline-flex items-center gap-1.5 rounded-[6px] h-[38px] px-4 text-sm font-medium bg-primary text-primary-foreground transition-all hover:bg-primary-hover hover:shadow-[0_4px_12px_rgba(99,102,241,0.35)] hover:-translate-y-px active:translate-y-0"
                     >
                         <x-lucide-pencil class="h-3.5 w-3.5" />
@@ -36,6 +37,7 @@
                         @method('DELETE')
                         <button
                             type="submit"
+                            dusk="location-show-delete"
                             class="inline-flex items-center gap-1.5 rounded-[6px] border border-error/20 bg-error/10 h-[38px] px-4 text-sm font-medium text-error transition-all hover:bg-error/20 hover:-translate-y-px cursor-pointer"
                         >
                             <x-lucide-trash-2 class="h-3.5 w-3.5" />

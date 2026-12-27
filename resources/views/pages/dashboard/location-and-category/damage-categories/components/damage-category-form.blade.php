@@ -19,6 +19,7 @@
                 type="text"
                 name="code"
                 id="code"
+                dusk="dc-code"
                 required
                 maxlength="30"
                 value="{{ old('code', $category?->code) }}"
@@ -27,7 +28,7 @@
             />
             <p class="mt-1 text-[11px] text-muted-foreground">Kode unik klasifikasi kerusakan (maksimal 30 karakter).</p>
             @error('code')
-                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                <p dusk="dc-error-code" class="mt-1 text-xs text-red-500">{{ $message }}</p>
             @enderror
         </div>
 
@@ -40,6 +41,7 @@
                 type="text"
                 name="name"
                 id="name"
+                dusk="dc-name"
                 required
                 maxlength="150"
                 value="{{ old('name', $category?->name) }}"
@@ -48,7 +50,7 @@
             />
             <p class="mt-1 text-[11px] text-muted-foreground">Judul/nama jenis kerusakan.</p>
             @error('name')
-                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                <p dusk="dc-error-name" class="mt-1 text-xs text-red-500">{{ $message }}</p>
             @enderror
         </div>
     </div>
@@ -62,6 +64,7 @@
             type="text"
             name="severity_hint"
             id="severity_hint"
+            dusk="dc-severity"
             maxlength="50"
             x-model="severityHint"
             placeholder="Contoh: Memerlukan Penanganan Segera"
@@ -73,6 +76,7 @@
             <span class="text-[11px] text-muted-foreground">Pilihan cepat:</span>
             <button
                 type="button"
+                dusk="dc-severity-urgent"
                 @click="setSeverity('Memerlukan Penanganan Segera')"
                 class="inline-flex items-center gap-1 rounded-md border border-amber-500/20 bg-amber-500/5 px-2 py-0.5 text-[11px] text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 transition-colors"
             >
@@ -81,6 +85,7 @@
             </button>
             <button
                 type="button"
+                dusk="dc-severity-standard"
                 @click="setSeverity('Penanganan Standar')"
                 class="inline-flex items-center gap-1 rounded-md border border-blue-500/20 bg-blue-500/5 px-2 py-0.5 text-[11px] text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 transition-colors"
             >
@@ -89,6 +94,7 @@
             </button>
             <button
                 type="button"
+                dusk="dc-severity-defer"
                 @click="setSeverity('Dapat Ditunda')"
                 class="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted transition-colors"
             >
@@ -109,6 +115,7 @@
         <textarea
             name="description"
             id="description"
+            dusk="dc-description"
             rows="3"
             placeholder="Panduan gejala kerusakan, indikator penanganan, dan potensi dampak bahaya..."
             class="mt-1.5 w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
@@ -124,6 +131,7 @@
             type="checkbox"
             name="is_active"
             id="is_active"
+            dusk="dc-is-active"
             value="1"
             @checked(old('is_active', $category ? $category->is_active : true))
             class="h-4 w-4 rounded border-border text-primary focus:ring-ring"
